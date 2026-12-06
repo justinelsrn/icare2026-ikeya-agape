@@ -9,3 +9,14 @@ data/**/raw/
 # Keep raw files locally only; exclude from GitHub
 **/raw/
 data/**/raw/
+
+# Exclude data files
+hazard/
+
+# Python virtual environment and caches
+.venv/
+__pycache__/
+
+# OS / editor
+.DS_Store
+Thumbs.db

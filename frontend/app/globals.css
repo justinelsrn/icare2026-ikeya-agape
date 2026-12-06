@@ -1,0 +1,272 @@
+@import "tailwindcss";
+/* Enter/exit animations used by shadcn components (animate-in, fade-in-0, slide-in-from-*). */
+@import "tw-animate-css";
+
+/* Scan component and helper folders explicitly. Automatic source detection skips folders that a
+   .gitignore (repo, global or parent) matches, which left classes used only in components/ unstyled. */
+@source "../components";
+@source "../lib";
+@source "../app";
+
+/* ==========================================================================
+   Design tokens: LGU Disaster Budget Advisor (placeholder name)
+   Dark "situation room" UI for the map and panels; light "paper" for reports.
+   Rule: neutrals everywhere, colour only where a value needs attention.
+   ========================================================================== */
+
+:root {
+  /* Palette (source swatches): White Chalk #F6F4F1 · Radiant Dawn #ECE2CE · Sneezeweeds #F2B635
+     Tobiko Orange #E45C10 · Kyuri Green #4B5D16 · Blind Forest #223300.
+     Light mode is the default. Greens carry the interface; warm colours carry risk. */
+
+  /* Surfaces (light, default): green-tinted off-whites */
+  --bg: #eef2e6;            /* app canvas and map background */
+  --surface-1: #ffffff;     /* solid panels, popovers */
+  --surface-2: #f4f6ee;     /* cards inside panels */
+  --surface-3: #e5ecd7;     /* hover, selected rows, pill track */
+  --border: #dbe2cc;
+  --border-strong: #b5c296;
+
+  /* Text: Blind Forest family */
+  --text: #223300;          /* 12.4:1 on white, 11.1:1 on bg */
+  --text-muted: #4b5d16;    /* Kyuri Green, 6.7:1 on white */
+  --text-faint: #596049;    /* 6.5:1 on white, 5.0:1 on worst-case glass: captions, sources */
+  --text-inverse: #ffffff;
+
+  /* Interactive accent: Kyuri Green. Never used to encode data. */
+  --accent: #4b5d16;
+  --accent-hover: #3a4910;
+  --accent-soft: rgb(75 93 22 / 0.1);
+  --focus-ring: #223300;    /* 2px ring + 2px offset, visible on white, green and glass */
+
+  /* Risk / hazard / exposure / vulnerability scale (1 to 5), filled shapes only.
+     Class 1 is darker than raw Radiant Dawn so it still shows on the light map (plus an outline). */
+  --scale-1: #e3d3ad;
+  --scale-2: #f2b635;       /* Sneezeweeds */
+  --scale-3: #eb8a23;
+  --scale-4: #e45c10;       /* Tobiko Orange */
+  --scale-5: #9e3f09;
+  --scale-na: #c9cdbd;
+  --scale-outline: rgb(34 51 0 / 0.28);
+
+  /* Compliance status: outlined pills + icons (never filled). Pass uses a leaf green distinct from the olive accent. */
+  --status-pass: #22662a;
+  --status-near: #735300;
+  --status-below: #9a3c08;
+  --status-info: #44525f;
+
+  /* Hazard overlays keep map conventions (water blue, earth brown, surge violet) */
+  --flood-1: #bfe3ff;
+  --flood-2: #5aa9f0;
+  --flood-3: #1f5fbf;
+  --landslide-1: #e9d3a6;
+  --landslide-2: #c08a3e;
+  --landslide-3: #7a4a1a;
+  --surge-1: #ecc8f7;
+  --surge-2: #b46ad9;
+  --surge-3: #6e2c99;
+
+  /* Chart series */
+  --series-lgu: #4b5d16;
+  --series-region: #d79a12;
+  --series-national: #8f9680;
+  --series-spent: #4b5d16;
+  --series-appropriated: #c9d3b2;
+
+  /* Glass: floating surfaces over the map only. Fill stays >= 88% opaque so text contrast holds
+     over any map colour (see readability table in docs/DESIGN_SYSTEM.md). */
+  --glass-bg: rgb(255 255 255 / 0.88);
+  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-blur: 18px;
+  --glass-shadow: 0 10px 30px rgb(34 51 0 / 0.12), 0 1px 2px rgb(34 51 0 / 0.08);
+}
+
+/* Optional dark theme (forest), e.g. for a projector in a dim room: add class="theme-dark" on <html>. */
+.theme-dark {
+  --bg: #161f04;
+  --surface-1: #223300;
+  --surface-2: #2b3e07;
+  --surface-3: #36500c;
+  --border: #3d4f14;
+  --border-strong: #4b5d16;
+  --text: #f6f4f1;
+  --text-muted: #cfc6b0;
+  --text-faint: #ada68d;
+  --text-inverse: #223300;
+  --accent: #a8bf5c;
+  --accent-hover: #bfd27a;
+  --accent-soft: rgb(168 191 92 / 0.16);
+  --focus-ring: #f2b635;
+  --scale-1: #ece2ce;
+  --scale-na: #5b6346;
+  --scale-outline: transparent;
+  --status-pass: #c3d87f;
+  --status-near: #f2b635;
+  --status-below: #f47a3c;
+  --status-info: #ece2ce;
+  --series-lgu: #a8bf5c;
+  --series-region: #f2b635;
+  --series-national: #cfc6b0;
+  --series-spent: #a8bf5c;
+  --series-appropriated: #6e7a4a;
+  --glass-bg: rgb(34 51 0 / 0.84);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+/* Paper theme: printable advisory report and methodology. Flat: no glass, no shadows. */
+.theme-paper {
+  --bg: #ffffff;
+  --surface-1: #ffffff;
+  --surface-2: #f6f4f1;     /* White Chalk */
+  --surface-3: #ece2ce;     /* Radiant Dawn */
+  --border: #d9cdb3;
+  --border-strong: #b9ac8e;
+  --text-faint: #596049;
+  --glass-bg: #ffffff;
+  --glass-border: #d9cdb3;
+  --glass-blur: 0px;
+  --glass-shadow: none;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-text-inverse: var(--text-inverse);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-focus: var(--focus-ring);
+  --color-scale-1: var(--scale-1);
+  --color-scale-2: var(--scale-2);
+  --color-scale-3: var(--scale-3);
+  --color-scale-4: var(--scale-4);
+  --color-scale-5: var(--scale-5);
+  --color-scale-na: var(--scale-na);
+  --color-pass: var(--status-pass);
+  --color-near: var(--status-near);
+  --color-below: var(--status-below);
+  --color-info: var(--status-info);
+
+  /* shadcn/ui token bridge: maps shadcn's names onto ours so copied components theme correctly.
+     Note shadcn's "accent" (hover fill) is renamed to surface-3 inside components/shadcn,
+     because our --color-accent is the Kyuri brand green. */
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-popover: var(--surface-1);
+  --color-popover-foreground: var(--text);
+  --color-card: var(--surface-1);
+  --color-card-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--text-inverse);
+  --color-secondary: var(--surface-3);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--surface-2);
+  --color-muted-foreground: var(--text-muted);
+  --color-input: var(--border-strong);
+  --color-ring: var(--focus-ring);
+  --color-destructive: var(--status-below);
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  /* Type scale (rem, 16px base) */
+  --text-2xs: 0.6875rem;  /* 11px: captions, sources */
+  --text-xs: 0.75rem;     /* 12px: labels */
+  --text-sm: 0.8125rem;   /* 13px: body in panels */
+  --text-base: 0.9375rem; /* 15px: body */
+  --text-lg: 1.125rem;    /* 18px: section titles */
+  --text-xl: 1.375rem;    /* 22px: LGU name */
+  --text-2xl: 1.75rem;    /* 28px: KPI numbers */
+
+  /* Radius and elevation */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-panel: 0 8px 24px rgb(34 51 0 / 0.10);
+  --shadow-float: 0 4px 12px rgb(34 51 0 / 0.10);
+
+  /* Motion: short, no flashing, no pulsing alarms */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+}
+
+/* Base rules sit in the base layer so utilities (e.g. shadcn's outline-hidden on the cmdk input) can override them. */
+@layer base {
+  html,
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  /* Tailwind v4 defaults borders to currentColor; shadcn expects the theme border colour. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border-color: var(--color-border);
+  }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Figures use tabular numbers so columns line up */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Glass surface. Usage: className="glass". Falls back to a solid panel when blur is unsupported,
+   when the user asks for less transparency, and in print. */
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+/* Fallbacks override the glass variables (not the property) so the minifier can't drop them. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { --glass-bg: var(--surface-1); --glass-border: var(--border); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { --glass-bg: var(--surface-1); --glass-border: var(--border); --glass-blur: 0px; }
+}
+@media print {
+  .glass { --glass-bg: #ffffff; --glass-border: #d9cdb3; --glass-blur: 0px; --glass-shadow: none; }
+}
+
+
+/* /design only: stand-in for a busy light map, so glass surfaces are tested against real-looking contrast. */
+.map-demo {
+  background:
+    radial-gradient(30% 40% at 72% 30%, rgb(228 92 16 / 0.55), transparent 70%),
+    radial-gradient(25% 30% at 40% 65%, rgb(242 182 53 / 0.6), transparent 70%),
+    radial-gradient(35% 35% at 20% 25%, rgb(90 169 240 / 0.45), transparent 70%),
+    repeating-linear-gradient(35deg, rgb(75 93 22 / 0.10) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, #dfe8cf, #c9d8ad 45%, #e9eedf);
+}

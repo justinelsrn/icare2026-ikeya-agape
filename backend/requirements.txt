@@ -1,0 +1,6 @@
+# Runtime dependencies for the DSS API. Pinned for a reproducible demo build.
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic-settings==2.16.4
+pandas==3.1.2
+pyarrow==26.0.1
