@@ -5,7 +5,7 @@ import { useState } from "react";
 import {
   EVIDENCE_DISCLAIMER,
   EvidenceDialog,
-  effectText,
+  effectParts,
   SAKUNA_SOURCE,
   sortEvidence,
 } from "@/components/advice/evidence";
@@ -42,6 +42,18 @@ function OwnHistory({ impacts }: { impacts: LguImpactsResponse }) {
   );
 }
 
+/** Effect on one line and its CI below it; neither wraps, so the column stays narrow on small screens. */
+function EffectCell({ item }: { item: EvidenceItem }) {
+  const parts = effectParts(item);
+  if (!parts) return <span className="text-text-muted">{MISSING}</span>;
+  return (
+    <>
+      <span className="block whitespace-nowrap text-text">{parts.effect}</span>
+      {parts.ci ? <span className="block whitespace-nowrap text-2xs text-text-faint">{parts.ci}</span> : null}
+    </>
+  );
+}
+
 function EvidenceTable({ items, onOpen }: { items: EvidenceItem[]; onOpen: (item: EvidenceItem) => void }) {
   return (
     <table className="w-full text-sm">
@@ -61,7 +73,9 @@ function EvidenceTable({ items, onOpen }: { items: EvidenceItem[]; onOpen: (item
             <td className="py-2 pr-2">
               <EvidenceChip verdict={item.verdict} onClick={() => onOpen(item)} />
             </td>
-            <td className="num py-2 pr-2 text-right text-2xs text-text-muted">{effectText(item) ?? MISSING}</td>
+            <td className="num py-2 pr-2 text-right">
+              <EffectCell item={item} />
+            </td>
             <td className="num py-2 text-right text-text-muted">{item.n_treated_towns.toLocaleString()}</td>
           </tr>
         ))}

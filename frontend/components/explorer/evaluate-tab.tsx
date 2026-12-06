@@ -4,7 +4,6 @@ import { useState } from "react";
 
 import {
   EmptyState,
-  ExploratoryNote,
   IndicatorTable,
   ScoreBadge,
   SourceCaption,
@@ -125,7 +124,6 @@ function GapView({ data }: { data: EvaluateResponse }) {
             <span>Need ranks well ahead of disaster-fund spending among comparable LGUs.</span>
           </div>
         ) : null}
-        <ExploratoryNote />
       </PanelSection>
 
       <PanelSection title="Completed flood-control projects" description="DPWH projects in this LGU by completion year: contract cost, with project count.">

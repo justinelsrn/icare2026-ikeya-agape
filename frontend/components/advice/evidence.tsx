@@ -31,10 +31,11 @@ function signedPct(value: number): string {
 }
 
 /** "−17% (95% CI −34% to +6%)", or null when there is no estimate. */
-export function effectText(item: EvidenceItem): string | null {
+/** Effect and its 95% CI as separate strings, so narrow tables can put them on two lines. */
+export function effectParts(item: EvidenceItem): { effect: string; ci: string | null } | null {
   if (item.effect_pct == null) return null;
-  const ci = item.ci_low_pct != null && item.ci_high_pct != null ? ` (95% CI ${signedPct(item.ci_low_pct)} to ${signedPct(item.ci_high_pct)})` : "";
-  return `${signedPct(item.effect_pct)}${ci}`;
+  const ci = item.ci_low_pct != null && item.ci_high_pct != null ? `${signedPct(item.ci_low_pct)} to ${signedPct(item.ci_high_pct)}` : null;
+  return { effect: signedPct(item.effect_pct), ci };
 }
 
 /** One line for tables and print, e.g. "No clear change (−17%, 95% CI −34% to +6%, 488 towns)". */
