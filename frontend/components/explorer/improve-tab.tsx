@@ -1,0 +1,141 @@
+"use client";
+
+import { useState } from "react";
+
+import {
+  ActionList,
+  ADVISORY_LABEL,
+  AllocationSummary,
+  allocationTemplateNote,
+  FIT_TO_CARD,
+  hazardList,
+  KEY_LIMITATIONS,
+  PlanChecks,
+  planActions,
+  revenueBasisText,
+  ADVICE_SOURCES,
+} from "@/components/advice/advice-parts";
+import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
+import { useAdvice, useRevenueProjection } from "@/lib/api/hooks";
+import type { AdviseResponse } from "@/lib/api/types";
+import { formatPHP } from "@/lib/format";
+import { advisoryHref, DEFAULT_PLAN_INPUTS, draftDefaults, draftToInputs, EMPTY_DRAFT, type PlanDraft, type PlanInputs } from "@/lib/plan";
+import { ApiErrorState, SectionSkeleton } from "./api-state";
+import { PanelNotes, PanelSection } from "./panel-section";
+import { PlanForm } from "./plan-form";
+
+const INTERVENTIONS_SHOWN = 4;
+
+function InterventionList({ advice }: { advice: AdviseResponse }) {
+  const [showAll, setShowAll] = useState(false);
+  const options = advice.interventions;
+  if (!options.length) return <p className="text-sm text-text-muted">No DPWH cost data for the selected hazards.</p>;
+  const shown = showAll ? options : options.slice(0, INTERVENTIONS_SHOWN);
+  return (
+    <div className="space-y-2">
+      {shown.map((o) => (
+        <InterventionCard
+          key={o.intervention_type}
+          type={o.intervention_type}
+          hazard={hazardList(o.hazards)}
+          costP25={o.cost_p25}
+          costMedian={o.cost_median}
+          costP75={o.cost_p75}
+          projects={o.n_projects}
+          peerProjects={o.peer_projects_last_5y}
+          fit={FIT_TO_CARD[o.fit]}
+        />
+      ))}
+      {options.length > INTERVENTIONS_SHOWN ? (
+        <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)}>
+          {showAll ? "Show fewer" : `Show all ${options.length} options`}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function PlanResults({ advice }: { advice: AdviseResponse }) {
+  return (
+    <div className="space-y-6">
+      <PanelSection title={`Plan for FY ${advice.fiscal_year}`} description={revenueBasisText(advice)}>
+        <div className="grid grid-cols-2 gap-2">
+          <StatTile label="Est. revenue" value={formatPHP(advice.est_regular_revenue)} hint={advice.revenue_is_projection ? "Projection" : "Your estimate"} />
+          <StatTile label="5% floor" value={formatPHP(advice.floor_amount)} hint="RA 10121, Sec. 21" />
+          <StatTile label="Proposed" value={formatPHP(advice.proposed_total)} hint="Proposed LDRRMF" />
+          <StatTile label="Recommended" value={formatPHP(advice.recommended_total)} hint="Proposed or floor, whichever is higher" />
+        </div>
+      </PanelSection>
+
+      <PanelSection title="Plan checks">
+        <PlanChecks checks={advice.checks} />
+      </PanelSection>
+
+      <PanelSection title="Recommended split" description={allocationTemplateNote(advice.allocation_template)}>
+        <AllocationSummary advice={advice} />
+      </PanelSection>
+
+      <PanelSection
+        title="Intervention options"
+        description="Cost per project from DPWH contracts (P25 to P75), compared with the prevention and mitigation share."
+      >
+        <InterventionList advice={advice} />
+      </PanelSection>
+
+      <PanelSection title="Non-structural options" description="Eligible uses with no open cost data, so no peso amounts.">
+        <ul className="space-y-1.5">
+          {advice.non_structural.map((item) => (
+            <li key={item.item} className="text-sm text-text">
+              {item.item} <span className="text-2xs text-text-faint">· {item.thematic_area} · {item.citation.code}</span>
+            </li>
+          ))}
+        </ul>
+      </PanelSection>
+
+      <PanelSection title="Next steps">
+        <ActionList actions={planActions(advice)} />
+      </PanelSection>
+
+      <PanelNotes notes={[...advice.notes, ...KEY_LIMITATIONS]} />
+      <SourceCaption sources={ADVICE_SOURCES} />
+    </div>
+  );
+}
+
+/**
+ * IMPROVE: a draft LDRRMF checked by POST /advise. Results show the defaults first and change only when
+ * "Check plan" is pressed; "Open advisory" opens the printable report for the inputs in the form.
+ */
+export function ImproveTab({ psgc }: { psgc: string }) {
+  const [draft, setDraft] = useState<PlanDraft>(EMPTY_DRAFT);
+  const [checkedInputs, setCheckedInputs] = useState<PlanInputs>(DEFAULT_PLAN_INPUTS);
+  const { inputs, errors } = draftToInputs(draft);
+
+  const advice = useAdvice(psgc, checkedInputs);
+  const projection = useRevenueProjection(psgc, errors.fiscalYear ? null : Number(draft.fiscalYear));
+  const defaults = draftDefaults(draft, projection.data ?? null);
+
+  return (
+    <div className="space-y-6">
+      <p className="text-xs text-text-muted">{ADVISORY_LABEL}</p>
+      <PlanForm
+        draft={draft}
+        defaults={defaults}
+        errors={errors}
+        pending={advice.isValidating}
+        advisoryHref={inputs ? advisoryHref(psgc, inputs) : null}
+        onChange={setDraft}
+        onSubmit={() => inputs && setCheckedInputs(inputs)}
+      />
+      <div aria-live="polite">
+        {advice.error ? (
+          <ApiErrorState error={advice.error} title="Could not check this plan" />
+        ) : advice.data ? (
+          <PlanResults advice={advice.data} />
+        ) : (
+          <SectionSkeleton lines={4} />
+        )}
+      </div>
+    </div>
+  );
+}

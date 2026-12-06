@@ -2,12 +2,13 @@
 
 import { useState, type ReactNode } from "react";
 
-import { DetailSheet, EmptyState, IconButton, LguHeader, ScoreBadge, Skeleton, Tabs } from "@/components/ui";
+import { DetailSheet, IconButton, LguHeader, ScoreBadge, Skeleton, Tabs } from "@/components/ui";
 import { useLgu } from "@/lib/api/hooks";
 import type { LguHeader as LguHeaderData } from "@/lib/api/types";
 import { formatInteger, formatSigned } from "@/lib/format";
 import { ApiErrorState } from "./api-state";
 import { EvaluateTab } from "./evaluate-tab";
+import { ImproveTab } from "./improve-tab";
 import { MonitorTab } from "./monitor-tab";
 
 type PanelTab = "monitor" | "evaluate" | "improve";
@@ -57,12 +58,7 @@ function PeerLine({ lgu }: { lgu: LguHeaderData }) {
 function TabContent({ tab, psgc }: { tab: PanelTab; psgc: string }) {
   if (tab === "monitor") return <MonitorTab psgc={psgc} />;
   if (tab === "evaluate") return <EvaluateTab psgc={psgc} />;
-  return (
-    <EmptyState
-      title="Plan builder coming in P4"
-      body="Improve will turn a draft LDRRMF into a checked allocation, an intervention menu with costs, and next steps."
-    />
-  );
+  return <ImproveTab psgc={psgc} />;
 }
 
 /** Tabs + scrollable body, shared by the docked panel and the mobile sheet. */
