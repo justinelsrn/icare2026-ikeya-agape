@@ -12,17 +12,25 @@ const FIT: Record<Fit, { label: string; className: string }> = {
 };
 
 const VERDICT: Record<Verdict, { label: string; className: string }> = {
-  reduction: { label: "Evidence: fewer affected families", className: "bg-[color-mix(in_srgb,var(--status-pass)_18%,transparent)] text-pass" },
-  "no-change": { label: "Evidence: no clear change", className: "bg-surface-3 text-text-muted" },
-  insufficient: { label: "Evidence: not enough data", className: "border border-dashed border-border-strong text-text-faint" },
+  reduction: { label: "Reduction found", className: "bg-[color-mix(in_srgb,var(--status-pass)_18%,transparent)] text-pass" },
+  "no-change": { label: "No clear change", className: "bg-surface-3 text-text-muted" },
+  insufficient: { label: "Not enough data", className: "border border-dashed border-border-strong bg-surface-1 text-text-faint" },
 };
 
+export function evidenceLabel(verdict: Verdict): string {
+  return VERDICT[verdict].label;
+}
+
+/** Verdict pill; a button that opens the evidence when `onClick` is given, plain text otherwise. */
 export function EvidenceChip({ verdict, onClick }: { verdict: Verdict; onClick?: () => void }) {
+  const className = cn("shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-2xs font-semibold", VERDICT[verdict].className);
+  if (!onClick) return <span className={className}>{VERDICT[verdict].label}</span>;
   return (
     <button
       type="button"
       onClick={onClick}
-      className={cn("rounded-full px-2.5 py-0.5 text-2xs font-semibold", VERDICT[verdict].className)}
+      className={cn(className, "hover:underline")}
+      aria-label={`Evidence: ${VERDICT[verdict].label}. Show details`}
     >
       {VERDICT[verdict].label}
     </button>
@@ -93,49 +101,114 @@ export function InterventionCard({
 }
 
 /* ---------- Evidence card ---------- */
+const DEFAULT_EVIDENCE_SOURCES = [
+  { label: "DSWD DROMIC via sakuna", license: "CC BY 4.0", href: "https://github.com/OrcaDS/sakuna" },
+  { label: "BetterGov DPWH contracts" },
+];
+
+function signedPct(value: number): string {
+  return `${value > 0 ? "+" : ""}${value.toFixed(0)}%`;
+}
+
+/** Average effect of one project type (never one project or LGU), with its uncertainty, checks and limits. */
 export function EvidenceCard({
   type,
+  verdict,
+  verdictReason,
   effectPct,
   ciLow,
   ciHigh,
   towns,
+  controlTowns,
   preTrendOk,
+  preTrendP,
   points,
+  method,
+  outcome,
+  window,
   limits,
+  sources = DEFAULT_EVIDENCE_SOURCES,
 }: {
   type: string;
+  verdict?: Verdict;
+  /** Why the verdict is "not enough data", if it is. */
+  verdictReason?: string | null;
   effectPct: number | null;
   ciLow: number | null;
   ciHigh: number | null;
+  /** Towns with a first completed project in the study window. */
   towns: number;
+  controlTowns?: number;
   preTrendOk: boolean;
+  preTrendP?: number | null;
   points: Array<{ t: number; est: number; lo: number; hi: number }>;
+  method?: string;
+  outcome?: string;
+  window?: string;
   limits: string[];
+  sources?: Array<{ label: string; license?: string; href?: string }>;
 }) {
   return (
     <article className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-4">
-      <h4 className="text-sm font-semibold text-text">Before and after: {type}</h4>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h4 className="text-sm font-semibold text-text">Before and after: {type}</h4>
+        {verdict ? <EvidenceChip verdict={verdict} /> : null}
+      </div>
       <p className="mt-2 text-sm text-text">
         {effectPct == null ? (
           "Not enough comparable towns to estimate an effect."
         ) : (
           <>
-            Affected families changed by <span className="num font-semibold">{effectPct > 0 ? "+" : ""}{effectPct.toFixed(0)}%</span> after completion{" "}
-            <span className="num text-text-muted">
-              (95% CI {ciLow?.toFixed(0)}% to {ciHigh?.toFixed(0)}%)
-            </span>
-            , compared with similar towns in the same province.
+            On average, towns that completed their first project of this type saw affected families change by{" "}
+            <span className="num font-semibold">{signedPct(effectPct)}</span>{" "}
+            {ciLow != null && ciHigh != null ? (
+              <span className="num text-text-muted">
+                (95% CI {signedPct(ciLow)} to {signedPct(ciHigh)})
+              </span>
+            ) : null}
+            , compared with similar towns in the same province that had not yet completed one.
           </>
         )}
       </p>
+      {verdictReason ? <p className="mt-1 text-xs text-near">{verdictReason}</p> : null}
       <p className="mt-1 text-2xs text-text-faint">
-        <span className="num">{towns}</span> towns with a completed project ·{" "}
-        {preTrendOk ? "No difference before completion (pre-trend check passed)" : "Pre-trend check failed: read with caution"}
+        <span className="num">{towns.toLocaleString()}</span> towns with a completed project
+        {controlTowns != null ? (
+          <>
+            {" "}
+            vs <span className="num">{controlTowns.toLocaleString()}</span> comparison towns
+          </>
+        ) : null}{" "}
+        · {preTrendOk ? "No clear difference before completion" : "Towns already differed before completion: read with caution"}
+        {preTrendP != null ? <span className="num"> (pre-trend p = {preTrendP.toFixed(2)})</span> : null}
       </p>
       {points.length ? (
-        <div className="mt-3">
+        <div className="mt-3 max-w-sm">
           <EventStudyMini points={points} />
+          <p className="text-2xs text-text-faint">Change vs the year before completion (−1), with 95% intervals.</p>
         </div>
+      ) : null}
+      {method || outcome || window ? (
+        <dl className="mt-3 space-y-1 text-xs text-text-muted">
+          {outcome ? (
+            <div>
+              <dt className="inline font-semibold text-text">Outcome: </dt>
+              <dd className="inline">{outcome}</dd>
+            </div>
+          ) : null}
+          {window ? (
+            <div>
+              <dt className="inline font-semibold text-text">Window: </dt>
+              <dd className="inline">{window}</dd>
+            </div>
+          ) : null}
+          {method ? (
+            <div>
+              <dt className="inline font-semibold text-text">Method: </dt>
+              <dd className="inline">{method}</dd>
+            </div>
+          ) : null}
+        </dl>
       ) : null}
       <details className="mt-3 text-sm">
         <summary className="cursor-pointer text-text-muted hover:text-text">
@@ -148,12 +221,10 @@ export function EvidenceCard({
           ))}
         </ul>
       </details>
-      <SourceCaption
-        sources={[
-          { label: "DSWD DROMIC via sakuna", license: "CC BY 4.0", href: "https://github.com/OrcaDS/sakuna" },
-          { label: "BetterGov DPWH contracts" },
-        ]}
-      />
+      <p className="mt-3 text-2xs text-text-faint">
+        Average for the project type, from public data. Exploratory, not an audit of any project, LGU or contractor.
+      </p>
+      <SourceCaption sources={sources} />
     </article>
   );
 }

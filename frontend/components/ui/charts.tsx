@@ -169,6 +169,9 @@ export function EventStudyMini({
         <g key={p.t}>
           <line x1={x(p.t)} x2={x(p.t)} y1={y(p.lo)} y2={y(p.hi)} stroke="var(--text-muted)" />
           <circle cx={x(p.t)} cy={y(p.est)} r={3} fill="var(--accent)" />
+          <text x={x(p.t)} y={h - 2} textAnchor="middle" fontSize={9} fill="var(--text-faint)">
+            {p.t > 0 ? `+${p.t}` : p.t}
+          </text>
         </g>
       ))}
     </svg>

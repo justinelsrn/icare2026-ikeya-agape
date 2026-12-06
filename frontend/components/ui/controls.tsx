@@ -103,21 +103,26 @@ export function InfoTooltip({ label, children }: { label: string; children: Reac
   );
 }
 
-/* ---------- Method dialog: "How is this computed?" with sources and legal basis ---------- */
+/* ---------- Method dialog: "How is this computed?" with sources and legal basis ----------
+   Opens from `trigger`, or is controlled with `open` / `onOpenChange` (e.g. one dialog shared by a list of chips). */
 export function MethodDialog({
   trigger,
   title,
   description,
+  open,
+  onOpenChange,
   children,
 }: {
-  trigger: ReactNode;
+  trigger?: ReactNode;
   title: string;
   description?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }) {
   return (
-    <Dialog>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-semibold text-text">{title}</DialogTitle>
