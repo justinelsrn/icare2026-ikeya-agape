@@ -10,12 +10,18 @@ import MapGL, {
   type MapLayerMouseEvent,
   type MapRef,
 } from "react-map-gl/maplibre";
-import { setWorkerUrl, type ExpressionSpecification, type LngLatBoundsLike } from "maplibre-gl";
+import {
+  setWorkerUrl,
+  type ExpressionSpecification,
+  type FilterSpecification,
+  type LngLatBoundsLike,
+  type Map as MapLibreMap,
+} from "maplibre-gl";
 
 import { MapControls, MapTooltip } from "@/components/ui";
 import type { BoundaryCollection } from "@/lib/api/hooks";
 import type { MetricInfo, MetricValue } from "@/lib/api/types";
-import { featureBounds } from "@/lib/geo";
+import { featureBounds, PHILIPPINES_LABEL_AREA } from "@/lib/geo";
 import { SCALE_COLORS, type ScaleClass } from "@/lib/design/tokens";
 import { classLabelsFor, fifthLabelFor, formatMetricValue, NCR_BOUNDS, PHILIPPINES_BOUNDS } from "@/lib/metrics";
 
@@ -57,6 +63,19 @@ function tooltipText(metric: MetricInfo, value: MetricValue | undefined, bandLab
   if (classLabels) return { classText: scoreClass ? classLabels[scoreClass] : undefined };
   const classText = metric.fixed_bands && scoreClass ? bandLabels?.[scoreClass] : fifthLabelFor(metric, scoreClass);
   return { classText, valueText: formatMetricValue(metric, value?.value ?? null) };
+}
+
+/**
+ * Hides basemap labels (places, seas, roads) outside the Philippines by adding a `within` test to every symbol
+ * layer's filter. Our own layers are added later and stay untouched. The basemap's filters are all expressions,
+ * so they can be combined with `all`; a legacy-syntax filter would make MapLibre reject the combined one.
+ */
+function restrictBasemapLabelsToPhilippines(map: MapLibreMap) {
+  const inPhilippines: FilterSpecification = ["within", PHILIPPINES_LABEL_AREA];
+  for (const layer of map.getStyle().layers) {
+    if (layer.type !== "symbol") continue;
+    map.setFilter(layer.id, layer.filter ? (["all", layer.filter, inPhilippines] as FilterSpecification) : inPhilippines);
+  }
 }
 
 const byPsgc = (psgc: string | null): ExpressionSpecification => ["==", ["get", "psgc"], psgc ?? ""];
@@ -121,8 +140,10 @@ export default function LguMap({ boundaries, metric, values, bandLabels, selecte
   }, [ready, selectedPsgc, boundaries, fit]);
 
   const onLoad = useCallback(() => {
-    const layers = mapRef.current?.getStyle().layers ?? [];
-    setLabelLayerId(layers.find((layer) => layer.type === "symbol")?.id ?? "");
+    const map = mapRef.current?.getMap();
+    if (!map) return;
+    restrictBasemapLabelsToPhilippines(map);
+    setLabelLayerId(map.getStyle().layers.find((layer) => layer.type === "symbol")?.id ?? "");
   }, []);
 
   const onMouseMove = useCallback((event: MapLayerMouseEvent) => {
