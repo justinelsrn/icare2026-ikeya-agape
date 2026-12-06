@@ -18,17 +18,18 @@ import { useEvaluate } from "@/lib/api/hooks";
 import type { EvaluateResponse, ScoreItem } from "@/lib/api/types";
 import { formatPHP, formatSigned, formatWithUnit, MISSING } from "@/lib/format";
 import { ApiErrorState, SectionSkeleton } from "./api-state";
+import { EvidenceView } from "./evidence-view";
 import { PanelNotes, PanelSection } from "./panel-section";
 import { toSourceCaption } from "./sources";
 
-// Evidence (intervention effects) is added in P5.
-type EvaluateView = "hazard" | "exposure" | "vulnerability" | "gap";
+type EvaluateView = "hazard" | "exposure" | "vulnerability" | "gap" | "evidence";
 
 const VIEWS: Array<{ value: EvaluateView; label: string }> = [
   { value: "hazard", label: "Hazard" },
   { value: "exposure", label: "Exposure" },
   { value: "vulnerability", label: "Vulnerability" },
   { value: "gap", label: "Gap" },
+  { value: "evidence", label: "Evidence" },
 ];
 
 const PILOT_ONLY = {
@@ -142,7 +143,7 @@ function GapView({ data }: { data: EvaluateResponse }) {
   );
 }
 
-/** EVALUATE: hazard, exposure, vulnerability and the exploratory risk-vs-spending gap. */
+/** EVALUATE: hazard, exposure, vulnerability, the exploratory risk-vs-spending gap and impact evidence. */
 export function EvaluateTab({ psgc }: { psgc: string }) {
   const [chosenView, setView] = useState<EvaluateView | null>(null);
   const { data, error, isLoading } = useEvaluate(psgc);
@@ -152,7 +153,10 @@ export function EvaluateTab({ psgc }: { psgc: string }) {
   return (
     <div className="space-y-5">
       <Tabs items={VIEWS} value={view} onChange={setView} size="sm" ariaLabel="Evaluate sections" />
-      {error ? (
+      {view === "evidence" ? (
+        // Its own endpoints, so it does not wait for /evaluate.
+        <EvidenceView psgc={psgc} />
+      ) : error ? (
         <ApiErrorState error={error} />
       ) : isLoading || !data ? (
         <SectionSkeleton lines={5} />

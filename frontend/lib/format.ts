@@ -19,6 +19,13 @@ export function formatPct(value: number | null | undefined, digits = 1): string 
   return value == null ? MISSING : `${value.toFixed(digits)}%`;
 }
 
+const compactCount = new Intl.NumberFormat("en-PH", { notation: "compact", maximumFractionDigits: 1 });
+
+/** Counts in tight spaces, e.g. "12.3K" families. */
+export function formatCount(value: number | null | undefined): string {
+  return value == null ? MISSING : compactCount.format(value);
+}
+
 export function formatInteger(value: number | null | undefined): string {
   return value == null ? MISSING : integer.format(Math.round(value));
 }
