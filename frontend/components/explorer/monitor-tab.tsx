@@ -8,15 +8,13 @@ import {
   SourceCaption,
   type LineSeries,
 } from "@/components/ui";
-import { useMonitor } from "@/lib/api/hooks";
+import { useMonitor, usePolicy } from "@/lib/api/hooks";
 import type { ComparisonLevel, MonitorResponse, PeerComparison } from "@/lib/api/types";
 import { checkDisplay } from "@/lib/checks";
 import { formatPct, formatPHP } from "@/lib/format";
 import { toSourceCaption } from "./sources";
 import { ApiErrorState, SectionSkeleton } from "./api-state";
 import { PanelSection, PanelNotes } from "./panel-section";
-
-const FLOOR_PCT = 5;
 
 /** Comparison lines drawn against the LGU, in legend order. Province is left out to keep the chart readable. */
 const COMPARISON_LINES: Array<{ level: ComparisonLevel; label: string; color: string }> = [
@@ -48,6 +46,7 @@ function trendSeries(data: MonitorResponse, years: number[], lguField: YearlyFie
 /** MONITOR: latest-year figures, rule checks M1–M5 and 2018–2025 trends against comparison medians. */
 export function MonitorTab({ psgc }: { psgc: string }) {
   const { data, error, isLoading } = useMonitor(psgc);
+  const floorPct = usePolicy().data?.ldrrmf_floor_pct;
   if (error) return <ApiErrorState error={error} />;
   if (isLoading || !data) {
     return (
@@ -71,7 +70,7 @@ export function MonitorTab({ psgc }: { psgc: string }) {
             <StatTile
               label="LDRRMF"
               value={formatPHP(latest.ldrrmf_approp)}
-              hint={`${formatPct(latest.ldrrmf_share_ari_pct)} of regular income. Rule: ${FLOOR_PCT}%`}
+              hint={`${formatPct(latest.ldrrmf_share_ari_pct)} of regular income.${floorPct ? ` Rule: ${floorPct}%` : ""}`}
               status={checkDisplay(latest.check_floor).status}
               statusLabel={checkDisplay(latest.check_floor).label}
             />
@@ -117,7 +116,7 @@ export function MonitorTab({ psgc }: { psgc: string }) {
                 years={years}
                 series={trendSeries(data, years, "ldrrmf_share_ari_pct", "median_share_ari_pct")}
                 format={(v) => formatPct(v, 0)}
-                reference={{ value: FLOOR_PCT, label: `${FLOOR_PCT}% rule` }}
+                reference={floorPct ? { value: floorPct, label: `${floorPct}% rule` } : undefined}
                 ariaLabel="LDRRMF share of regular income by year, with peer group, region and national medians"
               />
             </div>

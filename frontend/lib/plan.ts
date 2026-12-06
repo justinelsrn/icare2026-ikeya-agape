@@ -2,7 +2,7 @@
    form draft <-> inputs conversion. A null number means "let the API use its default". */
 
 import { api } from "@/lib/api/client";
-import type { AdviseRequest, AdviseResponse, Hazard } from "@/lib/api/types";
+import type { AdviseRequest, AdviseResponse, Hazard, Policy } from "@/lib/api/types";
 
 export type PlanInputs = {
   fiscalYear: number;
@@ -32,9 +32,8 @@ export const DEFAULT_PLAN_INPUTS: PlanInputs = {
   hazards: ["flood"],
 };
 
-/* Mirrors backend/app/core/policy.py. Used only to show default values in the form; the API does the checks. */
-export const FLOOR_SHARE = 0.05;
-export const QRF_SHARE = 0.3;
+/** The policy shares the form's defaults and the default QRF are derived from (GET /policy). */
+export type PlanPolicy = Pick<Policy, "ldrrmf_floor_pct" | "qrf_share_pct">;
 
 const FISCAL_YEAR_RANGE = { min: 2020, max: 2035 } as const;
 
@@ -112,6 +111,11 @@ export const EMPTY_DRAFT: PlanDraft = {
   hazards: DEFAULT_PLAN_INPUTS.hazards,
 };
 
+/** The Improve form and the last plan checked. Held by the LGU panel so switching tabs keeps both. */
+export type PlanState = { draft: PlanDraft; checked: PlanInputs };
+
+export const EMPTY_PLAN_STATE: PlanState = { draft: EMPTY_DRAFT, checked: DEFAULT_PLAN_INPUTS };
+
 /** Accepts "1,250,000", "₱1250000" or "1250000.50". */
 function parseDraftAmount(raw: string | null): number | null | "invalid" {
   if (raw == null || raw.trim() === "") return null;
@@ -139,16 +143,21 @@ export function draftToInputs(draft: PlanDraft): { inputs: PlanInputs | null; er
   return { inputs: { fiscalYear: year, ...amounts, hazards: draft.hazards }, errors };
 }
 
-/** Values the form shows for fields that follow their default, derived the same way the API does. */
-export function draftDefaults(draft: PlanDraft, projectedRevenue: number | null): Record<AmountField, number | null> {
+/** Values the form shows for fields that follow their default, derived the same way the API does (none until the policy loads). */
+export function draftDefaults(
+  draft: PlanDraft,
+  projectedRevenue: number | null,
+  policy: PlanPolicy | undefined,
+): Record<AmountField, number | null> {
   const typed = (field: AmountField) => {
     const value = parseDraftAmount(draft.amounts[field]);
     return typeof value === "number" ? value : null;
   };
   const revenue = typed("revenue") ?? projectedRevenue;
-  const floorTotal = revenue == null ? null : revenue * FLOOR_SHARE;
+  const floorTotal = revenue == null || !policy ? null : (revenue * policy.ldrrmf_floor_pct) / 100;
   const total = typed("total") ?? floorTotal;
-  return { revenue: projectedRevenue, total: floorTotal, qrf: total == null ? null : total * QRF_SHARE, trustFund: null };
+  const qrf = total == null || !policy ? null : (total * policy.qrf_share_pct) / 100;
+  return { revenue: projectedRevenue, total: floorTotal, qrf, trustFund: null };
 }
 
 /* ---------- Request ---------- */
@@ -169,10 +178,16 @@ function toRequest(psgc: string, inputs: PlanInputs): AdviseRequest {
  * Runs /advise for a plan. The API only checks the QRF when one is sent, so when the QRF is left to its
  * default (30% of the total) and the total is also a default, it asks once for the total, then again with the QRF.
  */
-export async function fetchPlanAdvice(psgc: string, inputs: PlanInputs, init?: RequestInit): Promise<AdviseResponse> {
+export async function fetchPlanAdvice(
+  psgc: string,
+  inputs: PlanInputs,
+  policy: PlanPolicy,
+  init?: RequestInit,
+): Promise<AdviseResponse> {
+  const qrfFor = (total: number) => (total * policy.qrf_share_pct) / 100;
   if (inputs.qrf != null) return api.advise(toRequest(psgc, inputs), init);
-  if (inputs.total != null) return api.advise(toRequest(psgc, { ...inputs, qrf: inputs.total * QRF_SHARE }), init);
+  if (inputs.total != null) return api.advise(toRequest(psgc, { ...inputs, qrf: qrfFor(inputs.total) }), init);
   const first = await api.advise(toRequest(psgc, inputs), init);
   if (first.proposed_total <= 0) return first;
-  return api.advise(toRequest(psgc, { ...inputs, qrf: first.proposed_total * QRF_SHARE }), init);
+  return api.advise(toRequest(psgc, { ...inputs, qrf: qrfFor(first.proposed_total) }), init);
 }

@@ -55,6 +55,11 @@ export function useEvaluate(psgc: string | null) {
   return useSWR(psgc ? ["lgu/evaluate", psgc] : null, () => api.evaluate(psgc!), STATIC);
 }
 
+/** Legal shares and thresholds (5% floor, 30% QRF, ...), fetched once per session. */
+export function usePolicy() {
+  return useSWRImmutable("policy", () => api.policy());
+}
+
 /** Impact evidence for every intervention type: one small table, fetched once per session. */
 export function useEvidence() {
   return useSWRImmutable("evidence", () => api.evidence());
@@ -76,7 +81,10 @@ export function useRevenueProjection(psgc: string | null, fiscalYear: number | n
 
 /** POST /advise for a plan. Keyed by the inputs, so the same plan is not re-sent; the last result stays while the next loads. */
 export function useAdvice(psgc: string | null, inputs: PlanInputs) {
-  return useSWR(psgc ? ["advise", psgc, planInputsToSearchParams(inputs).toString()] : null, () => fetchPlanAdvice(psgc!, inputs), {
+  // Waits for /policy: the default QRF sent with the plan is the policy's share of the total.
+  const policy = usePolicy().data;
+  const key = psgc && policy ? ["advise", psgc, planInputsToSearchParams(inputs).toString()] : null;
+  return useSWR(key, () => fetchPlanAdvice(psgc!, inputs, policy!), {
     ...SMOOTH,
     shouldRetryOnError: false, // 404 / 422 are answers, not outages
   });

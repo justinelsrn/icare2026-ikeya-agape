@@ -13,6 +13,7 @@ import type {
   MetricInfo,
   MonitorResponse,
   PeerComparison,
+  Policy,
 } from "./types";
 
 /** Raised for non-2xx responses so callers can show the backend's error message. */
@@ -82,6 +83,7 @@ export const api = {
 
   /* Advise and reference data */
   advise: (body: AdviseRequest, init?: RequestInit) => request<AdviseResponse>("/advise", { ...init, method: "POST", json: body }),
+  policy: (init?: RequestInit) => request<Policy>("/policy", init),
   benchmarks: (params: { level?: PeerComparison["level"]; area?: string }, init?: RequestInit) =>
     request<PeerComparison[]>("/benchmarks", { ...init, query: params }),
 };

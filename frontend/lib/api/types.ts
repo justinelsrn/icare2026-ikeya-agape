@@ -299,3 +299,15 @@ export interface LguImpactsResponse {
   note: string;
   sources: Source[];
 }
+
+/** GET /policy: legal shares and DSS thresholds (backend app/core/policy.py). */
+export interface Policy {
+  ldrrmf_floor_pct: number;
+  at_floor_band_pp: number;
+  qrf_share_pct: number;
+  qrf_tolerance_pp: number;
+  idle_utilization_pct: number;
+  high_gap_threshold: number;
+  trust_fund_reversion_years: number;
+  citations: Citation[];
+}

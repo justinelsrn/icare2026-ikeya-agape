@@ -6,6 +6,7 @@ import { DetailSheet, IconButton, LguHeader, ScoreBadge, Skeleton, Tabs } from "
 import { useLgu } from "@/lib/api/hooks";
 import type { LguHeader as LguHeaderData } from "@/lib/api/types";
 import { formatInteger, formatSigned } from "@/lib/format";
+import { EMPTY_PLAN_STATE, type PlanState } from "@/lib/plan";
 import { ApiErrorState } from "./api-state";
 import { EvaluateTab } from "./evaluate-tab";
 import { ImproveTab } from "./improve-tab";
@@ -55,15 +56,10 @@ function PeerLine({ lgu }: { lgu: LguHeaderData }) {
   );
 }
 
-function TabContent({ tab, psgc }: { tab: PanelTab; psgc: string }) {
-  if (tab === "monitor") return <MonitorTab psgc={psgc} />;
-  if (tab === "evaluate") return <EvaluateTab psgc={psgc} />;
-  return <ImproveTab psgc={psgc} />;
-}
-
-/** Tabs + scrollable body, shared by the docked panel and the mobile sheet. */
+/** Tabs + scrollable body, shared by the docked panel and the mobile sheet. Holds the Improve form so it survives tab switches. */
 function PanelBody({ psgc, children }: { psgc: string; children?: ReactNode }) {
   const [tab, setTab] = useState<PanelTab>("monitor");
+  const [plan, setPlan] = useState<PlanState>(EMPTY_PLAN_STATE);
   return (
     <>
       {children}
@@ -71,7 +67,9 @@ function PanelBody({ psgc, children }: { psgc: string; children?: ReactNode }) {
         <Tabs items={TABS} value={tab} onChange={setTab} ariaLabel="LGU panel sections" />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
-        <TabContent tab={tab} psgc={psgc} />
+        {tab === "monitor" && <MonitorTab psgc={psgc} />}
+        {tab === "evaluate" && <EvaluateTab psgc={psgc} />}
+        {tab === "improve" && <ImproveTab psgc={psgc} plan={plan} onPlanChange={setPlan} />}
       </div>
     </>
   );

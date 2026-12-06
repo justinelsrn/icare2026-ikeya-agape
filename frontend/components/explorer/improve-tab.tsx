@@ -16,10 +16,10 @@ import {
 } from "@/components/advice/advice-parts";
 import { EVIDENCE_DISCLAIMER, EvidenceDialog, evidenceByType } from "@/components/advice/evidence";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
-import { useAdvice, useEvidence, useRevenueProjection } from "@/lib/api/hooks";
+import { useAdvice, useEvidence, usePolicy, useRevenueProjection } from "@/lib/api/hooks";
 import type { AdviseResponse } from "@/lib/api/types";
 import { formatPHP } from "@/lib/format";
-import { advisoryHref, DEFAULT_PLAN_INPUTS, draftDefaults, draftToInputs, EMPTY_DRAFT, type PlanDraft, type PlanInputs } from "@/lib/plan";
+import { advisoryHref, draftDefaults, draftToInputs, type PlanState } from "@/lib/plan";
 import { ApiErrorState, SectionSkeleton } from "./api-state";
 import { PanelNotes, PanelSection } from "./panel-section";
 import { PlanForm } from "./plan-form";
@@ -114,15 +114,15 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
 /**
  * IMPROVE: a draft LDRRMF checked by POST /advise. Results show the defaults first and change only when
  * "Check plan" is pressed; "Open advisory" opens the printable report for the inputs in the form.
+ * The form state lives in the LGU panel (`plan`), so it survives switching tabs.
  */
-export function ImproveTab({ psgc }: { psgc: string }) {
-  const [draft, setDraft] = useState<PlanDraft>(EMPTY_DRAFT);
-  const [checkedInputs, setCheckedInputs] = useState<PlanInputs>(DEFAULT_PLAN_INPUTS);
+export function ImproveTab({ psgc, plan, onPlanChange }: { psgc: string; plan: PlanState; onPlanChange: (plan: PlanState) => void }) {
+  const { draft, checked } = plan;
   const { inputs, errors } = draftToInputs(draft);
 
-  const advice = useAdvice(psgc, checkedInputs);
+  const advice = useAdvice(psgc, checked);
   const projection = useRevenueProjection(psgc, errors.fiscalYear ? null : Number(draft.fiscalYear));
-  const defaults = draftDefaults(draft, projection.data ?? null);
+  const defaults = draftDefaults(draft, projection.data ?? null, usePolicy().data);
 
   return (
     <div className="space-y-6">
@@ -133,8 +133,8 @@ export function ImproveTab({ psgc }: { psgc: string }) {
         errors={errors}
         pending={advice.isValidating}
         advisoryHref={inputs ? advisoryHref(psgc, inputs) : null}
-        onChange={setDraft}
-        onSubmit={() => inputs && setCheckedInputs(inputs)}
+        onChange={(next) => onPlanChange({ draft: next, checked })}
+        onSubmit={() => inputs && onPlanChange({ draft, checked: inputs })}
       />
       <div aria-live="polite">
         {advice.error ? (
