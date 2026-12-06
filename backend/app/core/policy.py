@@ -56,6 +56,8 @@ LBM_ANNUAL = Citation(
     "Restates the 5% LDRRMF requirement in LGU budget preparation.",
 )
 
+CITATIONS = (RA10121_SEC21, JMC_2013_1, JMC_2013_1_MITIGATION, LBM_ANNUAL, RA11964_IRR_ARI)
+
 ADVISORY_NOTE = (
     "Advisory only, with legal citations. It is not a legal ruling; COA, DBM, DILG and the courts rule on compliance."
 )

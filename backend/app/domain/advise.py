@@ -89,7 +89,7 @@ def plan_checks(estimate: float, total: float, qrf: float | None) -> list[Check]
             Check(
                 id="P2", rule="30% Quick Response Fund", status="pass" if ok else "check",
                 detail=f"Proposed QRF is {pct(qrf_share)} of the LDRRMF.",
-                next_step=None if ok else f"Set the QRF at {peso(total * 0.3)} (30%).", citation=JMC,
+                next_step=None if ok else f"Set the QRF at {peso(total * policy.QRF_SHARE_PCT / 100)} (30%).", citation=JMC,
             )
         )
     return checks

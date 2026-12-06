@@ -34,4 +34,5 @@ Run from this folder with the root `.venv` active: `uvicorn app.main:app --reloa
 | GET | `/map/boundaries` | simplified municipal boundaries (TopoJSON) |
 | GET | `/interventions` | cost quartiles by intervention type |
 | GET | `/benchmarks?level=&area=` | comparison figures by level |
+| GET | `/policy` | legal shares and thresholds (5% floor, at-floor band, 30% QRF, ...) with citations |
 | GET | `/methodology` | rules, thresholds, formulas, limitations, sources |
