@@ -13,6 +13,8 @@ from pipeline.config import (  # noqa: F401  (re-exported)
     LATEST_YEAR,
     AT_FLOOR_BAND_PP,
     LDRRMF_FLOOR_PCT,
+    SHARE_BAND_HIGH_PCT,
+    SHARE_BAND_LOW_PCT,
     QRF_SHARE_PCT,
     QRF_TOLERANCE_PP,
 )

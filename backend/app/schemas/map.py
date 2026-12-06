@@ -14,11 +14,12 @@ class MetricInfo(BaseModel):
     years: list[int] = Field(description="Selectable fiscal years; empty for metrics that do not change by year")
     sources: list[Source]
     low_is_concern: bool = Field(description="True when a LOW value is the concern (class 5 = lowest values)")
+    fixed_bands: bool = Field(description="Classes are fixed value bands (same every year), not yearly quintiles")
 
 
 class ClassRange(BaseModel):
-    min: float
-    max: float
+    min: float | None = Field(description="None = open-ended below")
+    max: float | None = Field(description="None = open-ended above")
 
 
 class MetricValue(BaseModel):
@@ -32,6 +33,7 @@ class MapMetricResponse(BaseModel):
     year: int | None
     class_counts: dict[str, int] = Field(description="LGUs per class '1'..'5' plus 'not_assessed', for the legend")
     class_ranges: dict[str, ClassRange] = Field(
-        description="Lowest and highest value in each class '1'..'5' (numeric metrics only), for legend labels"
+        description="Value range of each class '1'..'5' (numeric metrics only): the band edges for fixed bands, "
+        "else the lowest and highest value in the class"
     )
     values: list[MetricValue]
