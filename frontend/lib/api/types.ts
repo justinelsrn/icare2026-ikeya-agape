@@ -194,7 +194,11 @@ export interface BoundaryProperties {
 /** GET /map/projects: located flood-control projects (no contractor names). */
 export interface ProjectPointProperties {
   psgc: string;
+  /** DPWH contract ID, e.g. 23A00266. */
+  contract_id: string | null;
   type: string;
+  /** DPWH's own type of work, e.g. "Construction of Revetment". */
+  work: string | null;
   /** Program (infra) year. */
   year: number | null;
   cost: number | null;

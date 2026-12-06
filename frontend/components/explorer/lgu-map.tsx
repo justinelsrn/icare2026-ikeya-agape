@@ -58,17 +58,31 @@ function projectYearFilter(year: number | null): FilterSpecification {
   return year == null ? ["has", "type"] : ["<=", ["coalesce", ["get", "year"], 0], year];
 }
 
+/** Drops wording that differs only in form ("Construction of ... Structure", "(new)"), to spot a redundant work type. */
+function workKey(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/^construction of /, "")
+    .replace(/ (structure|facility)$/, "")
+    .trim();
+}
+
 function ProjectPopupContent({ project, place }: { project: ProjectPointProperties; place?: string }) {
+  const showWork = project.work != null && workKey(project.work) !== workKey(project.type);
   return (
-    <div className="min-w-44 max-w-64 space-y-0.5 text-xs text-text">
+    <div className="min-w-44 max-w-64 space-y-0.5 font-sans text-xs text-text">
       <p className="font-semibold">{project.type}</p>
+      {showWork ? <p className="text-text-muted">{project.work}</p> : null}
       {place ? <p className="text-text-muted">{place}</p> : null}
       <p className="text-text-muted">
         Program year {project.year ?? "n/a"}
         {project.cost != null ? ` · ${compactPHP(project.cost)}` : null}
       </p>
       {project.completed ? <p className="text-text-muted">Completed {project.completed}</p> : null}
-      <p className="text-2xs text-text-faint">DPWH contract via BetterGov</p>
+      <p className="text-2xs text-text-faint">
+        {project.contract_id ? `DPWH contract ${project.contract_id} via BetterGov` : "DPWH contract via BetterGov"}
+      </p>
     </div>
   );
 }
@@ -327,6 +341,7 @@ export default function LguMap({
             offset={8}
             closeOnClick={false}
             onClose={() => setPopup(null)}
+            className="[&_.maplibregl-popup-content]:font-sans"
           >
             <ProjectPopupContent project={popup} place={lguNameByPsgc.get(popup.psgc)} />
           </Popup>

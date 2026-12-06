@@ -58,7 +58,7 @@ export function ProjectLayerToggle({
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-2xs text-text-faint">Hover or click a point for its type, place, year and cost. Contractors are not shown.</p>
+          <p className="mt-2 text-2xs text-text-faint">Hover or click a point for its type, place, year, cost and contract ID. Contractors are not shown.</p>
           <SourceCaption sources={SOURCE} />
         </>
       ) : null}

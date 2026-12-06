@@ -19,7 +19,9 @@ def project_feature_collection(projects: pd.DataFrame) -> dict[str, Any]:
             },
             "properties": {
                 "psgc": r.psgc,
+                "contract_id": r.contract_id if pd.notna(r.contract_id) else None,
                 "type": r.intervention_type,
+                "work": r.typeof_work if pd.notna(r.typeof_work) else None,
                 "year": int(r.infra_year) if pd.notna(r.infra_year) else None,
                 "cost": round(float(r.cost)) if pd.notna(r.cost) else None,
                 "completed": str(r.completion_date_actual)[:10] if pd.notna(r.completion_date_actual) else None,
