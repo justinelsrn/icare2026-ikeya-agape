@@ -87,6 +87,13 @@ class LguRepository:
     def intervention_costs(self) -> pd.DataFrame:
         return self.store.table("intervention_costs")
 
+    def impact_estimates(self) -> pd.DataFrame:
+        return self.store.table("impact_estimates")
+
+    def lgu_impacts(self, psgc: str) -> pd.DataFrame:
+        df = self.store.table("lgu_impacts")
+        return df[df["psgc"] == psgc].sort_values("year")
+
     @property
     def finance_years(self) -> list[int]:
         return sorted(int(y) for y in self.finance["fiscal_year"].unique())

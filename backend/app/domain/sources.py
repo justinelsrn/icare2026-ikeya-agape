@@ -4,6 +4,9 @@ from app.schemas.common import Source
 
 BLGF = Source(name="BLGF LDRRMF and Annual Regular Income, 2018-2025 (ICARE 2026 starter data)")
 DPWH = Source(name="BetterGov flood control projects and DPWH contracts (ICARE 2026 starter data)")
+SAKUNA = Source(
+    name="DSWD DROMIC situation reports, cleaned by sakuna", url="https://github.com/OrcaDS/sakuna", license="CC BY 4.0"
+)
 NOAH = Source(name="UPRI Project NOAH hazard maps, Metro Manila", url="https://noah.up.edu.ph", license="ODbL 1.0")
 META = Source(
     name="Meta High Resolution Population Density Maps 2020",
