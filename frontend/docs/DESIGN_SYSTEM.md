@@ -168,7 +168,7 @@ shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-ro
      - Risk vs spending: gap score with a `RankedBarList` of peers and the exploratory note.
      - Evidence: `EvidenceCard` per intervention type.
    - **Improve:** plan inputs, `AllocationBar`, `InterventionCard`s, `ActionItem`s, and an "Open advisory report" button.
-3. **Advisory report** (`.theme-paper`, printable on one page): LGU, checks with legal basis, allocation, interventions with evidence, actions, sources.
+3. **Advisory report** (`/lgu/[psgc]/plan?fy=&rev=&total=&qrf=&tf=&hz=`, `.theme-paper`, printable on one A4 or Letter page via the browser's Print / Save as PDF): LGU, checks with legal basis, allocation, interventions, actions, sources, signature lines. Plan inputs live in the URL, so a saved link reopens the same advisory.
 4. **Methodology & sources** (`.theme-paper`): formulas, assumptions, data sources and licenses, ethics statement.
 
 **Removed from the reference:** Home button, bird search, Province/Region toggle, 3D / cloud / terrain buttons, Bird guide.
