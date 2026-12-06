@@ -59,7 +59,7 @@ function Toolbar({ psgc }: { psgc: string }) {
 function ReportHeader({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: LguHeader | undefined; generatedOn: string }) {
   return (
     <header className="border-b-2 border-text pb-2">
-      <p className="text-2xs font-semibold uppercase tracking-wider text-text-muted">LDRRMF plan advisory · FY {advice.fiscal_year}</p>
+      <p className="text-2xs font-semibold uppercase tracking-wider text-text-muted"><span className="normal-case">AGAPe</span> · LDRRMF plan advisory · FY {advice.fiscal_year}</p>
       <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-6">
         <h1 className="text-xl font-semibold tracking-tight">{advice.name.trim()}</h1>
         <p className="text-xs text-text-muted">

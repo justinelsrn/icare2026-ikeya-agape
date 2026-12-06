@@ -6,7 +6,7 @@ import { AdvisoryReport } from "@/components/advisory/advisory-report";
 import { planInputsFromSearchParams } from "@/lib/plan";
 
 export const metadata: Metadata = {
-  title: "LDRRMF plan advisory · [Project name]",
+  title: "LDRRMF plan advisory",
   description: "Printable LDRRMF plan advisory with legal citations.",
 };
 

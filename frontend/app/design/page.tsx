@@ -73,7 +73,7 @@ export default function DesignSystemPage() {
   return (
     <main className="mx-auto w-full max-w-6xl space-y-10 p-8">
       <header>
-        <p className="text-xs uppercase tracking-widest text-text-faint">[Project name] · Design system</p>
+        <p className="text-xs uppercase tracking-widest text-text-faint"><span className="normal-case">AGAPe</span> · Design system</p>
         <h1 className="mt-1 text-2xl font-semibold">Components and tokens</h1>
         <p className="mt-2 max-w-2xl text-sm text-text-muted">
           Calm by default, clear when something needs action. Sample data below is for layout only.

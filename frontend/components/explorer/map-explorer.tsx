@@ -93,7 +93,9 @@ export function MapExplorer() {
       )}
 
       <div className="absolute left-4 top-4 z-10 flex w-[22rem] max-w-[calc(100vw-2rem)] flex-col gap-2">
-        <p className="px-1 text-sm font-semibold text-text">[Project name]</p>
+        <p className="px-1 text-sm font-semibold text-text">
+          AGAPe <span className="font-normal text-text-muted">· LGU disaster budget decision support</span>
+        </p>
         <LguSearchBox onSelect={(lgu) => selectLgu(lgu.psgc)} />
         {metrics.error ? (
           <ApiErrorState error={metrics.error} title="Could not load map metrics" />

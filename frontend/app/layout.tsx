@@ -16,8 +16,10 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "[Project name] · LGU disaster budget decision support",
-  description: "Placeholder description. Decision support for LGU budget and DRRM offices.",
+  title: { default: "AGAPe · LGU disaster budget decision support", template: "%s · AGAPe" },
+  description:
+    "AGAPe helps LGU budget and DRRM offices monitor, evaluate and improve the Local DRRM Fund against RA 10121, with legal citations.",
+  applicationName: "AGAPe",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

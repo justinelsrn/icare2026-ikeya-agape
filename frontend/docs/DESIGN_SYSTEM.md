@@ -1,4 +1,4 @@
-# Design system: [Project name]
+# Design system: AGAPe
 
 Decision support for LGU Budget Offices and Local DRRM Offices. The name and logo are placeholders.
 
