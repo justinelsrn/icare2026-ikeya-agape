@@ -49,12 +49,14 @@ function fillColorExpression(values: MetricValue[] | undefined): ExpressionSpeci
 
 /**
  * Tooltip wording: renamed classes (above / at the floor / below) stand alone; other metrics add the value with
- * its unit, and low-is-concern metrics name the fifth instead of "Very low … Very high".
+ * its unit; low-is-concern metrics name their band ("4–4.75% · high concern") or fifth instead of "Very low … Very high".
  */
-function tooltipText(metric: MetricInfo, value: MetricValue | undefined) {
+function tooltipText(metric: MetricInfo, value: MetricValue | undefined, bandLabels?: Partial<Record<ScaleClass, string>>) {
   const classLabels = classLabelsFor(metric);
-  if (classLabels) return { classText: value?.score_class ? classLabels[value.score_class as ScaleClass] : undefined };
-  return { classText: fifthLabelFor(metric, value?.score_class), valueText: formatMetricValue(metric, value?.value ?? null) };
+  const scoreClass = value?.score_class as ScaleClass | undefined;
+  if (classLabels) return { classText: scoreClass ? classLabels[scoreClass] : undefined };
+  const classText = metric.fixed_bands && scoreClass ? bandLabels?.[scoreClass] : fifthLabelFor(metric, scoreClass);
+  return { classText, valueText: formatMetricValue(metric, value?.value ?? null) };
 }
 
 const byPsgc = (psgc: string | null): ExpressionSpecification => ["==", ["get", "psgc"], psgc ?? ""];
@@ -63,6 +65,8 @@ export type LguMapProps = {
   boundaries: BoundaryCollection;
   metric: MetricInfo | undefined;
   values: MetricValue[] | undefined;
+  /** Range labels per class for fixed-band metrics (the legend's wording), used in the tooltip. */
+  bandLabels?: Partial<Record<ScaleClass, string>>;
   selectedPsgc: string | null;
   onSelect: (psgc: string) => void;
   /** Pixels covered by the docked LGU panel on the right, kept clear when fitting the view. */
@@ -70,7 +74,7 @@ export type LguMapProps = {
 };
 
 /** Full-screen choropleth of LGU boundaries over the basemap, with hover tooltip and click-to-select. */
-export default function LguMap({ boundaries, metric, values, selectedPsgc, onSelect, rightInset }: LguMapProps) {
+export default function LguMap({ boundaries, metric, values, bandLabels, selectedPsgc, onSelect, rightInset }: LguMapProps) {
   const mapRef = useRef<MapRef>(null);
   // Our layers go under the basemap's labels; the first label layer is known only once the style loads.
   const [labelLayerId, setLabelLayerId] = useState<string | null>(null);
@@ -216,7 +220,7 @@ export default function LguMap({ boundaries, metric, values, selectedPsgc, onSel
             province={hover.province}
             label={metric.label}
             value={hovered?.score_class ?? null}
-            {...tooltipText(metric, hovered)}
+            {...tooltipText(metric, hovered, bandLabels)}
           />
         </div>
       ) : null}

@@ -84,6 +84,7 @@ export function MapExplorer() {
           boundaries={boundaries.data}
           metric={metric}
           values={shown?.metric.key === metric?.key ? shown?.values : undefined}
+          bandLabels={metric ? rangeLabelsFor(metric, shown?.class_ranges) : undefined}
           selectedPsgc={selectedPsgc}
           onSelect={selectLgu}
           rightInset={panelDocked ? PANEL_WIDTH + PANEL_GUTTER : 0}

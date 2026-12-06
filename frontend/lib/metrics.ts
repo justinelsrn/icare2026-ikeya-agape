@@ -41,27 +41,50 @@ export function fifthLabelFor(metric: Pick<MetricInfo, "low_is_concern">, scoreC
   return FIFTHS_LOW_IS_CONCERN[scoreClass as ScaleClass];
 }
 
-type ClassRanges = Record<string, { min: number; max: number }>;
+type ClassRanges = Record<string, { min: number | null; max: number | null }>;
 
-/** Enough decimals that neighbouring class bounds differ (shares bunch near 5%, so they need two). */
+/** Concern wording for fixed bands; the middle band is the 5% check's "at the floor". */
+const BAND_CONCERN: Record<ScaleClass, string> = {
+  1: "least concern",
+  2: "low concern",
+  3: "at the floor",
+  4: "high concern",
+  5: "most concern",
+};
+
+/** Enough decimals that neighbouring quintile bounds differ (shares bunch near 5%, so they need two). */
 function rangeDecimals(ranges: ClassRanges): number {
   const spread = (ranges["2"]?.max ?? 0) - (ranges["4"]?.min ?? 0);
   return spread < 1 ? 2 : spread < 10 ? 1 : 0;
 }
 
 /**
- * Legend labels with each class's value range for low-is-concern metrics, from the year's class ranges:
- * "≥ 5.15% · least concern", "5.02–5.14%", …, "< 4.82% · most concern". Undefined for other metrics.
+ * Legend labels with each class's value range for low-is-concern metrics. Fixed bands read
+ * "> 6% · least concern" … "4–4.75% · high concern" … "< 4% · most concern"; yearly quintiles read
+ * "≥ 95.97% · least concern", "80.61–95.93%", …, "< 40.84% · most concern". Undefined for other metrics.
  */
 export function rangeLabelsFor(
-  metric: Pick<MetricInfo, "low_is_concern" | "unit">,
+  metric: Pick<MetricInfo, "low_is_concern" | "fixed_bands" | "unit">,
   ranges: ClassRanges | undefined,
 ): Partial<Record<ScaleClass, string>> | undefined {
   if (!metric.low_is_concern || !ranges || !Object.keys(ranges).length) return undefined;
-  const decimals = rangeDecimals(ranges);
   const suffix = metric.unit?.startsWith("%") ? "%" : "";
-  const fmt = (n: number) => `${n.toFixed(decimals)}${suffix}`;
   const labels: Partial<Record<ScaleClass, string>> = {};
+
+  if (metric.fixed_bands) {
+    const fmt = (n: number) => `${Number(n.toFixed(2))}${suffix}`; // 4, 4.75, 5.25, 6
+    for (const c of [1, 2, 3, 4, 5] as const) {
+      const range = ranges[String(c)];
+      if (!range) continue;
+      const span =
+        range.max == null ? `> ${fmt(range.min!)}` : range.min == null ? `< ${fmt(range.max)}` : `${fmt(range.min)}–${fmt(range.max)}`;
+      labels[c] = `${span} · ${BAND_CONCERN[c]}`;
+    }
+    return labels;
+  }
+
+  const decimals = rangeDecimals(ranges);
+  const fmt = (n: number | null) => `${(n ?? 0).toFixed(decimals)}${suffix}`;
   for (const c of [1, 2, 3, 4, 5] as const) {
     const range = ranges[String(c)];
     if (!range) continue;

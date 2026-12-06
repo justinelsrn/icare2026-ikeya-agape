@@ -168,6 +168,8 @@ export interface MetricInfo {
   sources: Source[];
   /** True when a LOW value is the concern (class 5 = lowest values), e.g. the disaster-fund share. */
   low_is_concern: boolean;
+  /** Classes are fixed value bands (same every year), not yearly quintiles. */
+  fixed_bands: boolean;
 }
 
 export interface MetricValue {
@@ -181,8 +183,8 @@ export interface MapMetricResponse {
   year: number | null;
   /** LGUs per class "1".."5" plus "not_assessed", for the legend. */
   class_counts: Record<string, number>;
-  /** Lowest and highest value in each class "1".."5"; empty for category metrics. */
-  class_ranges: Record<string, { min: number; max: number }>;
+  /** Value range of each class "1".."5" (null = open-ended); empty for category metrics. */
+  class_ranges: Record<string, { min: number | null; max: number | null }>;
   values: MetricValue[];
 }
 
