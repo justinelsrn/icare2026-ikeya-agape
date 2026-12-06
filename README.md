@@ -4,7 +4,7 @@
 
 ## 1. Project Title and Overview
 
-**AGAPe** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, compares disaster risk with spending effort, and suggests an allocation and interventions grounded in historical costs and before-after impact evidence. Outputs are advisory, with legal citations; they are not legal rulings.
+**AGAPe** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, profiles disaster hazard, exposure and vulnerability, and suggests an allocation and interventions grounded in historical costs and before-after impact evidence. Outputs are advisory, with legal citations; they are not legal rulings.
 
 Deliverables: a Policy Decision Support System (this repository) and a policy brief (sections 3, 5 and 6 below).
 
@@ -27,7 +27,7 @@ _TODO: governance gap and recommendations R1–R5._
 
 ## 5. Methodology
 
-_TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capacity), hazard × exposure × vulnerability risk, gap score, intervention cost table, impact evidence, assumptions and limits._
+_TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capacity), hazard × exposure × vulnerability risk, intervention cost table, impact evidence, assumptions and limits._
 
 ### Known limitations
 
@@ -37,13 +37,14 @@ _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capac
   - A prior-year proxy for the estimate would mislead: it misses the realized ARI by a median 11.2% (within 10% only 46.4% of the time) and would raise the pass rate from 43.4% to 76.6%.
   
   The residual gap is timing: the budget is set on an estimate, and 73.8% of LGU-years sit within ±0.5 pp of 5%. The 5% check therefore has three statuses: below the floor (< 4.75% of ARI), at the floor (4.75–5.25%, which also makes budgeting at the legal minimum visible) and above the floor (> 5.25%); in 2025, 237 cities and municipalities are below, 1,125 at and 266 above the floor (6 have no data). Results are labeled indicators, and the Improve tab takes the Local Finance Committee's estimate when an LGU has it.
-- **Exact ₱0 spending is shown "for review".** 451 city/municipality-years (271 LGUs) report exactly ₱0 spent from a funded 70% fund, from 106 in 2018 to 26 in 2025 (Manila reports ₱0 for 2024 and 2025). An exact zero can be a reporting gap, so the use-of-fund and idle-funds checks show "For review" with that note, not "Needs attention", and the numbers stay as BLGF reports them. The gap score's effort and the benchmarks' idle-funds share still use the reported values.
+- **Exact ₱0 spending is shown "for review".** 451 city/municipality-years (271 LGUs) report exactly ₱0 spent from a funded 70% fund, from 106 in 2018 to 26 in 2025 (Manila reports ₱0 for 2024 and 2025). An exact zero can be a reporting gap, so the use-of-fund and idle-funds checks show "For review" with that note, not "Needs attention", and the numbers stay as BLGF reports them. The benchmarks' idle-funds share still uses the reported values.
 - **Disaster-fund share map uses fixed bands.** > 6%, 5.25–6%, 4.75–5.25% (the 5% check's "at the floor"), 4–4.75% and < 4%, the same every year. Yearly quintiles were only about 0.1 points wide because most LGUs budget close to 5%.
+- **The risk-vs-spending gap score was dropped from the app:** NCR vulnerability is constant, ordinal classes were multiplied, and peer-relative rankings of named LGUs were judged too unreliable.
 - **Cities and municipalities only.** Provincial governments' own LDRRMF is excluded; province, region and national figures are aggregates of their cities and municipalities, for comparison.
 
 #### To address after P5
 
-- **Amounts are nominal pesos; no inflation adjustment.** Comparisons across years (trends, 3-year averages in the gap score, the revenue projection) mix price levels. Deflating to real pesos needs the official PSA CPI series, which is not bundled with the starter data.
+- **Amounts are nominal pesos; no inflation adjustment.** Comparisons across years (trends, the revenue projection) mix price levels. Deflating to real pesos needs the official PSA CPI series, which is not bundled with the starter data.
 - **Revenue projection in Advise is simple.** When an LGU does not enter its own estimate, next year's revenue is the latest reported ARI grown at the average nominal growth of the last 3 years, clipped to -10%..+25% a year. It is a placeholder for the LGU's budget estimate, not a forecast.
 - **Source unit labels are wrong.** BLGF title blocks say "In Php Million", but the values are raw pesos (e.g. Makati 2025 ARI ≈ ₱18.6B). The pipeline reads them as pesos and never scales by 1e6. If a future BLGF release fixes the label *and* rescales the values, `pipeline/finance.py` must change too; before using a new release, check that median ARI is in the 1e5–1e8 range (raw pesos), not 0.1–100 (millions).
 - **An ARI of 0 is treated as missing.** 27 city/municipality-years report an ARI of exactly 0 (not reported, not true zero income). They show as "no data" in the 5% check, and peer groups use the latest year with a reported ARI. Whether these are reporting gaps or data errors has not been checked with BLGF.

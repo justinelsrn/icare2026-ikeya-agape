@@ -156,7 +156,7 @@ shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-ro
 ## 4. Screens and tabs (only these)
 
 1. **Map home (dark).**
-   - Top-left: `LguSearch`, a metric switcher (Risk, Hazard, Exposure, Vulnerability, Disaster-fund share, 70% fund spent, Risk vs spending) and a year slider.
+   - Top-left: `LguSearch`, a metric switcher (Risk, Hazard, Exposure, Vulnerability, Disaster-fund share, 70% fund spent) and a year slider.
    - Left edge: `MapControls`. Bottom-left: `MapLegend`.
    - Municipality level only.
 2. **LGU side panel** (right, 480–560 px): `LguHeader` plus three tabs.
@@ -165,8 +165,7 @@ shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-ro
      - Hazard: flood / landslide / surge shares, with `SegmentedControl` for return period.
      - Exposure: people in each flood class.
      - Vulnerability: Sensitivity and Adaptive Capacity, each with a radar and an indicator table.
-     - Risk vs spending: gap score with a `RankedBarList` of peers and the exploratory note.
-     - Evidence: `EvidenceCard` per intervention type.
+     - Evidence: `EvidenceCard` per intervention type, then the LGU's completed flood-control projects by year.
    - **Improve:** plan inputs, `AllocationBar`, `InterventionCard`s, `ActionItem`s, and an "Open advisory report" button.
 3. **Advisory report** (`/lgu/[psgc]/plan?fy=&rev=&total=&qrf=&tf=&hz=`, `.theme-paper`, printable on one A4 or Letter page via the browser's Print / Save as PDF): LGU, checks with legal basis, allocation, interventions, actions, sources, signature lines. Plan inputs live in the URL, so a saved link reopens the same advisory.
 4. **Methodology & sources** (`.theme-paper`): formulas, assumptions, data sources and licenses, ethics statement.

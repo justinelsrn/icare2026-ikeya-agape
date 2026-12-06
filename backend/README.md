@@ -23,9 +23,9 @@ Run from this folder with the root `.venv` active: `uvicorn app.main:app --reloa
 |---|---|---|
 | GET | `/health` | status and loaded tables |
 | GET | `/lgus?q=&province=&limit=` | search by name, province or PSGC prefix |
-| GET | `/lgus/{psgc}` | panel header: identity, peer group, 1–5 class badges, gap score |
+| GET | `/lgus/{psgc}` | panel header: identity, peer group, 1–5 class badges (also `gap_score`, not shown in the app) |
 | GET | `/lgus/{psgc}/monitor` | 2018–2025 finance history, checks M1–M5 with citations, peer/province/region/national comparisons |
-| GET | `/lgus/{psgc}/evaluate` | hazard, exposure (NCR), sensitivity and adaptive-capacity indicators, need/effort/gap, projects by year |
+| GET | `/lgus/{psgc}/evaluate` | hazard, exposure (NCR), sensitivity and adaptive-capacity indicators, projects by year (also need/effort/gap, not shown in the app) |
 | POST | `/advise` | plan checks, recommended allocation, intervention menu with fit labels, actions |
 | GET | `/evidence` | effect per intervention type: stacked DiD, 95% CI, n towns, pre-trend p, verdict, event study |
 | GET | `/lgus/{psgc}/impacts` | this town's yearly affected families, damaged houses and DPWH flood-control completions (descriptive) |

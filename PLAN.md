@@ -74,7 +74,7 @@ There are two deliverables:
    - **URL:** the selected `lgu`, `metric` and `year` are kept in the URL. Metrics that cover NCR only fly the map to Metro Manila.
    - **Design:** desktop-first, with a right-docked panel and a simple bottom sheet on mobile.
 2. **LGU side panel.**
-   - **Header:** name, province, type, income class and population. Badges for risk, hazard, exposure and vulnerability. Peer group and gap score, labeled "exploratory indicator".
+   - **Header:** name, province, type, income class and population. Badges for risk, hazard, exposure and vulnerability. Peer group (used for the Monitor comparisons). The gap score is no longer shown (§9 item 16).
    - **Tabs:** Monitor, Evaluate and Improve.
    - **Year:** the Monitor tab follows the map's year slider. Moving the slider keeps the panel open and the active tab selected.
    - **Missing years:** if BLGF has no data for that year, the panel says which years it does cover.
@@ -99,7 +99,6 @@ Each class runs from 1 = least concern to 5 = most concern. The API says, for ea
 | Unspent LDRRMF | quintiles | all, 2018–2025 |
 | Vulnerability | national quintiles of the sensitivity and adaptive-capacity index | all |
 | Hazard, exposure, risk | fixed cut-offs and ∛(H × E × V) | NCR pilot (17 LGUs) |
-| Gap score | relative to peers | all (NCR uses risk) |
 
 ### 2.3 MONITOR (`GET /lgus/{psgc}/monitor?year=`)
 
@@ -117,7 +116,7 @@ The two trend charts (2018–2025) shade the selected year.
 
 ### 2.4 EVALUATE (`GET /lgus/{psgc}/evaluate`, `/lgus/{psgc}/impacts`)
 
-Sub-tabs: Hazard / Exposure / Vulnerability / Gap / Evidence. The method is in `backend/data/reference/VULNERABILITY_METHOD.md`.
+Sub-tabs: Hazard / Exposure / Vulnerability / Evidence. The method is in `backend/data/reference/VULNERABILITY_METHOD.md`.
 
 - **Vulnerability V (all LGUs).** Sensitivity is the mean of national quintiles for poverty (PSA SAE 2021), age dependency, household size, walking difficulty, poor walls and poor roofs. Adaptive capacity is the mean for improved sanitation, improved water, ARI per person and own-source revenue share. `V_raw = (S + (6 − AC)) / 2`, then a national quintile. A within-region class is also stored.
 - **Hazard H and exposure E (NCR).**
@@ -125,8 +124,8 @@ Sub-tabs: Hazard / Exposure / Vulnerability / Gap / Evidence. The method is in `
   - Exposure is the share of Meta 30 m population living in those zones.
   - Both use fixed cut-offs at 10, 20, 35 and 50%.
 - **Risk R (NCR)** = round(∛(H × E × V)).
-- **Gap** = risk percentile (NCR) or vulnerability percentile (elsewhere), minus spending-effort percentile within the peer group. Peer group = LGU type × ARI quintile. Effort = 0.5 × LDRRMF share (3-year average) + 0.5 × 70% fund spent (3-year average). Always labeled exploratory.
-- **Evidence sub-tab.** One card per intervention type, giving the effect, confidence interval, n and pre-trend p, plus an event-study chart and limits. The LGU view shows that LGU's own affected families by year, with project completions marked, labeled descriptive.
+- **Gap score:** dropped from the UI (Dec 7); see §9 item 16. The computation and the API fields are kept, so it can be restored.
+- **Evidence sub-tab.** One card per intervention type, giving the effect, confidence interval, n and pre-trend p, plus an event-study chart and limits. The LGU view shows that LGU's own affected families by year, with project completions marked, labeled descriptive, followed by its completed DPWH flood-control projects by year.
 
 ### 2.5 IMPROVE (`POST /advise`) and advisory
 
@@ -175,7 +174,7 @@ Sub-tabs: Hazard / Exposure / Vulnerability / Gap / Evidence. The method is in `
 | GET | `/lgus?q=` | search: name, province or PSGC, ranked |
 | GET | `/lgus/{psgc}` | header and class badges |
 | GET | `/lgus/{psgc}/monitor?year=` | cards, checks M1–M5, history |
-| GET | `/lgus/{psgc}/evaluate` | hazard, exposure, vulnerability, peer group, gap |
+| GET | `/lgus/{psgc}/evaluate` | hazard, exposure, vulnerability, peer group, projects by year (gap fields kept, not shown) |
 | GET | `/lgus/{psgc}/impacts` | affected families by year and project completions |
 | POST | `/advise` | checks with citations, allocation, interventions, actions |
 | GET | `/map/metrics`, `/map/metrics/{metric}?year=` | metric list; value, class 1–5, class min/max, class counts, direction |
@@ -253,7 +252,7 @@ Not used: EM-DAT (registration-gated), DesInventar (incomplete PH coverage), NDR
 | P3 frontend core (map, panel, Monitor/Evaluate) | ✓ about 10:15 PM | `3564206..5ec6f1c` |
 | P4 Improve + advisory | ✓ 10:55 PM | `54597e2..95179d0` |
 | P5 impact evidence | ✓ 11:15 PM | `a792144..4ecbf40` |
-| Follow-up fixes (income base, at the floor, /policy, QRF, AGAPe, year sync, labels, share bands, ₱0 for review) | ✓ Dec 6 11:30 PM – Dec 7 1:30 AM | `726105d` … `19419ac` |
+| Follow-up fixes (income base, at the floor, /policy, QRF, AGAPe, year sync, labels, share bands, ₱0 for review, gap score removed) | ✓ Dec 6 11:30 PM – Dec 7 1:30 AM | `726105d` … `19419ac` |
 | **README §5 Methodology + §6 Insights + limitations merge** | to do | |
 | **P6 deploy** + email the Organizing Committee the source links | to do | |
 | **P7 policy brief + 5-minute video** (unlisted YouTube) | to do | |
@@ -293,7 +292,7 @@ Never cut: the Monitor checks with citations, the map, the README brief, LICENSE
 - **6.3 Key insights (charts, each with its source):**
   1. Share of ARI clustered at 5%, shown with the fixed bands.
   2. Appropriated vs spent, 2018–2025.
-  3. Risk vs effort by peer group, unnamed.
+  3. Vulnerability vs spending effort (descriptive, unnamed).
   4. DPWH cost ranges vs LDRRMF.
   5. Impact estimates with confidence intervals ("no clear change", with what that does and doesn't mean).
 
@@ -364,7 +363,7 @@ Each item is marked by where it currently stands:
 4. **BLGF unit label (open).** The "In Php Million" label is wrong; the values are in pesos. A new data release needs a range check.
 5. **Exact ₱0 spending (README, app).** 451 city or municipality-years across 271 LGUs report exactly ₱0 spent from the 70% fund against a positive appropriation. Example: Manila in 2024–25, while it spent ₱150–200M from the QRF.
    - The app shows these as "for review", with a reporting-gap note.
-   - The gap score and benchmarks still use the reported values.
+   - The benchmarks and the stored gap score still use the reported values.
 6. **BLGF coverage gaps (README).** Some LGUs are missing years (for example, Tacloban only has 2022–2025). 27 LGU-years with ARI = 0 are treated as missing, which moved 18 LGUs to a different peer group.
 7. **Cities and municipalities only (README).** Without provinces the headline numbers are lower than the audit: exact 70/30 split is 83% (vs 86%), and unspent funds are ₱21–28B a year (vs ₱27–35B).
 
@@ -378,7 +377,7 @@ Each item is marked by where it currently stands:
 13. **Ordinal classes are multiplied.** The 1–5 classes are multiplied as if they were ratios. Fixed cut-offs and quintiles also create jumps between classes. INFORM uses continuous 0–10 scores instead.
 14. **Flood only.** Storm surge and landslide are shown but not scored.
 15. **Exposure uses night-time population.** It uses residential population from 2020, which predates the 2022 typhoons.
-16. **The gap score is relative.** It compares an LGU only with its peer set, and it is exploratory.
+16. **Gap score dropped (app).** The risk-vs-spending gap score was removed from the app on Dec 7: NCR vulnerability is constant, ordinal classes were multiplied, and peer-relative rankings of named LGUs were judged too unreliable. The computation and the API fields are kept, so it can be restored.
 17. **Unmatched boundaries.** 8 BARMM SGA boundary shapes have no matching LGU.
 18. **CMCI not used.** Its scores are relative and self-reported.
 
@@ -428,7 +427,7 @@ Each item is marked by where it currently stands:
 12. **y-axis % scale** on the event-study chart.
 13. **Range check on BLGF releases:** catches unit errors.
 14. **BLGF SRE link** on the RA 11964 IRR citation.
-15. **Exclude ₱0 years** from the gap score's effort and from the idle-funds benchmarks.
+15. **Exclude ₱0 years** from the idle-funds benchmarks (and from the gap score's effort, if it is restored).
 
 **Branding**
 
