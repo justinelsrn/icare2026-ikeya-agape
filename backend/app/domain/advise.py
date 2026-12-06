@@ -89,19 +89,27 @@ def plan_checks(estimate: float, total: float, qrf: float | None) -> list[Check]
             Check(
                 id="P2", rule="30% Quick Response Fund", status="pass" if ok else "check",
                 detail=f"Proposed QRF is {pct(qrf_share)} of the LDRRMF.",
-                next_step=None if ok else _qrf_step(total, floor), citation=JMC,
+                next_step=_qrf_step(total, floor, qrf_ok=ok), citation=JMC,
             )
         )
     return checks
 
 
-def _qrf_step(total: float, floor: float) -> str:
-    """QRF target on the recommended total (the proposal, raised to the floor), matching the allocation."""
+def _qrf_step(total: float, floor: float, qrf_ok: bool) -> str | None:
+    """QRF target on the recommended total (the proposal, raised to the floor), matching the allocation.
+
+    A 30% QRF on a below-floor proposal passes, but still has to rise with the total.
+    """
     recommended = max(total, floor)
+    raised = recommended > total
+    if qrf_ok and not raised:
+        return None
     target = peso(recommended * policy.QRF_SHARE_PCT / 100)
-    if recommended > total:
-        return f"Set the QRF at {target}, 30% of the recommended {peso(recommended)} LDRRMF."
-    return f"Set the QRF at {target} (30%)."
+    if not raised:
+        return f"Set the QRF at {target} (30%)."
+    if qrf_ok:
+        return f"When you raise the LDRRMF to the recommended {peso(recommended)}, raise the QRF with it to {target} (30%)."
+    return f"Set the QRF at {target}, 30% of the recommended {peso(recommended)} LDRRMF."
 
 
 def allocation(total: float, high_hazard: bool) -> tuple[list[AllocationLine], str]:
