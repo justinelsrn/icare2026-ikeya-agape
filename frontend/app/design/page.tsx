@@ -17,7 +17,6 @@ import {
   YearSlider,
   EmptyState,
   EvidenceCard,
-  ExploratoryNote,
   HazardLayerToggles,
   IndicatorTable,
   InterventionCard,
@@ -28,7 +27,6 @@ import {
   MapTooltip,
   Panel,
   RadarChart,
-  RankedBarList,
   ScoreBadge,
   SectionHeader,
   SegmentedControl,
@@ -43,7 +41,7 @@ import {
 import { HAZARD_COLORS, SCALE_COLORS } from "@/lib/design/tokens";
 
 type MainTab = "monitor" | "evaluate" | "improve";
-type EvalTab = "hazard" | "exposure" | "vulnerability" | "gap" | "evidence";
+type EvalTab = "hazard" | "exposure" | "vulnerability" | "evidence";
 
 /** Local stand-in for GET /lgus?q= so the search demo works without the API. */
 function filterSampleLgus(query: string) {
@@ -197,7 +195,6 @@ export default function DesignSystemPage() {
                     { value: "hazard", label: "Hazard" },
                     { value: "exposure", label: "Exposure" },
                     { value: "vulnerability", label: "Vulnerability" },
-                    { value: "gap", label: "Risk vs spending" },
                     { value: "evidence", label: "Evidence" },
                   ]}
                 />
@@ -226,21 +223,6 @@ export default function DesignSystemPage() {
                     </Card>
                   </div>
                 ) : null}
-                {evalTab === "gap" ? (
-                  <Card>
-                    <RankedBarList
-                      max={100}
-                      selectedId="a"
-                      format={(v) => `${v.toFixed(0)}`}
-                      rows={[
-                        { id: "b", label: "Sample City B", value: 72, scale: 5 },
-                        { id: "a", label: "Sample City A", value: 55, scale: 4 },
-                        { id: "c", label: "Sample City C", value: 31, scale: 3 },
-                      ]}
-                    />
-                    <ExploratoryNote />
-                  </Card>
-                ) : null}
                 {evalTab === "evidence" ? (
                   <EvidenceCard
                     type="Drainage works"
@@ -265,7 +247,7 @@ export default function DesignSystemPage() {
                   />
                 ) : null}
                 {evalTab === "hazard" || evalTab === "exposure" ? (
-                  <EmptyState title="Sample view" body="Hazard and exposure use the same Card, RankedBarList and IndicatorTable patterns." />
+                  <EmptyState title="Sample view" body="Hazard and exposure use the same Card and IndicatorTable patterns." />
                 ) : null}
               </>
             ) : null}

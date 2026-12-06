@@ -63,8 +63,6 @@ export interface LguHeader extends LguSummary {
   population_2020: number | null;
   is_ncr: boolean;
   classes: ScoreClasses;
-  /** Need minus effort, -100 to 100. Exploratory indicator. */
-  gap_score: number | null;
 }
 
 export interface FinanceYear {
@@ -143,12 +141,6 @@ export interface EvaluateResponse {
   exposure: ScoreItem[];
   sensitivity: ScoreItem[];
   adaptive_capacity: ScoreItem[];
-  comparison_set: string | null;
-  need_basis: string | null;
-  need_score: number | null;
-  effort_score: number | null;
-  gap_score: number | null;
-  high_gap: boolean;
   projects_by_year: ProjectYear[];
   notes: string[];
   sources: Source[];
@@ -315,7 +307,6 @@ export interface Policy {
   qrf_share_pct: number;
   qrf_tolerance_pp: number;
   idle_utilization_pct: number;
-  high_gap_threshold: number;
   trust_fund_reversion_years: number;
   citations: Citation[];
 }

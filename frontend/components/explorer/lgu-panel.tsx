@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { DetailSheet, IconButton, LguHeader, ScoreBadge, Skeleton, Tabs } from "@/components/ui";
 import { useLgu } from "@/lib/api/hooks";
 import type { LguHeader as LguHeaderData } from "@/lib/api/types";
-import { formatInteger, formatSigned } from "@/lib/format";
+import { formatInteger } from "@/lib/format";
 import { EMPTY_PLAN_STATE, type PlanState } from "@/lib/plan";
 import { ApiErrorState } from "./api-state";
 import { EvaluateTab } from "./evaluate-tab";
@@ -40,20 +40,10 @@ function scoreBadges(lgu: LguHeaderData) {
   ];
 }
 
-/** Peer group and gap score: the gap is a comparison, so it is labelled exploratory wherever it appears. */
+/** Peer group used for the Monitor comparisons. */
 function PeerLine({ lgu }: { lgu: LguHeaderData }) {
-  return (
-    <p className="mt-3 text-xs text-text-muted">
-      {lgu.peer_group ? <>Peer group: {lgu.peer_group}</> : null}
-      {lgu.gap_score != null ? (
-        <>
-          {lgu.peer_group ? " · " : null}
-          Gap score <span className="num font-semibold text-text">{formatSigned(lgu.gap_score)}</span>{" "}
-          <span className="text-text-faint">(exploratory indicator)</span>
-        </>
-      ) : null}
-    </p>
-  );
+  if (!lgu.peer_group) return null;
+  return <p className="mt-3 text-xs text-text-muted">Peer group: {lgu.peer_group}</p>;
 }
 
 /** Tabs + scrollable body, shared by the docked panel and the mobile sheet. Holds the Improve form so it survives tab switches. */

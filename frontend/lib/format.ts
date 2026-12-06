@@ -30,11 +30,6 @@ export function formatInteger(value: number | null | undefined): string {
   return value == null ? MISSING : integer.format(Math.round(value));
 }
 
-/** Signed score, e.g. "+2.9" / "-3.6". */
-export function formatSigned(value: number | null | undefined, digits = 1): string {
-  return value == null ? MISSING : `${value > 0 ? "+" : ""}${value.toFixed(digits)}`;
-}
-
 /** An indicator value with its unit as sent by the API ("%", "% of land", "persons", "PHP", "per 100"). */
 export function formatWithUnit(value: number | null | undefined, unit: string | null): string {
   if (value == null) return MISSING;
