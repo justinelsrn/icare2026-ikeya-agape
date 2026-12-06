@@ -15,7 +15,8 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
 | `lgu_finance.parquet` | LGU × year, 2018–2025 | LDRRMF 70% fund and QRF (appropriated, spent), ARI, shares, utilization, checks M1–M5 |
 | `finance_benchmarks.parquet` | level × area × year | medians and totals by province, region, peer group and nation, for comparison |
 | `intervention_costs.parquet` | intervention type | DPWH flood-control cost quartiles (P25 / median / P75) in 2025 prices, plus `*_nominal` |
-| `lgu_projects.parquet` | project | flood-control projects placed in towns by DPWH coordinates (no contractor names) |
+| `lgu_projects.parquet` | project | flood-control projects placed in towns by DPWH coordinates (no contractor names); also the map's project layer (`GET /map/projects`) |
+| `intervention_timeliness.parquet` | region × intervention type | median planned and actual build days, % finished within 7 days of target, % more than 30 days late (national rows plus regions with 20+ contracts) |
 | `impact_estimates.parquet` | intervention type (+ all pooled) | stacked DiD effect on affected families, 95% CI, n towns, pre-trend p, verdict, event study |
 | `lgu_impacts.parquet` | LGU × year, 2017–2025 | affected families, damaged houses and completed DPWH flood-control contracts (descriptive) |
 | `lgu_crosswalk.parquet/.csv` | BLGF spelling | BLGF province + LGU name → PSGC, with the match method |
@@ -45,6 +46,7 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
   same-province not-yet-treated controls, window −3..+2 years, town and province-year fixed effects,
   province-clustered standard errors. Verdict "not enough data" if fewer than 30 treated towns or the
   pre-trend test has p < 0.05. Average effect of a project type, never an audit of a project or LGU.
+- **Timeliness:** from the flood-control file's `start_date`, `completion_date_original` (target) and `completion_date_actual`. Completed contracts only (Jul 2022 to May 2025), so works still running late are missing and late shares are a lower bound. Typical durations for planning, not a rating of any project, contractor or LGU.
 - **Cost prices:** contracts are restated to `PRICE_TARGET_YEAR` (2025) prices by award year (`infra_year`): cost × index(2025) ÷ index(year), using `reference/price_index.csv` (PSA Construction Materials Wholesale Price Index in NCR, All Items, 2018 = 100, annual averages; source and access date in its header). To use another index, replace that file with the same `year,index` columns and header keys. `lgu_projects` keeps nominal costs.
 - **Scope:** cities and municipalities only. Provincial governments' own LDRRMF is excluded, so national
   unspent totals here (₱21–28B a year since 2022) are lower than all-LGU totals (₱27–35B).

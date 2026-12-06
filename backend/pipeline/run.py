@@ -9,6 +9,7 @@ from .crosswalk import PsgcIndex, build_crosswalk
 from .evidence import build_impact_estimates, build_lgu_impacts, load_outcomes, load_treatments
 from .finance import build_profile, city_or_municipality_rows, load_ari, load_ldrrmf
 from .interventions import build_cost_table, load_projects, locate_projects
+from .timeliness import build_timeliness
 from .scores import assign_peer_groups, attach_ncr_hazard, compute_gap, load_master
 
 
@@ -42,7 +43,9 @@ def main() -> None:
     print("Interventions")
     projects = load_projects()
     _write(build_cost_table(projects), "intervention_costs")
-    _write(locate_projects(projects, boundaries, lgus), "lgu_projects")
+    located = locate_projects(projects, boundaries, lgus)
+    _write(located, "lgu_projects")
+    _write(build_timeliness(projects, located, lgus), "intervention_timeliness")
 
     print("Impact evidence (sakuna DROMIC x DPWH completions)")
     outcomes, completions = load_outcomes(lgus), load_treatments(boundaries, lgus)
