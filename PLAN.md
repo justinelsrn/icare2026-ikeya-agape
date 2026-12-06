@@ -151,7 +151,7 @@ Sub-tabs: Hazard / Exposure / Vulnerability / Evidence. The method is in `backen
 **Actions.** The backend pads them to 3–5. Every action has a citation, including the intervention action (JMC 2013-1, eligible uses).
 
 **Interventions.**
-- **Cost ranges:** from DPWH "Flood Control & Drainage" contracts.
+- **Cost ranges:** from DPWH "Flood Control & Drainage" contracts awarded 2018–2025, in 2025 prices (World Bank Philippines CPI; nominal kept in `/interventions`) **[A24]**.
 - **Fit labels:** fits LDRRMF / needs co-financing / national-scale.
 - **Peer context:** counts of similar projects in peer LGUs over the last 5 years.
 - **Evidence chip:** each intervention shows one.
@@ -358,7 +358,7 @@ Each item is marked by where it currently stands:
 
    - LGUs therefore anchor on same-year ARI, and lagged bases would inflate pass rates.
    - The checks are indicators, not legal findings.
-2. **Nominal pesos (README).** There is no CPI deflation, because PSA CPI is not bundled.
+2. **Nominal pesos: resolved (README, app).** Same-year ratios (5% floor, 70/30, use of the 70% fund) and the revenue projection stay nominal by design: inflation cancels in a same-year ratio, and LGUs budget in current pesos. Intervention cost ranges are restated to 2025 prices by award year with the World Bank Philippines CPI (FP.CPI.TOTL; PSA's construction materials index was behind a bot check), nominal values kept. Medians rose 4–13%. The per-LGU project chart is labelled nominal.
 3. **Simple revenue projection (README).** The default estimate is the 3-year average growth, clamped to between −10% and +25%. A projection of this kind misses actual ARI by a median of 11.2% one year ahead, and is within 10% only 46% of the time. The 2022 Mandanas jump (+34%) and the 2023 drop (−12.7%) sit inside the averaging window. Missing years are treated as consecutive.
 4. **BLGF unit label (open).** The "In Php Million" label is wrong; the values are in pesos. A new data release needs a range check.
 5. **Exact ₱0 spending (README, app).** 451 city or municipality-years across 271 LGUs report exactly ₱0 spent from the 70% fund against a positive appropriation. Example: Manila in 2024–25, while it spent ₱150–200M from the QRF.
@@ -397,7 +397,7 @@ Each item is marked by where it currently stands:
 27. **Deploy.** Data is gitignored, so deploy must ship `backend/data/processed` and `reference`, plus the `pipeline/` folder.
 28. **Not pushed.** Nothing has been pushed. The 43 early commits have a mistyped `Claude-Session` link in their trailer; fix it before the first push if wanted.
 29. **README sections.** README §5 Methodology and §6 Insights are still to be written.
-30. **Organizing Committee.** It hasn't been notified of the external sources yet: NOAH, Meta, HDX COD-AB and census, PSA SAE, sakuna, and OpenFreeMap/OSM.
+30. **Organizing Committee.** It hasn't been notified of the external sources yet: NOAH, Meta, HDX COD-AB and census, PSA SAE, sakuna, OpenFreeMap/OSM, and the World Bank CPI.
 
 ---
 
@@ -460,3 +460,4 @@ Each item is marked by where it currently stands:
 | A21 | At-the-floor band ±0.25 points |
 | A22 | Fixed share bands 4 / 4.75 / 5.25 / 6% |
 | A23 | Exact ₱0 70% spending = possible reporting gap ("for review") |
+| A24 | Intervention costs in 2025 prices by award year via the World Bank Philippines CPI (general prices); PSA CMWPI preferred when reachable |
