@@ -12,7 +12,11 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BACKEND_ROOT / ".env", env_prefix="DSS_", extra="ignore")
 
-    app_name: str = "[Project name] API"
+    app_name: str = "AGAPe API"
+    app_description: str = (
+        "AGAPe: LGU disaster budget decision support. Checks Local DRRM Fund budgets against RA 10121, compares "
+        "risk with spending effort and suggests allocations. Advisory with legal citations, not legal rulings."
+    )
     app_version: str = "0.1.0"
     environment: str = "development"
 

@@ -22,7 +22,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.data_store = DataStore(settings.data_dir).load()
         yield
 
-    app = FastAPI(title=settings.app_name, version=settings.app_version, lifespan=lifespan)
+    app = FastAPI(
+        title=settings.app_name,
+        description=settings.app_description,
+        version=settings.app_version,
+        lifespan=lifespan,
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
