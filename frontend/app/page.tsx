@@ -1,22 +1,12 @@
-import { ApiStatus } from "@/components/system/api-status";
-import Link from "next/link";
+import { Suspense } from "react";
 
-import { Panel, SectionHeader } from "@/components/ui";
+import { MapExplorer } from "@/components/explorer/map-explorer";
 
-/** Placeholder home until the map screen lands in P3. */
+/** Home: the LGU map. The explorer reads ?lgu=&metric=&year= from the URL, so it renders inside Suspense. */
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-4 p-8">
-      <Panel className="p-6">
-        <SectionHeader
-          title="[Project name]"
-          description="LGU disaster budget decision support. The map and LGU panel arrive in the next build phase."
-          action={<ApiStatus />}
-        />
-        <Link href="/design" className="text-sm text-accent underline decoration-dotted">
-          Open the design system
-        </Link>
-      </Panel>
-    </main>
+    <Suspense fallback={<div className="h-dvh w-full bg-bg" />}>
+      <MapExplorer />
+    </Suspense>
   );
 }
