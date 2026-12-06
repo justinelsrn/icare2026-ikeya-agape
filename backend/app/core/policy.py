@@ -39,6 +39,13 @@ JMC_2013_1 = Citation(
     "Allocation and use of the LDRRMF: 70% for prevention and mitigation, preparedness, response, "
     "rehabilitation and recovery; 30% QRF for relief and recovery.",
 )
+RA11964_IRR_ARI = Citation(
+    "RA 11964 IRR, definition of Annual Regular Income",
+    "Revenues, including fees and receipts, actually realized and reported yearly on a cash basis from regular "
+    "sources, including the National Tax Allotment and shares in national wealth, excise, VAT and ecozone taxes, "
+    "excluding non-recurring receipts such as aids, grants, loan proceeds and sales of assets; computed from the "
+    "Statement of Receipts and Expenditures submitted to BLGF.",
+)
 LBM_ANNUAL = Citation(
     "DBM Local Budget Memorandum (annual)",
     "Restates the 5% LDRRMF requirement in LGU budget preparation.",
@@ -48,8 +55,10 @@ ADVISORY_NOTE = (
     "Advisory only, with legal citations. It is not a legal ruling; COA, DBM, DILG and the courts rule on compliance."
 )
 INCOME_BASE_NOTE = (
-    "Compared with same-year actual Annual Regular Income (BLGF), because no open dataset publishes each LGU's "
-    "estimated revenue. Treat as an indicator; enter your own estimate in the plan form."
+    "The 5% check uses Annual Regular Income as defined in the RA 11964 IRR: regular-source revenue actually "
+    "realized, including the NTA, from the SRE submitted to BLGF. RA 10121 applies 5% to the estimate made at budget "
+    "time, so shares from 4.75% to 5% show as near rather than below. In the Improve tab, enter the Local Finance "
+    "Committee's estimate."
 )
 EXPLORATORY_NOTE = (
     "Exploratory indicator for planning. It ranks LGUs within a comparison group and does not judge any LGU."

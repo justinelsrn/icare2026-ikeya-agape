@@ -31,7 +31,7 @@ def benchmarks(
 @router.get("/methodology")
 def methodology() -> dict:
     return {
-        "rules": [vars(policy.RA10121_SEC21), vars(policy.JMC_2013_1), vars(policy.LBM_ANNUAL)],
+        "rules": [vars(policy.RA10121_SEC21), vars(policy.JMC_2013_1), vars(policy.LBM_ANNUAL), vars(policy.RA11964_IRR_ARI)],
         "thresholds": {
             "ldrrmf_floor_pct": policy.LDRRMF_FLOOR_PCT,
             "near_floor_pct": policy.NEAR_FLOOR_PCT,

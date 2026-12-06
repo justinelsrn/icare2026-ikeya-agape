@@ -10,7 +10,7 @@ import { hazardLabel } from "@/lib/plan";
 export const ADVISORY_LABEL = "Advisory with legal citations, not a legal ruling (COA, DBM, DILG and the courts rule).";
 
 export const INCOME_BASE_CAVEAT =
-  "No open dataset publishes each LGU's estimated revenue from regular sources, so the projection grows actual Annual Regular Income (BLGF) at its recent average rate. Treat it as an indicator and replace it with the Local Finance Committee's estimate.";
+  "Projection of Annual Regular Income (RA 11964 IRR: realized regular-source revenue including the NTA, from the SRE submitted to BLGF), grown at its recent average rate. RA 10121 applies 5% to the Local Finance Committee's estimate: enter it in the plan form when available.";
 
 // The API's notes already say that intervention costs are national DPWH contracts, not LGU-funded items.
 export const KEY_LIMITATIONS = [

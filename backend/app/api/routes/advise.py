@@ -33,7 +33,7 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
 
     notes = [policy.ADVISORY_NOTE, "Intervention costs are DPWH national contracts, not LGU-funded items."]
     if estimate.is_projection:
-        notes.insert(0, "Estimated revenue is projected from actual income; replace it with your budget estimate.")
+        notes.insert(0, "Estimated revenue is projected from Annual Regular Income (RA 11964 IRR); replace it with the Local Finance Committee's estimate.")
     return AdviseResponse(
         psgc=request.psgc,
         name=lgu["name"],
