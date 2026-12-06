@@ -5,12 +5,31 @@ app/
   main.py            app factory, CORS, lifespan (loads data once)
   core/config.py     settings from env vars (prefix DSS_)
   api/router.py      registers feature routers
-  api/routes/        one module per feature (health now; monitor, evaluate, advise... in P2)
+  api/routes/        one module per feature: health, lgus (search/monitor/evaluate), map, advise, reference
   schemas/           pydantic response/request models
-  services/          data access and business logic (no FastAPI imports except dependencies)
+  core/policy.py     legal rules, thresholds and citations (single source)
+  domain/            business logic: monitor checks, evaluate, advise, map metrics (no FastAPI imports)
+  services/          data access: DataStore (tables in memory) and LguRepository (typed queries)
 data/processed/      tables built by the pipeline, loaded at startup (gitignored; run the pipeline)
 data/reference/      vulnerability, NCR hazard and exposure inputs built earlier (NOAH-derived: ODbL)
 pipeline/            offline ETL: python -m pipeline.run (see pipeline/README.md)
 ```
 
 Run from this folder with the root `.venv` active: `uvicorn app.main:app --reload --port 8000`. See the root README for setup.
+
+## Endpoints (interactive docs at `/docs`)
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/health` | status and loaded tables |
+| GET | `/lgus?q=&province=&limit=` | search by name, province or PSGC prefix |
+| GET | `/lgus/{psgc}` | panel header: identity, peer group, 1–5 class badges, gap score |
+| GET | `/lgus/{psgc}/monitor` | 2018–2025 finance history, checks M1–M5 with citations, peer/province/region/national comparisons |
+| GET | `/lgus/{psgc}/evaluate` | hazard, exposure (NCR), sensitivity and adaptive-capacity indicators, need/effort/gap, projects by year |
+| POST | `/advise` | plan checks, recommended allocation, intervention menu with fit labels, actions |
+| GET | `/map/metrics` | metric list for the map switcher |
+| GET | `/map/metrics/{metric}?year=` | value and 1–5 class (5 = most concern) per LGU, plus legend counts |
+| GET | `/map/boundaries` | simplified municipal boundaries (TopoJSON) |
+| GET | `/interventions` | cost quartiles by intervention type |
+| GET | `/benchmarks?level=&area=` | comparison figures by level |
+| GET | `/methodology` | rules, thresholds, formulas, limitations, sources |
