@@ -1,8 +1,9 @@
-"""Single place where feature routers are registered (monitor, evaluate, advise... in P2)."""
+"""Single place where feature routers are registered."""
 
 from fastapi import APIRouter
 
-from app.api.routes import health
+from app.api.routes import advise, health, lgus, map, reference
 
 api_router = APIRouter()
-api_router.include_router(health.router)
+for module in (health, lgus, map, advise, reference):
+    api_router.include_router(module.router)

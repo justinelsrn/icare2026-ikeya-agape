@@ -1,0 +1,55 @@
+"""Choropleth values and the boundary file."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query
+from fastapi.responses import FileResponse
+
+from app.core import policy
+from app.domain.map_metrics import METRICS, class_counts, metric_values
+from app.schemas.map import MapMetricResponse, MetricInfo
+from app.services.errors import NotFoundError
+from app.services.repository import LguRepository, get_repository
+
+router = APIRouter(prefix="/map", tags=["map"])
+Repo = Annotated[LguRepository, Depends(get_repository)]
+BOUNDARIES_FILE = "boundaries.topojson"
+
+
+@router.get("/metrics", response_model=list[MetricInfo])
+def list_metrics(repo: Repo) -> list[MetricInfo]:
+    """Metric switcher options."""
+    return [m.info(repo.finance_years) for m in METRICS.values()]
+
+
+@router.get("/metrics/{metric}", response_model=MapMetricResponse)
+def map_metric(
+    repo: Repo,
+    metric: str,
+    year: Annotated[int | None, Query(ge=2018, le=policy.LATEST_YEAR, description="Finance metrics only")] = None,
+) -> MapMetricResponse:
+    """One value and 1-5 class per LGU, joined to the boundaries by `psgc` on the client."""
+    spec = METRICS.get(metric)
+    if spec is None:
+        raise NotFoundError(f"Unknown metric '{metric}'. Options: {', '.join(METRICS)}.")
+    used_year = (year or repo.latest_year) if spec.yearly else None
+    frame = repo.finance_year(used_year) if used_year else repo.lgus
+    if frame.empty:
+        raise NotFoundError(f"No {spec.label.lower()} data for {used_year}.")
+    values = metric_values(spec, frame)
+    return MapMetricResponse(
+        metric=spec.info(repo.finance_years),
+        year=used_year,
+        class_counts=class_counts(values, len(repo.lgus)),
+        values=values,
+    )
+
+
+@router.get("/boundaries", response_class=FileResponse)
+def boundaries(repo: Repo) -> FileResponse:
+    """Simplified municipal boundaries (TopoJSON, ~2.5 MB), keyed by PSGC. Static, so cache for a day."""
+    return FileResponse(
+        repo.store.file(BOUNDARIES_FILE),
+        media_type="application/json",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )

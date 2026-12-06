@@ -3,12 +3,14 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
 from app.services.data_store import DataStore
+from app.services.errors import DataNotLoadedError, NotFoundError
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -28,6 +30,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(api_router)
+
+    @app.exception_handler(NotFoundError)
+    async def not_found(_: Request, exc: NotFoundError) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+    @app.exception_handler(DataNotLoadedError)
+    async def data_not_loaded(_: Request, exc: DataNotLoadedError) -> JSONResponse:
+        return JSONResponse(status_code=503, content={"detail": str(exc)})
+
     return app
 
 

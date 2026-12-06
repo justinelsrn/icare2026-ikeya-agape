@@ -1,0 +1,53 @@
+"""POST /advise: turns a draft LDRRMF plan into checks, an allocation, an intervention menu and actions."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.core import policy
+from app.domain import advise as adv
+from app.schemas.advise import AdviseRequest, AdviseResponse
+from app.services.repository import LguRepository, get_repository, row_to_dict
+
+router = APIRouter(tags=["advise"])
+
+
+@router.post("/advise", response_model=AdviseResponse)
+def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_repository)]) -> AdviseResponse:
+    lgu = repo.get(request.psgc)
+    history = repo.finance_history(request.psgc)
+    estimate, total = adv.resolve_inputs(request, history)
+    if estimate is None or total is None:
+        raise HTTPException(422, "No income history for this LGU; enter est_regular_revenue.")
+
+    checks = adv.plan_checks(estimate.amount, total, request.proposed_qrf)
+    floor = estimate.amount * policy.LDRRMF_FLOOR_PCT / 100
+    recommended = max(total, floor)
+    lines, template = adv.allocation(recommended, adv.is_high_hazard(lgu, request.hazards))
+    mitigation_budget = next(line.amount for line in lines if line.area == adv.MITIGATION_AREA)
+
+    peers = set(repo.lgus.loc[repo.lgus["comparison_set"] == lgu.get("comparison_set"), "psgc"])
+    peer_projects = adv.peer_projects(repo.all_projects(), peers, request.fiscal_year)
+    options = adv.interventions(repo.intervention_costs(), request.hazards, mitigation_budget, peer_projects)
+    latest = row_to_dict(history.iloc[-1]) if not history.empty else None
+
+    notes = [policy.ADVISORY_NOTE, "Intervention costs are DPWH national contracts, not LGU-funded items."]
+    if estimate.is_projection:
+        notes.insert(0, "Estimated revenue is projected from actual income; replace it with your budget estimate.")
+    return AdviseResponse(
+        psgc=request.psgc,
+        name=lgu["name"],
+        fiscal_year=request.fiscal_year,
+        est_regular_revenue=estimate.amount,
+        revenue_is_projection=estimate.is_projection,
+        floor_amount=floor,
+        proposed_total=total,
+        checks=checks,
+        recommended_total=recommended,
+        allocation=lines,
+        allocation_template=template,
+        interventions=options,
+        non_structural=adv.non_structural(),
+        actions=adv.actions(checks, latest, options, request.trust_fund_balance),
+        notes=notes,
+    )
