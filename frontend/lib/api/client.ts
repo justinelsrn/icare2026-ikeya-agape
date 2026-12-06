@@ -76,7 +76,8 @@ export const api = {
   mapMetric: (metric: string, year?: number | null, init?: RequestInit) =>
     request<MapMetricResponse>(`/map/metrics/${encode(metric)}`, { ...init, query: { year } }),
   boundaries: (init?: RequestInit) => request<BoundariesTopology>("/map/boundaries", init),
-  projectPoints: (init?: RequestInit) => request<ProjectPoints>("/map/projects", init),
+  // no-cache: revalidate (ETag) so a browser holding an older copy picks up new fields.
+  projectPoints: (init?: RequestInit) => request<ProjectPoints>("/map/projects", { cache: "no-cache", ...init }),
 
   /* Advise and reference data */
   advise: (body: AdviseRequest, init?: RequestInit) => request<AdviseResponse>("/advise", { ...init, method: "POST", json: body }),

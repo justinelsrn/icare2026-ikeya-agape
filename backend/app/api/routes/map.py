@@ -1,9 +1,11 @@
 """Choropleth values and the boundary file."""
 
+import hashlib
+import json
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import APIRouter, Depends, Header, Query, Response
+from fastapi.responses import FileResponse
 
 from app.core import policy
 from app.domain.map_metrics import METRICS, class_counts, class_ranges, listed_metrics, metric_values
@@ -58,13 +60,16 @@ def boundaries(repo: Repo) -> FileResponse:
 
 
 @router.get("/projects")
-def projects(repo: Repo) -> JSONResponse:
-    """Located flood-control projects as GeoJSON points (type, program year, cost, completion date, PSGC).
+def projects(repo: Repo, if_none_match: Annotated[str | None, Header()] = None) -> Response:
+    """Located flood-control projects as GeoJSON points (contract ID, type, DPWH work type, program year, cost,
+    completion date, PSGC).
 
     No contractor names and no per-project delay (ethics rule: structural findings only). The client filters by
-    the map year. Static between pipeline runs, so cache for a day.
+    the map year. Browsers revalidate on every load (ETag), so a new field shows up without waiting out a cache.
     """
-    return JSONResponse(
-        project_feature_collection(repo.all_projects()),
-        headers={"Cache-Control": "public, max-age=86400"},
-    )
+    body = json.dumps(project_feature_collection(repo.all_projects()), separators=(",", ":")).encode()
+    etag = f'"{hashlib.sha1(body).hexdigest()[:16]}"'
+    headers = {"Cache-Control": "no-cache", "ETag": etag}
+    if if_none_match == etag:
+        return Response(status_code=304, headers=headers)
+    return Response(body, media_type="application/json", headers=headers)
