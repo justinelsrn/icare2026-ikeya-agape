@@ -36,6 +36,19 @@ export const HAZARD_COLORS = {
   surge: ["#ecc8f7", "#b46ad9", "#6e2c99"],
 } as const;
 
+/** Flood-control project points, one colour per intervention type. Cool hues so they read over the warm
+    choropleth; slope protection keeps the landslide brown. Keys match the API's intervention_type. */
+export const PROJECT_TYPE_COLORS: Record<string, string> = {
+  "Flood mitigation structure": "#1f5fbf",
+  "Flood control rehab": "#5aa9f0",
+  Dike: "#0e7c86",
+  Revetment: "#6e2c99",
+  "Drainage (new)": "#2e8b57",
+  "Drainage rehab/repair": "#8cc08f",
+  "Slope protection": "#7a4a1a",
+};
+export const PROJECT_OTHER_COLOR = "#5b6150";
+
 export type Status = "pass" | "near" | "below" | "info";
 
 export const STATUS_LABELS: Record<Status, string> = {

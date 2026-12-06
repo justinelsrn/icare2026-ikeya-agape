@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 import { MapLegend, SourceCaption } from "@/components/ui";
-import { useBoundaries, useMapMetric, useMapMetrics } from "@/lib/api/hooks";
+import { useBoundaries, useMapMetric, useMapMetrics, useProjectPoints } from "@/lib/api/hooks";
 import type { MetricInfo } from "@/lib/api/types";
 import { useMediaQuery } from "@/lib/hooks";
 import { classLabelsFor, DEFAULT_METRIC, legendCounts, rangeLabelsFor } from "@/lib/metrics";
@@ -11,6 +11,7 @@ import { ApiErrorState } from "./api-state";
 import { LguPanel, LguSheet } from "./lgu-panel";
 import { LguSearchBox } from "./lgu-search-box";
 import { MetricControls } from "./metric-controls";
+import { ProjectLayerToggle } from "./project-layer-toggle";
 import { toSourceCaption } from "./sources";
 import { useExplorerParams } from "./use-explorer-params";
 
@@ -50,7 +51,7 @@ function legendNote(metric: MetricInfo): string {
 
 /** Home screen: full-screen LGU map with search, metric switcher, legend and the LGU panel. */
 export function MapExplorer() {
-  const { params, selectLgu, setMetric, setYear } = useExplorerParams();
+  const { params, selectLgu, setMetric, setYear, setProjects } = useExplorerParams();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   const metrics = useMapMetrics();
@@ -58,6 +59,7 @@ export function MapExplorer() {
   const year = resolveYear(metric, params.year);
   const metricValues = useMapMetric(metric?.key ?? null, year);
   const boundaries = useBoundaries();
+  const projectPoints = useProjectPoints(params.projects);
 
   const selectedPsgc = params.lgu;
   const panelDocked = Boolean(selectedPsgc) && isDesktop;
@@ -88,6 +90,8 @@ export function MapExplorer() {
           selectedPsgc={selectedPsgc}
           onSelect={selectLgu}
           rightInset={panelDocked ? PANEL_WIDTH + PANEL_GUTTER : 0}
+          projects={params.projects ? projectPoints.data : undefined}
+          projectYear={year}
         />
       ) : (
         <MapLoading />
@@ -109,6 +113,16 @@ export function MapExplorer() {
             onYearChange={setYear}
           />
         )}
+        <ProjectLayerToggle
+          on={params.projects}
+          onChange={setProjects}
+          points={projectPoints.data}
+          loading={projectPoints.isLoading}
+          year={year}
+        />
+        {params.projects && projectPoints.error ? (
+          <ApiErrorState error={projectPoints.error} title="Could not load flood-control projects" />
+        ) : null}
       </div>
 
       {metric ? (

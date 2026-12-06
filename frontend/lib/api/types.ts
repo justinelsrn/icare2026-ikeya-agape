@@ -1,5 +1,6 @@
 /** Response shapes mirrored from backend/app/schemas. Keep the two in sync when an endpoint changes. */
 
+import type { FeatureCollection, Point } from "geojson";
 import type { Topology } from "topojson-specification";
 
 /* ---------- common.py ---------- */
@@ -190,6 +191,19 @@ export interface BoundaryProperties {
   adm3_pcode: string;
 }
 
+/** GET /map/projects: located flood-control projects (no contractor names). */
+export interface ProjectPointProperties {
+  psgc: string;
+  type: string;
+  /** Program (infra) year. */
+  year: number | null;
+  cost: number | null;
+  /** Actual completion date, YYYY-MM-DD. */
+  completed: string | null;
+}
+
+export type ProjectPoints = FeatureCollection<Point, ProjectPointProperties>;
+
 /* ---------- advise.py ---------- */
 
 export type Hazard = "flood" | "landslide" | "storm_surge";
@@ -225,6 +239,43 @@ export interface InterventionOption {
   /** This LGU's worst NOAH class among the hazards the option addresses (null = no map). */
   hazard_class: number | null;
   hazard_fact: string | null;
+  /** Typical build time and on-time share; null until the pipeline builds intervention_timeliness. */
+  timeliness: Timeliness | null;
+}
+
+/** How long completed DPWH contracts of a type took, in the LGU's region (or nationally when too few there). */
+export interface Timeliness {
+  scope: "region" | "national";
+  area: string;
+  n_projects: number;
+  /** Start to original target date. */
+  planned_days_median: number;
+  actual_days_median: number;
+  /** Finished no later than 7 days after the target date. */
+  on_time_pct: number;
+  /** Finished more than 30 days after the target date. */
+  late_30_pct: number;
+  period: string;
+}
+
+/** People living where a measure would apply: potential, not people reached. */
+export interface BeneficiaryGroup {
+  /** null = the whole LGU (non-structural measures). */
+  hazard: Hazard | null;
+  label: string;
+  people: number;
+  /** in_zone = residents in medium or high hazard zones; lgu_population = whole population (upper bound). */
+  measure: "in_zone" | "lgu_population";
+  older_people: number | null;
+  under5: number | null;
+  poor: number | null;
+  basis: string;
+}
+
+export interface Beneficiaries {
+  structural: BeneficiaryGroup[];
+  non_structural: BeneficiaryGroup;
+  caveat: string;
 }
 
 export interface NonStructuralOption {
@@ -290,6 +341,7 @@ export interface AdviseResponse {
   cost_price_basis: string;
   cost_price_source_url: string | null;
   non_structural: NonStructuralOption[];
+  beneficiaries: Beneficiaries;
   actions: Action[];
   notes: string[];
 }

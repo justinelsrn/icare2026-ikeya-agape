@@ -12,6 +12,7 @@ import type {
   MonitorResponse,
   PeerComparison,
   Policy,
+  ProjectPoints,
 } from "./types";
 
 /** Raised for non-2xx responses so callers can show the backend's error message. */
@@ -75,6 +76,7 @@ export const api = {
   mapMetric: (metric: string, year?: number | null, init?: RequestInit) =>
     request<MapMetricResponse>(`/map/metrics/${encode(metric)}`, { ...init, query: { year } }),
   boundaries: (init?: RequestInit) => request<BoundariesTopology>("/map/boundaries", init),
+  projectPoints: (init?: RequestInit) => request<ProjectPoints>("/map/projects", init),
 
   /* Advise and reference data */
   advise: (body: AdviseRequest, init?: RequestInit) => request<AdviseResponse>("/advise", { ...init, method: "POST", json: body }),

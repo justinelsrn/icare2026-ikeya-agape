@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapGL, {
   AttributionControl,
   Layer,
+  Popup,
   Source,
   type MapLayerMouseEvent,
   type MapRef,
@@ -20,9 +21,9 @@ import {
 
 import { MapControls, MapTooltip } from "@/components/ui";
 import type { BoundaryCollection } from "@/lib/api/hooks";
-import type { MetricInfo, MetricValue } from "@/lib/api/types";
+import type { MetricInfo, MetricValue, ProjectPointProperties, ProjectPoints } from "@/lib/api/types";
 import { featureBounds, PHILIPPINES_LABEL_AREA } from "@/lib/geo";
-import { SCALE_COLORS, type ScaleClass } from "@/lib/design/tokens";
+import { compactPHP, PROJECT_OTHER_COLOR, PROJECT_TYPE_COLORS, SCALE_COLORS, type ScaleClass } from "@/lib/design/tokens";
 import { classLabelsFor, fifthLabelFor, formatMetricValue, NCR_BOUNDS, PHILIPPINES_BOUNDS } from "@/lib/metrics";
 
 // MapLibre finds its worker next to its own module file, which the bundler moves; point it at the emitted asset.
@@ -35,11 +36,42 @@ const BOUNDARY_ATTRIBUTION =
 
 const SOURCE_ID = "lgus";
 const FILL_LAYER_ID = "lgu-fill";
+const PROJECTS_SOURCE_ID = "projects";
+const PROJECTS_LAYER_ID = "project-points";
 const OUTLINE_COLOR = "rgba(34, 51, 0, 0.28)";
 const SELECTED_COLOR = "#223300";
 const EDGE_PADDING = 32;
 
 type HoverState = { psgc: string; name: string; province: string; x: number; y: number };
+type ProjectPopup = ProjectPointProperties & { longitude: number; latitude: number };
+
+/** Point colour by intervention type, from the shared token table. */
+const PROJECT_COLOR_EXPRESSION = [
+  "match",
+  ["get", "type"],
+  ...Object.entries(PROJECT_TYPE_COLORS).flat(),
+  PROJECT_OTHER_COLOR,
+] as unknown as ExpressionSpecification;
+
+/** Projects funded up to the map year (program year); every project when the metric has no year. */
+function projectYearFilter(year: number | null): FilterSpecification {
+  return year == null ? ["has", "type"] : ["<=", ["coalesce", ["get", "year"], 0], year];
+}
+
+function ProjectPopupContent({ project, place }: { project: ProjectPointProperties; place?: string }) {
+  return (
+    <div className="min-w-44 max-w-64 space-y-0.5 text-xs text-text">
+      <p className="font-semibold">{project.type}</p>
+      {place ? <p className="text-text-muted">{place}</p> : null}
+      <p className="text-text-muted">
+        Program year {project.year ?? "n/a"}
+        {project.cost != null ? ` · ${compactPHP(project.cost)}` : null}
+      </p>
+      {project.completed ? <p className="text-text-muted">Completed {project.completed}</p> : null}
+      <p className="text-2xs text-text-faint">DPWH contract via BetterGov</p>
+    </div>
+  );
+}
 
 /** Colours each LGU by its 1–5 class; LGUs without a value fall back to "not assessed". */
 function fillColorExpression(values: MetricValue[] | undefined): ExpressionSpecification | string {
@@ -96,20 +128,40 @@ export type LguMapProps = {
   bandLabels?: Partial<Record<ScaleClass, string>>;
   selectedPsgc: string | null;
   onSelect: (psgc: string) => void;
+  /** Flood-control project points to draw over the choropleth; undefined = layer off. */
+  projects?: ProjectPoints;
+  /** Show projects funded up to this year; null = all. */
+  projectYear?: number | null;
   /** Pixels covered by the docked LGU panel on the right, kept clear when fitting the view. */
   rightInset: number;
 };
 
 /** Full-screen choropleth of LGU boundaries over the basemap, with hover tooltip and click-to-select. */
-export default function LguMap({ boundaries, metric, values, bandLabels, selectedPsgc, onSelect, rightInset }: LguMapProps) {
+export default function LguMap({
+  boundaries,
+  metric,
+  values,
+  bandLabels,
+  selectedPsgc,
+  onSelect,
+  rightInset,
+  projects,
+  projectYear = null,
+}: LguMapProps) {
   const mapRef = useRef<MapRef>(null);
   // Our layers go under the basemap's labels; the first label layer is known only once the style loads.
   const [labelLayerId, setLabelLayerId] = useState<string | null>(null);
   const [hover, setHover] = useState<HoverState | null>(null);
+  const [hoverProject, setHoverProject] = useState<(ProjectPointProperties & { x: number; y: number }) | null>(null);
+  const [popup, setPopup] = useState<ProjectPopup | null>(null);
 
   const focusNcr = metric?.coverage === "ncr";
   const fillColor = useMemo(() => fillColorExpression(values), [values]);
   const valueByPsgc = useMemo(() => new Map(values?.map((v) => [v.psgc, v])), [values]);
+  const lguNameByPsgc = useMemo(
+    () => new Map(boundaries.features.map((f) => [f.properties.psgc, f.properties.name])),
+    [boundaries],
+  );
 
   // Read through a ref so opening or closing the panel doesn't re-run the fit effects below.
   const rightInsetRef = useRef(rightInset);
@@ -154,20 +206,35 @@ export default function LguMap({ boundaries, metric, values, bandLabels, selecte
     setLabelLayerId(map.getStyle().layers.find((layer) => layer.type === "symbol")?.id ?? "");
   }, []);
 
+  // Project points sit above the LGU fill, so they win when both are under the pointer.
   const onMouseMove = useCallback((event: MapLayerMouseEvent) => {
-    const props = event.features?.[0]?.properties as { psgc: string; name: string; province: string } | undefined;
+    const project = event.features?.find((f) => f.layer.id === PROJECTS_LAYER_ID);
+    const onProject = project !== undefined;
+    setHoverProject(project ? { ...(project.properties as ProjectPointProperties), x: event.point.x, y: event.point.y } : null);
+    const lgu = event.features?.find((f) => f.layer.id === FILL_LAYER_ID);
+    const props = onProject ? undefined : (lgu?.properties as { psgc: string; name: string; province: string } | undefined);
     setHover(props ? { psgc: props.psgc, name: props.name, province: props.province, x: event.point.x, y: event.point.y } : null);
   }, []);
 
   const onClick = useCallback(
     (event: MapLayerMouseEvent) => {
-      const psgc = event.features?.[0]?.properties?.psgc as string | undefined;
+      const project = event.features?.find((f) => f.layer.id === PROJECTS_LAYER_ID);
+      if (project && project.geometry.type === "Point") {
+        const [longitude, latitude] = project.geometry.coordinates;
+        setPopup({ ...(project.properties as ProjectPointProperties), longitude, latitude });
+        return;
+      }
+      setPopup(null);
+      const psgc = event.features?.find((f) => f.layer.id === FILL_LAYER_ID)?.properties?.psgc as string | undefined;
       if (!psgc) return;
       clickedPsgc.current = psgc;
       onSelect(psgc);
     },
     [onSelect],
   );
+
+  const showProjects = ready && projects !== undefined;
+  const yearFilter = useMemo(() => projectYearFilter(projectYear), [projectYear]);
 
   const hovered = hover ? valueByPsgc.get(hover.psgc) : undefined;
   const beforeId = labelLayerId || undefined;
@@ -183,11 +250,14 @@ export default function LguMap({ boundaries, metric, values, bandLabels, selecte
         dragRotate={false}
         pitchWithRotate={false}
         attributionControl={false}
-        interactiveLayerIds={ready ? [FILL_LAYER_ID] : []}
-        cursor={hover ? "pointer" : "grab"}
+        interactiveLayerIds={ready ? (showProjects ? [PROJECTS_LAYER_ID, FILL_LAYER_ID] : [FILL_LAYER_ID]) : []}
+        cursor={hover || hoverProject ? "pointer" : "grab"}
         onLoad={onLoad}
         onMouseMove={onMouseMove}
-        onMouseLeave={() => setHover(null)}
+        onMouseLeave={() => {
+          setHover(null);
+          setHoverProject(null);
+        }}
         onClick={onClick}
         style={{ position: "absolute", inset: 0 }}
       >
@@ -232,6 +302,35 @@ export default function LguMap({ boundaries, metric, values, bandLabels, selecte
             />
           </Source>
         ) : null}
+        {showProjects ? (
+          <Source id={PROJECTS_SOURCE_ID} type="geojson" data={projects}>
+            {/* No beforeId: points draw above the basemap labels so small sites stay visible. */}
+            <Layer
+              id={PROJECTS_LAYER_ID}
+              type="circle"
+              filter={yearFilter}
+              paint={{
+                "circle-color": PROJECT_COLOR_EXPRESSION,
+                "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 2, 9, 3.5, 13, 6],
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 5, 0.3, 10, 1],
+                "circle-opacity": 0.9,
+              }}
+            />
+          </Source>
+        ) : null}
+        {showProjects && popup ? (
+          <Popup
+            longitude={popup.longitude}
+            latitude={popup.latitude}
+            anchor="bottom"
+            offset={8}
+            closeOnClick={false}
+            onClose={() => setPopup(null)}
+          >
+            <ProjectPopupContent project={popup} place={lguNameByPsgc.get(popup.psgc)} />
+          </Popup>
+        ) : null}
       </MapGL>
 
       <div className="absolute left-4 top-1/2 -translate-y-1/2">
@@ -241,6 +340,16 @@ export default function LguMap({ boundaries, metric, values, bandLabels, selecte
           onReset={resetView}
         />
       </div>
+
+      {hoverProject && showProjects ? (
+        <div
+          className="glass pointer-events-none absolute z-10 rounded-[var(--radius-md)] px-3 py-2"
+          style={{ left: hoverProject.x + 14, top: hoverProject.y + 14 }}
+          role="tooltip"
+        >
+          <ProjectPopupContent project={hoverProject} place={lguNameByPsgc.get(hoverProject.psgc)} />
+        </div>
+      ) : null}
 
       {hover && metric ? (
         <div className="absolute z-10" style={{ left: hover.x + 14, top: hover.y + 14 }}>

@@ -29,6 +29,11 @@ export function useBoundaries() {
   });
 }
 
+/** Flood-control project points (~2 MB, gzipped by the API); fetched only once the layer is first turned on. */
+export function useProjectPoints(enabled: boolean) {
+  return useSWRImmutable(enabled ? "map/projects" : null, () => api.projectPoints());
+}
+
 export function useMapMetrics() {
   return useSWRImmutable("map/metrics", () => api.mapMetrics());
 }
