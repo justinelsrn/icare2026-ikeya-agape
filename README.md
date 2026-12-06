@@ -4,7 +4,7 @@
 
 ## 1. Project Title and Overview
 
-**AGAPe** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, profiles disaster hazard, exposure and vulnerability, and suggests an allocation and interventions grounded in historical costs and before-after impact evidence. Outputs are advisory, with legal citations; they are not legal rulings.
+**AGAPe** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, profiles disaster hazard, exposure and vulnerability, and suggests an allocation and the structural works the 70% fund can pay for, sized with historical DPWH costs. Outputs are advisory, with legal citations; they are not legal rulings.
 
 Deliverables: a Policy Decision Support System (this repository) and a policy brief (sections 3, 5 and 6 below).
 
@@ -27,7 +27,7 @@ _TODO: governance gap and recommendations R1–R5._
 
 ## 5. Methodology
 
-_TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capacity), hazard × exposure × vulnerability risk, intervention cost table, impact evidence, assumptions and limits._
+_TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capacity), hazard × exposure × vulnerability risk, intervention cost table, assumptions and limits._
 
 ### Known limitations
 
@@ -51,6 +51,22 @@ _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capac
 - **An ARI of 0 is treated as missing.** 27 city/municipality-years report an ARI of exactly 0 (not reported, not true zero income). They show as "no data" in the 5% check, and peer groups use the latest year with a reported ARI. Whether these are reporting gaps or data errors has not been checked with BLGF.
 - **Processed data is not versioned.** `backend/data/processed` is gitignored; every clone must run `python -m pipeline.run`, and results depend on the local copy of `data/` and `hazard/Boundaries`.
 - **The API imports the pipeline.** `app/core/policy.py` re-uses thresholds from `pipeline/config.py`, so `backend/pipeline` must ship with the API (e.g. on Render).
+
+### Impact evidence (tested, not shown in the app)
+
+We tested whether DPWH flood-control works reduced disaster impacts, so that the advisory could say which works pay off. For each project type, a before-after / difference-in-differences comparison looked at families affected by typhoons and monsoon floods (DSWD DROMIC, cleaned by [sakuna](https://github.com/OrcaDS/sakuna), CC BY 4.0), from 3 years before to 2 years after a town's first completed project of that type, against same-province towns without one yet (log scale).
+
+**Result: inconclusive.** Pooled over all flood-control works, affected families changed by −14% (95% CI −34% to +11%; 386 towns vs 1,035 comparison towns). Every one of the seven project types also showed no clear change (confidence intervals crossing zero, e.g. flood mitigation structures −17%, −34% to +6%). Likely reasons:
+
+- **Short follow-up:** at most 2 years after completion.
+- **Targeting:** projects go to towns that already flood, so treated and comparison towns differ.
+- **Spillover:** works upstream also protect towns downstream, including comparison towns.
+- **Storm-to-storm variation:** one strong typhoon swamps any trend over a few years.
+- **What DROMIC counts:** affected families reflect DSWD response and reporting, not physical damage.
+
+Because no estimate is reliable enough to steer a budget, the app does not show it: the advisory lists the works the 70% fund can pay for, with typical costs, and recommends none over another. The `/evidence` endpoint and pipeline remain in the backend for reference.
+
+**Policy implication:** effects of flood-control spending can only be measured if LGUs and DPWH record project completion with PSGC codes and track outcomes (affected families, damage) in the areas served. This is a systemic data gap, not a finding about any project, LGU or contractor.
 
 ## 6. Insights and Analyses
 
