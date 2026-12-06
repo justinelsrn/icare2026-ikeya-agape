@@ -89,10 +89,19 @@ def plan_checks(estimate: float, total: float, qrf: float | None) -> list[Check]
             Check(
                 id="P2", rule="30% Quick Response Fund", status="pass" if ok else "check",
                 detail=f"Proposed QRF is {pct(qrf_share)} of the LDRRMF.",
-                next_step=None if ok else f"Set the QRF at {peso(total * policy.QRF_SHARE_PCT / 100)} (30%).", citation=JMC,
+                next_step=None if ok else _qrf_step(total, floor), citation=JMC,
             )
         )
     return checks
+
+
+def _qrf_step(total: float, floor: float) -> str:
+    """QRF target on the recommended total (the proposal, raised to the floor), matching the allocation."""
+    recommended = max(total, floor)
+    target = peso(recommended * policy.QRF_SHARE_PCT / 100)
+    if recommended > total:
+        return f"Set the QRF at {target}, 30% of the recommended {peso(recommended)} LDRRMF."
+    return f"Set the QRF at {target} (30%)."
 
 
 def allocation(total: float, high_hazard: bool) -> tuple[list[AllocationLine], str]:
