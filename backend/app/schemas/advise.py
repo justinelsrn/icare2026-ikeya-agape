@@ -60,6 +60,8 @@ class AdviseResponse(BaseModel):
     allocation: list[AllocationLine]
     allocation_template: str
     interventions: list[InterventionOption]
+    cost_price_basis: str = Field(description="Price basis of intervention costs, e.g. '2025 prices (PSA ...)'")
+    cost_price_source_url: str | None = Field(description="Source of the price index used to restate costs")
     non_structural: list[NonStructuralOption]
     actions: list[Action]
     notes: list[str]

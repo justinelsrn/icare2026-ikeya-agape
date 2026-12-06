@@ -28,10 +28,12 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
 
     peers = set(repo.lgus.loc[repo.lgus["comparison_set"] == lgu.get("comparison_set"), "psgc"])
     peer_projects = adv.peer_projects(repo.all_projects(), peers, request.fiscal_year)
-    options = adv.interventions(repo.intervention_costs(), request.hazards, mitigation_budget, peer_projects)
+    costs = repo.intervention_costs()
+    options = adv.interventions(costs, request.hazards, mitigation_budget, peer_projects)
+    price_basis, price_url = adv.cost_price_basis(costs)
     latest = row_to_dict(history.iloc[-1]) if not history.empty else None
 
-    notes = [policy.ADVISORY_NOTE, "Intervention costs are DPWH national contracts, not LGU-funded items."]
+    notes = [policy.ADVISORY_NOTE, f"Intervention costs are DPWH national contracts in {price_basis}, not LGU-funded items."]
     if estimate.is_projection:
         notes.insert(0, "Estimated revenue is projected from Annual Regular Income (RA 11964 IRR); replace it with the Local Finance Committee's estimate.")
     return AdviseResponse(
@@ -47,6 +49,8 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
         allocation=lines,
         allocation_template=template,
         interventions=options,
+        cost_price_basis=price_basis,
+        cost_price_source_url=price_url,
         non_structural=adv.non_structural(),
         actions=adv.actions(checks, latest, options, request.trust_fund_balance),
         notes=notes,

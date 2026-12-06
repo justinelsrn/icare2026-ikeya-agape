@@ -132,6 +132,13 @@ def _fit(cost_p25: float, mitigation_budget: float) -> str:
     return "national_scale"
 
 
+def cost_price_basis(costs: pd.DataFrame) -> tuple[str, str | None]:
+    """How intervention costs are priced (set by the pipeline), and the price index's source URL."""
+    if costs.empty or "price_basis" not in costs:
+        return "nominal pesos", None
+    url = costs["price_source_url"].iloc[0] if "price_source_url" in costs else None
+    return str(costs["price_basis"].iloc[0]), (str(url) if url else None)
+
 def interventions(
     costs: pd.DataFrame, hazards: list[str], mitigation_budget: float, peer_projects: pd.DataFrame
 ) -> list[InterventionOption]:
