@@ -48,6 +48,7 @@ function InterventionList({ advice }: { advice: AdviseResponse }) {
             costP75={o.cost_p75}
             projects={o.n_projects}
             peerProjects={o.peer_projects_last_5y}
+            hazardFact={o.hazard_fact}
             fit={FIT_TO_CARD[o.fit]}
             verdict={item?.verdict}
             onEvidence={item ? () => setOpenType(o.intervention_type) : undefined}
@@ -96,11 +97,18 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
         <InterventionList advice={advice} />
       </PanelSection>
 
-      <PanelSection title="Non-structural options" description="Eligible uses with no open cost data, so no peso amounts.">
-        <ul className="space-y-1.5">
+      <PanelSection
+        title="Non-structural options"
+        description="Priorities follow this LGU's hazard and vulnerability classes. Eligible uses with no open cost data, so no peso amounts."
+      >
+        <ul className="space-y-2">
           {advice.non_structural.map((item) => (
             <li key={item.item} className="text-sm text-text">
+              {item.priority ? (
+                <span className="mr-1.5 rounded-full border border-near px-1.5 py-0.5 text-2xs font-semibold text-near">Priority</span>
+              ) : null}
               {item.item} <span className="text-2xs text-text-faint">· {item.thematic_area} · {item.citation.code}</span>
+              {item.reason ? <span className="block text-2xs text-text-muted">{item.reason}</span> : null}
             </li>
           ))}
         </ul>

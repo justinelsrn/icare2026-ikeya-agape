@@ -49,9 +49,12 @@ export function InterventionCard({
   peerProjects,
   verdict,
   onEvidence,
+  hazardFact,
 }: {
   type: string;
   hazard: string;
+  /** Why it is listed for this LGU, e.g. "22% of land is in medium or high landslide zones". */
+  hazardFact?: string | null;
   costP25: number;
   costMedian: number;
   costP75: number;
@@ -69,6 +72,7 @@ export function InterventionCard({
         <div>
           <h4 className="text-sm font-semibold text-text">{type}</h4>
           <p className="text-2xs text-text-faint">For {hazard}</p>
+          {hazardFact ? <p className="text-2xs text-text-muted">Here: {hazardFact}</p> : null}
         </div>
         <span className={cn("rounded-full border px-2 py-0.5 text-2xs font-semibold", FIT[fit].className)}>{FIT[fit].label}</span>
       </div>

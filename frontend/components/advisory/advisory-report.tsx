@@ -8,7 +8,7 @@ import { effectParts, evidenceByType, SAKUNA_SOURCE } from "@/components/advice/
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
 import { Button, buttonClasses, evidenceLabel, Icon } from "@/components/ui";
 import { useAdvice, useEvidence, useLgu } from "@/lib/api/hooks";
-import type { AdviseResponse, EvidenceItem, LguHeader } from "@/lib/api/types";
+import type { AdviseResponse, EvidenceItem, LguHeader, NonStructuralOption } from "@/lib/api/types";
 import type { PlanInputs } from "@/lib/plan";
 
 import {
@@ -240,6 +240,7 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
                   <td>
                     {o.intervention_type}
                     {extra ? ` (${extra})` : null}
+                    {o.hazard_fact ? <span className={styles.secondary}>{o.hazard_fact}</span> : null}
                   </td>
                   <td className={styles.num}>{pesoShort(o.cost_median)}</td>
                   <td className={styles.num}>
@@ -283,9 +284,9 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
 }
 
 function NonStructural({ advice }: { advice: AdviseResponse }) {
-  // Grouped by phase, in the order the API first lists each phase.
-  const groups = new Map<string, string[]>();
-  for (const option of advice.non_structural) groups.set(option.thematic_area, [...(groups.get(option.thematic_area) ?? []), option.item]);
+  // Grouped by phase, in the order the API first lists each phase (priority items come first).
+  const groups = new Map<string, NonStructuralOption[]>();
+  for (const option of advice.non_structural) groups.set(option.thematic_area, [...(groups.get(option.thematic_area) ?? []), option]);
   const bases = [...new Set(advice.non_structural.map((o) => o.citation.code))];
   return (
     <Section n={5} title="Non-structural options" className={styles.keepTogether}>
@@ -294,8 +295,12 @@ function NonStructural({ advice }: { advice: AdviseResponse }) {
           <div key={area}>
             <h3 className={styles.columnHeading}>{area}</h3>
             <ul className={styles.bullets}>
-              {items.map((item) => (
-                <li key={item}>{item}</li>
+              {items.map((option) => (
+                <li key={option.item}>
+                  {option.priority ? <strong>Priority: </strong> : null}
+                  {option.item}
+                  {option.reason ? <span className={styles.secondary}>{option.reason}</span> : null}
+                </li>
               ))}
             </ul>
           </div>

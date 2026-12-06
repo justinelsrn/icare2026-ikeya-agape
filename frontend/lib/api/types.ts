@@ -222,12 +222,18 @@ export interface InterventionOption {
   fit: FitLabel;
   fit_label: string;
   peer_projects_last_5y: number;
+  /** This LGU's worst NOAH class among the hazards the option addresses (null = no map). */
+  hazard_class: number | null;
+  hazard_fact: string | null;
 }
 
 export interface NonStructuralOption {
   item: string;
   thematic_area: string;
   citation: Citation;
+  /** Marked priority by a rule on this LGU's risk basis or vulnerability indicators; reason says which. */
+  priority: boolean;
+  reason: string | null;
 }
 
 /** One hazard's NOAH reading: class 1-5 from the share in medium or high zones (<10/10-20/20-35/35-50/>50%). */
