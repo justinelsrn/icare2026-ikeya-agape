@@ -4,8 +4,10 @@ import type {
   AdviseResponse,
   BoundariesTopology,
   EvaluateResponse,
+  EvidenceItem,
   HealthResponse,
   LguHeader,
+  LguImpactsResponse,
   LguSummary,
   MapMetricResponse,
   MetricInfo,
@@ -67,12 +69,16 @@ export const api = {
   lgu: (psgc: string, init?: RequestInit) => request<LguHeader>(`/lgus/${encode(psgc)}`, init),
   monitor: (psgc: string, init?: RequestInit) => request<MonitorResponse>(`/lgus/${encode(psgc)}/monitor`, init),
   evaluate: (psgc: string, init?: RequestInit) => request<EvaluateResponse>(`/lgus/${encode(psgc)}/evaluate`, init),
+  impacts: (psgc: string, init?: RequestInit) => request<LguImpactsResponse>(`/lgus/${encode(psgc)}/impacts`, init),
 
   /* Map */
   mapMetrics: (init?: RequestInit) => request<MetricInfo[]>("/map/metrics", init),
   mapMetric: (metric: string, year?: number | null, init?: RequestInit) =>
     request<MapMetricResponse>(`/map/metrics/${encode(metric)}`, { ...init, query: { year } }),
   boundaries: (init?: RequestInit) => request<BoundariesTopology>("/map/boundaries", init),
+
+  /* Impact evidence (average effect per intervention type) */
+  evidence: (init?: RequestInit) => request<EvidenceItem[]>("/evidence", init),
 
   /* Advise and reference data */
   advise: (body: AdviseRequest, init?: RequestInit) => request<AdviseResponse>("/advise", { ...init, method: "POST", json: body }),
