@@ -1,151 +1,463 @@
-# AGAPe: implementation plan and status
+# AGAPe: LGU disaster budget decision support. Design and build plan (v4)
 
-Last updated 2026-12-07. This plan describes what is built on `main`. For setup, data sources and the full methodology notes, see `README.md`, `backend/README.md` and `backend/pipeline/README.md`.
+ICARE 2026 Policy Hackathon, theme "Debugging the Bureaucracy". Users: LGU Budget Offices and Local DRRM Offices (LDRRMOs). Stack: Next.js 16.5 frontend and FastAPI backend, in one repo. One developer. Deadline **Dec 7, 2026, 2:00 PM PHT**.
 
-AGAPe helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). Every result is an advisory with legal citations, not a legal ruling (COA, DBM, DILG and the courts rule).
+There are two deliverables:
+1. **Policy Decision Support System (DSS).** A working prototype that helps administrators **monitor, evaluate and improve** how LGUs budget for disaster risk.
+2. **Policy Recommendation Write-up.** A policy brief in the root README, covering the 9 required sections.
 
-## Status by phase
+**v4 (Dec 7, 1:40 AM).** This version describes the app as built (P0–P5 done, about 56 local commits on main, none pushed). It replaces the v3 plan wherever they differ. New sections: §9 known limitations and §10 suggested improvements. Assumptions are marked **[A#]** and indexed in §11.
 
-| Phase | Scope | Status |
+---
+
+## 0. Summary
+
+- **Name.** The project is called AGAPe, with that exact casing. The subtitle is "LGU disaster budget decision support". No acronym expansion or tagline has been adopted.
+- **Unit of analysis: cities and municipalities only.** Provinces are excluded, by the user's decision. BLGF LDRRMF (2018–2025) and ARI (2009–2025) join on normalized province + LGU name, then to PSGC through one crosswalk.
+- **The 5% base is same-year actual Annual Regular Income (ARI).**
+  - This is the legal definition of regular-source income in the RA 11964 IRR: realized, cash-basis regular revenue including the NTA, taken from the SRE submitted to BLGF.
+  - The only gap with RA 10121 is that the law uses income *estimated* at budget time.
+  - A sensitivity check confirmed same-year ARI is the right base (§9).
+- **The governance gap the data shows (2025, cities and municipalities):**
+  - **Budgets sit at the floor.** 1,125 of 1,634 LGUs (68.8%) are "at the floor", meaning within 4.75–5.25% of ARI. The median share is 4.98%.
+  - **Splits are mechanical.** 83% use an exact 70/30 split.
+  - **Money is unspent.** ₱21–28B a year has gone unspent since 2022.
+  - **Spending can't be traced.** BLGF reports only the 70% and 30% totals, not what was bought.
+- **Impact evidence (stacked difference-in-differences, DPWH flood works × DSWD DROMIC via sakuna).** All 8 intervention types show "no clear change". Pooled estimate: −14.4% [−33.7, +10.6], n = 386, pre-trend p = 0.40.
+- **Framing.** Every output is advisory with legal citations, never a legal ruling. Findings are systemic and exploratory, with no accusations against any LGU, person or contractor.
+
+---
+
+## 1. Data audit (unchanged from v3, except where §9 updates a figure)
+
+### 1.1 Starter datasets
+
+| Dataset | Finest level | Years | Size | Join key | Role |
+|---|---|---|---|---|---|
+| BLGF **LDRRMF** | City / Muni / Province | 2018–2025 | 13,150 rows (~1,716 LGUs/yr) | REGION + PROVINCE + LGU NAME. `LGU CODE` holds junk ("Province"). 2021 lacks `LGU TYPE`. | 70% fund and QRF: appropriation and expenditure. **Core.** |
+| BLGF **ARI** | City / Muni / Province | 2009–2025 | 29,107 | same name keys | Annual Regular Income = RA 10121 base; dependency ratios; **INCOME CLASS only 2009–2022**. **Core.** |
+| BLGF **SRE** | City / Muni / Province | 1992–2025 | 57,826 | same | Income/expenditure totals; column layout shifts across years. Optional context. |
+| BLGF SEF, ENR | LGU | 2009–2025 / 2018–2023 | | same | Not used. |
+| BetterGov **DPWH contracts** | Point (lat/lon) + province | 2016–2026 | 248,220 (35,966 Flood Control & Drainage, ₱1.73T) | `contract_id`, `province_norm`; flood-contract coords valid for 100% in 2018–2022, ~90% in 2023–2025, ~50% in 2016–2017 | Unit costs, location, completion date (treatment timing). **Core.** |
+| BetterGov **Flood Control** | Municipality name + province | 2018–2025 (mostly 2022–2024) | 9,855 | `contract_id` joins **100%** to DPWH. Own coords invalid (e.g. lat 84), use DPWH coords. | Clean intervention type (`typeof_work`). **Core.** |
+| BetterGov **Open Budget (GAA)** | Region | 2020–2026 | 4.5M line items; agency×region panel | `region` | National context: NDRRM Fund, DPWH flood appropriations by region. Optional. |
+| PSA **Poverty** incidence / magnitude | Province, HUC, NCR district | 2018, 2021, 2023 | ~150 geos/yr | name | Superseded for scoring by PSA municipal SAE 2021 (§2.4). Context only. |
+| PSA **Health** (vital/mortality, workers, facilities) | Region (some national) | 1992–2023 | | region | Context only; too coarse for LGU scoring. |
+| PSA Environment / Education / Crops | Region / national | | | | Not used. |
+
+"ARI" here is BLGF Annual Regular Income, not a PSA health series.
+
+### 1.2 Joins
+
+- **LDRRMF ↔ ARI (LGU):** uppercase, strip non-alphanumerics on PROVINCE + LGU NAME → 96–100% match per year; small manual alias table for the rest ("City of X" vs "X City", Ñ, renamed LGUs).
+- **BLGF → PSGC:** `lgu_crosswalk` against boundary names (exact → fuzzy within province → manual) **[A2]**.
+- **DPWH → municipality:** point-in-polygon (geopandas `sjoin`); no-coords contracts fall back to province.
+- **Poverty → municipality:** PSA SAE 2021 on 6-digit PSGC (100% for 1,598 LGUs); 36 cities (HUCs, Pateros, Isabela City, Cotabato City) use the PSA official 2021 city estimate. **Health → region** only.
+- **Census 2020 tables → municipality:** old 9-digit code `PH`+RRPPMMBBB; boundary pcode = `PH`+RR+`0`+PP+MM (Manila = PH1303901, set by hand). BLGF fiscal indicators join by name at 99.3%.
+- **Income class:** blank from 2023. Peer group = **LGU type × ARI quintile**; 2020/2022 income class as fallback **[A3]**.
+
+### 1.3 Data-quality notes
+
+- ARI `source_units` says "PHP_million" but values are pesos **[A4]**.
+- The law's base is *estimated* revenue; data has *actual* ARI. 2022's ARI jump (Mandanas NTA increase) distorts prior-year proxies in 2023. The tool pre-fills a projection but lets users enter their own estimate **[A5]**.
+- LDRRMF 2021 has no LGU TYPE; inferred from ARI.
+
+---
+
+## 2. DSS as built: monitor, evaluate, improve
+
+### 2.1 Screens and flow
+
+1. **Map (home, `/`).**
+   - **Basemap:** MapLibre via react-map-gl, with the OpenFreeMap positron basemap (credit OSM and OpenMapTiles) and a 2.5 MB TopoJSON of cities and municipalities.
+   - **Layout:** a search combobox, a metric selector with an info tooltip, a fiscal-year slider (2018–2025) and a legend with counts per class and the data source.
+   - **URL:** the selected `lgu`, `metric` and `year` are kept in the URL. Metrics that cover NCR only fly the map to Metro Manila.
+   - **Design:** desktop-first, with a right-docked panel and a simple bottom sheet on mobile.
+2. **LGU side panel.**
+   - **Header:** name, province, type, income class and population. Badges for risk, hazard, exposure and vulnerability. Peer group and gap score, labeled "exploratory indicator".
+   - **Tabs:** Monitor, Evaluate and Improve.
+   - **Year:** the Monitor tab follows the map's year slider. Moving the slider keeps the panel open and the active tab selected.
+   - **Missing years:** if BLGF has no data for that year, the panel says which years it does cover.
+3. **Printable advisory (`/lgu/[psgc]/plan`).**
+   - Paper theme, one page, opened from the Improve tab.
+   - Verified on A4 and Letter in Chrome and Edge.
+4. **Design system (`/design`).**
+   - Palette: White Chalk, Radiant Dawn, Sneezeweeds, Tobiko Orange, Kyuri Green and Blind Forest. Light mode is the default.
+   - Glass styling only on floating map surfaces, and pill tabs.
+   - Fonts: Public Sans and IBM Plex Mono. Icons: Solar linear set, CC BY 4.0.
+   - shadcn components are used for the combobox, dialog, sheet, tooltip, select and slider.
+
+### 2.2 Map metrics
+
+Each class runs from 1 = least concern to 5 = most concern. The API says, for each metric, whether a low value is the concern, and gives each class's minimum and maximum.
+
+| Metric | Classes | Coverage |
 |---|---|---|
-| P1 | Data pipeline: BLGF → PSGC crosswalk, LGU-year finance table with checks M1–M5, peer groups, need / effort / gap scores, benchmarks, intervention costs, projects per LGU, map boundaries | Done |
-| P2 | FastAPI backend: LGU search and panels, Monitor / Evaluate / Advise, map metrics, reference endpoints | Done |
-| P3 | Frontend: national map with metric switcher, year slider and search; LGU panel with Monitor and Evaluate tabs | Done |
-| P4 | Improve tab (plan form, "Check plan") and printable one-page advisory at `/lgu/[psgc]/plan` | Done |
-| P5 | Impact evidence: stacked difference-in-differences on DSWD DROMIC × DPWH flood-control completions; Evidence sub-tab, chips in Improve and in the advisory | Done |
-| Post-P5 fixes | Owner review fixes from 2026-12-06/07 (list below) | Done |
-| P6–P8 | README sections still marked _TODO_: team, policy overview and recommendations R1–R5, methodology write-up, insights with charts, pitch video; "To address after P5" limitations | Not started |
+| 5% floor check | above (> 5.25%) = 1 · at the floor (4.75–5.25%) = 3 · below (< 4.75%) = 5 | all, 2018–2025 |
+| Disaster-fund share (LDRRMF ÷ same-year ARI) | **fixed bands:** > 6% = 1 · 5.25–6% = 2 · 4.75–5.25% = 3 · 4–4.75% = 4 · < 4% = 5. Edges are set in `pipeline/config.py`. 2025 counts: 123 / 143 / 1,125 / 192 / 45, with 6 not assessed | all, 2018–2025 |
+| 70% fund spent | quintiles, low value = concern; the legend shows % ranges and concern wording | all, 2018–2025 |
+| Unspent LDRRMF | quintiles | all, 2018–2025 |
+| Vulnerability | national quintiles of the sensitivity and adaptive-capacity index | all |
+| Hazard, exposure, risk | fixed cut-offs and ∛(H × E × V) | NCR pilot (17 LGUs) |
+| Gap score | relative to peers | all (NCR uses risk) |
 
-## What is built
+### 2.3 MONITOR (`GET /lgus/{psgc}/monitor?year=`)
 
-### Data pipeline (`backend/pipeline`, `python -m pipeline.run`)
+The cards show regular income (ARI), LDRRMF and its share, unspent LDRRMF and 70% fund spent, all for the selected year.
 
-- **Coverage:** 1,634 cities and municipalities, fiscal years 2018–2025. All 2,196 BLGF name spellings match a PSGC.
-- **Finance:** LDRRMF, 70% fund and 30% QRF (appropriated and spent), Annual Regular Income (ARI), shares, utilization, unspent amounts.
-- **5% rule base:** same-year ARI (RA 11964 IRR definition), backed by a sensitivity check (README §5).
-- **Peer groups:** LGU type × quintile of latest ARI. Benchmarks are computed by province, region, peer group and nation.
-- **Risk:** vulnerability (sensitivity + lack of adaptive capacity) for every LGU. Hazard, exposure and risk (H × E × V) for the 17 NCR LGUs only (UPRI NOAH, Meta population).
-- **Gap score:** need minus spending effort, as percentile ranks among peers. Labelled exploratory.
-- **Interventions:** DPWH flood-control cost quartiles by type; projects placed in towns, with no contractor names.
-- **Impact evidence:** stacked DiD, effect on affected families with a 95% CI, pre-trend test and event study. The verdict is "not enough data" when there are fewer than 30 treated towns or the pre-trend p is below 0.05.
+| Check | Rule | Status |
+|---|---|---|
+| M1, at least 5% of regular revenue | LDRRMF ÷ same-year ARI (RA 10121 Sec. 21; ARI per RA 11964 IRR) | above / at the floor (4.75–5.25%, `AT_FLOOR_BAND_PP = 0.25`) / below, with the peso gap to 5% |
+| M2, 30% Quick Response Fund | QRF = 30% of LDRRMF (NDRRMC-DBM-DILG JMC 2013-1) | meets rule / check |
+| M3, use of the 70% fund | spent ÷ appropriated in the year | meets rule / needs attention. **Exact ₱0 against a positive appropriation shows "for review"** with a reporting-gap note |
+| M4, idle funds | 70% fund under half spent in any of the 3 years up to the selected year; the years are named | meets rule / needs attention / for review (₱0 years) |
+| M5, budgeting at the floor | within 0.25 points of 5% for 3 or more straight years, ending at the selected year | for review, with the note "size the fund to local risk" |
 
-### API (`backend/app`)
+The two trend charts (2018–2025) shade the selected year.
 
-| Endpoint | Purpose |
+### 2.4 EVALUATE (`GET /lgus/{psgc}/evaluate`, `/lgus/{psgc}/impacts`)
+
+Sub-tabs: Hazard / Exposure / Vulnerability / Gap / Evidence. The method is in `backend/data/reference/VULNERABILITY_METHOD.md`.
+
+- **Vulnerability V (all LGUs).** Sensitivity is the mean of national quintiles for poverty (PSA SAE 2021), age dependency, household size, walking difficulty, poor walls and poor roofs. Adaptive capacity is the mean for improved sanitation, improved water, ARI per person and own-source revenue share. `V_raw = (S + (6 − AC)) / 2`, then a national quintile. A within-region class is also stored.
+- **Hazard H and exposure E (NCR).**
+  - Hazard is the share of land in medium + high NOAH 100-year flood zones.
+  - Exposure is the share of Meta 30 m population living in those zones.
+  - Both use fixed cut-offs at 10, 20, 35 and 50%.
+- **Risk R (NCR)** = round(∛(H × E × V)).
+- **Gap** = risk percentile (NCR) or vulnerability percentile (elsewhere), minus spending-effort percentile within the peer group. Peer group = LGU type × ARI quintile. Effort = 0.5 × LDRRMF share (3-year average) + 0.5 × 70% fund spent (3-year average). Always labeled exploratory.
+- **Evidence sub-tab.** One card per intervention type, giving the effect, confidence interval, n and pre-trend p, plus an event-study chart and limits. The LGU view shows that LGU's own affected families by year, with project completions marked, labeled descriptive.
+
+### 2.5 IMPROVE (`POST /advise`) and advisory
+
+**Inputs** (kept in the URL; checked when the user presses **Check plan**):
+- fiscal year (default 2027)
+- estimated regular revenue (optional)
+- proposed LDRRMF and QRF
+- unexpended trust-fund balance
+- hazard focus
+
+**Revenue projection, used when the revenue field is blank (`project_revenue`):**
+- **Base:** the latest actual ARI. ARI = 0 counts as missing.
+- **Growth rate:** the average of the last 3 year-on-year changes, clamped to between −10% and +25% a year.
+- **Formula:** latest ARI × (1 + growth)^years ahead.
+- **Label:** shown as a projection. Example, Makati FY 2027: ₱18.56B × 1.0715² = ₱21.32B, so the floor is ₱1.07B.
+
+**Recommended allocation:**
+- **Total:** the larger of the proposed amount and 5% of the estimate.
+- **QRF:** 30% of the recommended total.
+- **70% fund:** split by a rule-based thematic template.
+- **QRF note:** if the proposal is below the floor and its QRF is exactly 30%, a note says to raise the QRF along with the total.
+
+**Actions.** The backend pads them to 3–5. Every action has a citation, including the intervention action (JMC 2013-1, eligible uses).
+
+**Interventions.**
+- **Cost ranges:** from DPWH "Flood Control & Drainage" contracts.
+- **Fit labels:** fits LDRRMF / needs co-financing / national-scale.
+- **Peer context:** counts of similar projects in peer LGUs over the last 5 years.
+- **Evidence chip:** each intervention shows one.
+- **Non-structural options:** listed with citations but no peso costs.
+
+**Policy constants** (5%, 30%, the at-the-floor band, the share bands and the citations) are served from `GET /policy`, so the frontend has no hard-coded copies.
+
+### 2.6 Backend structure and endpoints
+
+- **Layers.**
+  - `core/policy`: thresholds imported from `pipeline/config`.
+  - `services/repository` and `data_store`: indexed lookups. Errors map to 404 (not found) and 503 (data not loaded).
+  - `domain/`: monitor, evaluate, map_metrics, advise, floor, formatting, sources.
+  - `api/routes`: lgus, map, advise, reference, evidence.
+- **Pipeline.** `python -m pipeline.run` writes to `backend/data/processed`, which is gitignored. Evidence downloads sakuna into `backend/data/reference`.
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/health` | ok |
+| GET | `/lgus?q=` | search: name, province or PSGC, ranked |
+| GET | `/lgus/{psgc}` | header and class badges |
+| GET | `/lgus/{psgc}/monitor?year=` | cards, checks M1–M5, history |
+| GET | `/lgus/{psgc}/evaluate` | hazard, exposure, vulnerability, peer group, gap |
+| GET | `/lgus/{psgc}/impacts` | affected families by year and project completions |
+| POST | `/advise` | checks with citations, allocation, interventions, actions |
+| GET | `/map/metrics`, `/map/metrics/{metric}?year=` | metric list; value, class 1–5, class min/max, class counts, direction |
+| GET | `/map/boundaries` | TopoJSON |
+| GET | `/interventions`, `/evidence` | cost table; impact estimates and event studies |
+| GET | `/benchmarks`, `/methodology`, `/policy` | peer, province, region and national benchmarks; method text; constants and citations |
+
+---
+
+## 3. Impact evidence (as built)
+
+### 3.1 Sources
+
+| Source | Content | Level / years | Link | License | Role |
+|---|---|---|---|---|---|
+| **sakuna** (DSWD DROMIC, cleaned) | Affected families/persons, displaced, damaged houses, assistance cost per event × town | City/muni, PSGC-coded; 2017–2026 | https://github.com/OrcaDS/sakuna | Data CC BY 4.0, code MIT. Credit "DSWD DROMIC situation reports, cleaned by sakuna"; not an official DSWD product | **Primary outcome** |
+| BetterGov DPWH + Flood Control (starter) | Treatment: project type, completion date, location | Point | starter repo | per repo | Treatment |
+| PSA City/Municipal Small Area Poverty Estimates 2021 + official 2021 city estimates | Poverty incidence (population) | City/muni | https://psa.gov.ph/statistics/poverty | PSA public statistics, cite PSA | Vulnerability |
+| PSA 2020 Census tables via HDX | Sensitivity/AC indicators, population | City/muni | https://data.humdata.org (OCHA Philippines) | CC BY | Vulnerability; denominator |
+
+Not used: EM-DAT (registration-gated), DesInventar (incomplete PH coverage), NDRRMC sitreps (PDF scraping), IBTrACS, HDX typhoon impact 2014–2020. No open LGU-level casualty data, so casualties are not an outcome **[A11]**.
+
+### 3.2 Method (`backend/pipeline/evidence.py`, numpy only)
+
+- **Outcome:** log(1 + affected families) per town and year, from sakuna (DSWD DROMIC, CC BY 4.0), 2017–2025. A town missing from the reports counts as 0 **[A12]**. The 2024 NIR codes are matched by province + name.
+- **Treatment:** the first completed DPWH "Flood Control & Drainage" contract in the town, 2016–2025, typed by a regex on the description. The 2022–25 Flood Control file is too short for this.
+- **Stacked DiD:** treated cohort vs same-province towns not yet treated. Window −3 to +2 years. Unit and province-year fixed effects via alternating projections. Standard errors clustered by province (CR1). Event study with a pre-trend test.
+- **Verdict:** "reduction found", "no clear change", or "not enough data". Not enough data means fewer than 30 treated towns, or pre-trend p < 0.05.
+- **Results:** all 8 types show no clear change. Pooled: −14.4% [−33.7, +10.6], n = 386, pre-trend p = 0.40. Flood mitigation structure: −16.7% [−34.4, +5.9].
+- **Outputs:** `impact_estimates.parquet` (8 rows) and `lgu_impacts.parquet` (14,706 rows).
+
+### 3.3 Limits (shown on evidence cards and in the README)
+
+- **Selection:** projects go to flood-prone towns.
+- **Spillovers:** works can protect neighbouring towns.
+- **Storm-year noise:** results vary with how strong each year's storms were.
+- **Response-based counts:** DROMIC counts reflect the relief response.
+- **Short follow-up:** at most 2 years after completion.
+- **Overlapping controls:** controls for one type may include towns treated with another type.
+- **National funding:** these are national works, not LGU-funded ones.
+- **Not an audit:** results describe average types, never a specific project, LGU or contractor.
+
+---
+
+## 4. Hazard data (received for NCR only)
+
+- **Boundaries:** HDX COD-AB Philippines (OCHA, from PSA/NAMRIA), ADM3, simplified to TopoJSON; CC BY-IGO. Matched by province + name first (Maguindanao codes differ) **[A14]**.
+- **Flood, landslide, storm surge:** UPRI Project NOAH (flood 5/25/100-yr field `Var` 1–3, landslide `LH`, storm surge SSA1–4 `HAZ`), Metro Manila only. Outputs `hazard_by_lgu_ncr.csv`, `exposure_ncr.csv`. NOAH data is **ODbL**, so derived hazard tables are published under ODbL; code stays MIT.
+- **Population:** Meta High Resolution Population Density Maps 2020 (general, elderly 60+, under 5), 30 m, HDX, CC BY. NCR total +3% vs PSA; shares unaffected **[A15]**.
+- **Processing:** `gpd.overlay(adm3, hazard, "intersection")` in EPSG:32651 → class area / LGU area → pivot.
+- **Rules (HACKATHON_GUIDE §4.1):** cite external sources in the README **and on every chart that uses them**; **notify the Organizing Committee with the links**.
+
+---
+
+## 5. Build status and remaining plan
+
+### 5.1 Architecture
+
+- **Repo.** One repo.
+  - `frontend/`: Next.js 16.5, React 19, Tailwind 4, SWR, MapLibre.
+  - `backend/`: FastAPI and the pipeline. Uses the root `.venv`, Python 3.15.
+  - Root: README.md and LICENSE.md. The code is MIT. Derived NOAH tables are under ODbL. The Solar icons are CC BY 4.0.
+- **Data.** `backend/data/` and `hazard/` are gitignored. Deploy must either run the pipeline or upload `backend/data/processed` and `reference`. The API imports `backend/pipeline/config`, so that folder must ship.
+- **Deploy target (planned).** Vercel for the frontend. Render or Hugging Face Spaces (Docker) for the API, which needs a warm-up before the demo **[A16]**.
+- **Public repo name.** Suggested: `icare2026-ikeya-agape`. Not created yet.
+
+### 5.2 Phases
+
+| Phase | Status | Commits (main, local) |
+|---|---|---|
+| Design system, data (hazard, exposure, vulnerability) | ✓ done | earlier |
+| P0 setup | ✓ Dec 6, about 3:50 PM | |
+| P1 data pipeline | ✓ 6:15 PM | |
+| P2 backend API | ✓ 9:35 PM | `4a8ec0a..ccc4311` |
+| P3 frontend core (map, panel, Monitor/Evaluate) | ✓ about 10:15 PM | `3564206..5ec6f1c` |
+| P4 Improve + advisory | ✓ 10:55 PM | `54597e2..95179d0` |
+| P5 impact evidence | ✓ 11:15 PM | `a792144..4ecbf40` |
+| Follow-up fixes (income base, at the floor, /policy, QRF, AGAPe, year sync, labels, share bands, ₱0 for review) | ✓ Dec 6 11:30 PM – Dec 7 1:30 AM | `726105d` … `19419ac` |
+| **README §5 Methodology + §6 Insights + limitations merge** | to do | |
+| **P6 deploy** + email the Organizing Committee the source links | to do | |
+| **P7 policy brief + 5-minute video** (unlisted YouTube) | to do | |
+| **P8 QA**: source on every chart, ethics wording, links, fix commit trailers, **push** | to do | final commit by 1:30 PM, nothing after 2:00 PM |
+
+**Suggested timing for what's left (PHT, Dec 7):**
+
+| Time | Work |
 |---|---|
-| `GET /lgus`, `/lgus/{psgc}` | Search; panel header with 1–5 class badges and the gap score |
-| `GET /lgus/{psgc}/monitor?year=` | 2018–2025 history, checks M1–M5 for the selected year, peer / province / region / national comparisons |
-| `GET /lgus/{psgc}/evaluate` | Hazard, exposure, sensitivity, adaptive capacity, need / effort / gap, projects by year |
-| `POST /advise` | Plan checks P1 (5% floor) and P2 (30% QRF), recommended allocation, intervention menu with fit labels, 3–5 cited actions |
-| `GET /evidence`, `/lgus/{psgc}/impacts` | Effect per intervention type; one town's yearly impacts (descriptive) |
-| `GET /map/metrics`, `/map/metrics/{metric}?year=`, `/map/boundaries` | Map metrics with 1–5 classes (5 = most concern), legend counts and class value ranges |
-| `GET /policy`, `/methodology`, `/interventions`, `/benchmarks` | Legal shares, thresholds and citations (one source for the frontend), methods, cost table, benchmarks |
+| until 3:00 AM | README §5 and §6 |
+| 3:00–6:30 AM | sleep |
+| 6:30–8:00 AM | P6 deploy |
+| 8:00–11:30 AM | P7 brief and video |
+| 11:30 AM–1:30 PM | P8 QA and push |
 
-**Monitor checks:**
+### 5.3 Cut list (in order)
 
-| Check | Rule | Statuses |
-|---|---|---|
-| M1 | At least 5% of regular revenue | Below (< 4.75% of ARI), At the floor (4.75–5.25%), Above (> 5.25%). Legal basis: RA 10121 Sec. 21 |
-| M2 | 30% Quick Response Fund | Meets rule / Needs attention. Legal basis: JMC 2013-1 |
-| M3 | Use of the 70% fund | Exact ₱0 spending of a funded 70% fund shows "For review" with a reporting-gap note |
-| M4 | Idle funds | Names the years checked; ₱0 years show "For review", not "Needs attention" |
-| M5 | Budgeting at the floor | 3 or more consecutive at-the-floor years |
+1. Risk-formula fixes (§9 items 10–15). Document them instead.
+2. Backlog improvements (§10).
+3. Event-study chart polish.
+4. `/brief` page.
 
-### Frontend (`frontend/`, Next.js 16)
+Never cut: the Monitor checks with citations, the map, the README brief, LICENSE, the video, and the push.
 
-- **Map home:** 9 metrics in the switcher:
-  - 5% floor check
-  - Disaster-fund share
-  - 70% fund spent
-  - Unspent LDRRMF
-  - Vulnerability
-  - Flood hazard (NCR only)
-  - Flood exposure (NCR only)
-  - Risk (NCR only)
-  - Risk vs spending gap
-- **Map behaviour:** year slider 2018–2025, LGU search and shareable URL state. The legend and tooltips name each class's value range and level of concern.
-- **Disaster-fund share bands** (fixed, the same every year):
-  - > 6%
-  - 5.25–6%
-  - 4.75–5.25% (at the floor)
-  - 4–4.75%
-  - < 4%
+---
 
-  2025 counts:
+## 6. Policy brief outline (README)
 
-  | Band | LGUs |
-  |---|---|
-  | > 6% | 123 |
-  | 5.25–6% | 143 |
-  | 4.75–5.25% | 1,125 |
-  | 4–4.75% | 192 |
-  | < 4% | 45 |
-  | Not assessed | 6 |
-- **LGU panel tabs:**
-  - **Monitor** follows the map's year. It shows the year's cards, the M1–M5 checks and trend charts against peer, region and national medians.
-  - **Evaluate** has sub-tabs Hazard, Exposure, Vulnerability, Gap and Evidence, plus completed flood-control projects by year.
-  - **Improve** holds the plan form: fiscal year, estimated revenue (projected from ARI unless entered), proposed total, QRF, trust-fund balance and hazards. Results update on "Check plan" and show plan checks, the recommended split, intervention options with evidence chips, non-structural options and next steps. Inputs are kept across tabs.
-- **Printable advisory** at `/lgu/[psgc]/plan?fy=&rev=&total=&qrf=&tf=&hz=`:
-  - paper theme
-  - fits one A4 or Letter page (checked in Chrome and Edge)
-  - Print / Save as PDF button
-  - "Prepared by" and "Reviewed by" signature lines
-- **Branding:** "AGAPe". The design system is at `/design`.
+- **Working title:** *Debugging the LDRRMF: from floor-level compliance to risk-based, traceable disaster budgets.*
+- **6.1 Governance gap:**
+  - LGUs budget at the floor: 68.8% are within 4.75–5.25% in 2025, and the median is 4.98%.
+  - Splits are mechanical: 83% exact 70/30.
+  - ₱21–28B a year goes unspent.
+  - Spending can't be traced.
+  - Local DRRM budgets and national flood works are planned separately.
+- **6.2 Data and methodology:** §1–3 plus the sensitivity check, ARI per RA 11964 IRR, and limitations (§9).
+- **6.3 Key insights (charts, each with its source):**
+  1. Share of ARI clustered at 5%, shown with the fixed bands.
+  2. Appropriated vs spent, 2018–2025.
+  3. Risk vs effort by peer group, unnamed.
+  4. DPWH cost ranges vs LDRRMF.
+  5. Impact estimates with confidence intervals ("no clear change", with what that does and doesn't mean).
 
-### Post-P5 fixes (2026-12-06/07)
+### 6.4 Recommendations, feasibility and implementation
 
-- The 5% check shows "at the floor" for 4.75–5.25% instead of "pass".
-- Peso amounts move up to the next unit (₱1.00B, not ₱1000.0M).
-- `/advise` itself pads actions to at least 3. The intervention action has its own citation (JMC 2013-1 mitigation).
-- Policy constants are served from `GET /policy` and no longer copied into the frontend.
-- The plan form keeps its inputs across tabs. The evidence table no longer wraps badly, and the Gap tab shows the exploratory note once.
-- QRF advice: the suggested QRF is based on the recommended total. When the total is raised to the floor, a note says to raise the QRF with it.
-- The Monitor tab follows the map year (`?year=`). The idle-funds check names its years.
-- Map legends and tooltips for low-is-concern metrics state the value range and the level of concern. The disaster-fund share map uses fixed bands.
-- Exact ₱0 70%-fund spending (e.g. Manila 2024–2025) shows "For review", with "₱0 reported to BLGF" on the card and a matching action in the advisory.
+| # | Recommendation | Lead office | Legal basis / instrument | Capacity & cost | Steps |
+|---|---|---|---|---|---|
+| R1 | Publish LDRRMF use by thematic area and item, PSGC-coded, alongside BLGF totals | DILG + OCD, with BLGF | RA 10121 Sec. 21; COA Circular 2012-002; DILG Full Disclosure Policy **[A17: verify issuance no.]** | Low: extends existing reports; template change | Draft template (3 mo) → pilot one region (6 mo) → nationwide in next budget cycle |
+| R2 | Use risk-based allocation at budget preparation (DSS in the Local Budget Call) | Local Budget Office + LDRRMO; DBM issues guidance | DBM Local Budget Memorandum; NDRRMC-DBM-DILG JMC 2013-1 | Low: free web tool, 1-day training | Train LBO/LDRRMO in pilot province → include in next Local Budget Call |
+| R3 | Utilization early warning: flag LGUs below 50% 70%-fund use by Q3 for technical assistance | OCD regional offices + DILG field offices | RA 10121 (OCD/NDRRMC mandate) | Low: quarterly data pull | Quarterly flag list → TA visits → track next-year utilization |
+| R4 | Joint LGU–DPWH project pipeline: LDRRMF for drainage, maintenance and non-structural; co-finance large works | LDRRMO + DPWH District Engineering Office | RA 10121; Local DRRM Plan; DPWH planning | Medium: coordination | Share LGU hazard/gap profile in DPWH planning → co-financing MOA |
+| R5 | Require before/after outcome tracking for funded mitigation works | NDRRMC/OCD + DSWD (DROMIC) | RA 10121 monitoring functions | Medium: PSGC-coded DROMIC data publication | Publish DROMIC by PSGC → annual impact review by type |
 
-## Known limitations
+Each recommendation is framed systemically; none names an LGU, official or contractor.
 
-### Current (explained in the app and README §5)
+### 6.5 Mapping to the 9 README sections
 
-1. **5% rule base is same-year ARI, not the estimated revenue RA 10121 names.**
-   - No open dataset publishes each LGU's estimate.
-   - The at-the-floor band (±0.25 pp) absorbs the timing gap.
-   - The Improve tab accepts the Local Finance Committee's estimate.
-2. **Exact ₱0 spending is shown "for review".**
-   - 451 city/municipality-years across 271 LGUs report ₱0 spent from a funded 70% fund.
-   - The gap score's effort and the benchmarks still use the reported values.
-3. **Disaster-fund share map uses fixed bands,** not yearly quintiles.
-4. **Cities and municipalities only.** Provincial governments' own LDRRMF is excluded. Province, region and national figures are aggregates of their cities and municipalities.
-5. **Hazard, exposure and risk cover the 17 NCR LGUs only.** Elsewhere the gap score uses vulnerability as need.
-6. **NCR vulnerability is class 1 nationally for all 17 LGUs.** The index has no density or informal-settlement indicators.
-7. **Gap score is exploratory.** It mixes percentile ranks of need and effort among peers.
-8. **Impact evidence is an average effect of a project type,** never an audit of a project or an LGU. Intervention costs are DPWH national contracts, not LGU-funded items.
-9. **BLGF does not itemize what the LDRRMF is spent on,** so the allocation split is a rule-based template.
+| Section | Content |
+|---|---|
+| 1. Project Title and Overview | AGAPe + 3-line summary |
+| 2. Team Members | team ikeya (fill in) |
+| 3. Policy Overview | §6.1 + §6.4 |
+| 4. Technology Stack | §5.1 |
+| 5. Methodology | §6.2 + §9 limitations (partly written; Methodology body TODO) |
+| 6. Insights and Analyses | §6.3 (TODO) |
+| 7. Setup and Installation Guide | pipeline → API → web; deploy links |
+| 8. Data Source(s) | starter + external sources with links and licenses |
+| 9. Video Pitch Presentation Link | unlisted YouTube URL |
 
-### To address after P5 (README §5)
+---
 
-10. **Amounts are nominal pesos.** There is no CPI deflation; the PSA CPI series is not bundled.
-11. **The revenue projection is simple:** the 3-year average growth, clipped to −10%..+25% a year.
-12. **BLGF "In Php Million" labels are wrong:** the values are raw pesos. Check this on any new release.
-13. **An ARI of 0 (27 city/municipality-years) is treated as missing.** This has not been verified with BLGF.
-14. **Processed data is not versioned.** Every clone must run the pipeline.
-15. **The API imports `backend/pipeline` for thresholds,** so the pipeline must ship with the API.
-16. **No automated tests.**
+## 7. Legal basis to cite (verify wording before submission)
 
-## Suggested improvements (backlog, not approved)
+- **RA 10121** (Philippine DRRM Act of 2010), **Sec. 21**: LDRRMF ≥ 5% of estimated revenue from regular sources; 30% QRF; unexpended balance to a special trust fund, reverting to the general fund if unused after 5 years.
+- **RA 11964 IRR**: definition of Annual Regular Income (realized regular revenue, cash basis, incl. NTA; from the SRE submitted to BLGF).
+- **NDRRMC-DBM-DILG JMC No. 2013-1**: allocation and utilization of the LDRRMF.
+- **COA Circular 2012-002**: accounting and reporting of the LDRRMF.
+- **DBM Local Budget Memoranda** (annual budget call): https://www.dbm.gov.ph/
 
-1. **"Use recommended amounts" button** in the Improve form: fills the recommended LDRRMF total and the 30% QRF so the plan can be re-checked in one click.
-2. **Regional view of vulnerability for NCR:** show `vulnerability_class_within_region` (or add density and informal-settlement indicators), since all 17 NCR LGUs are class 1 nationally.
-3. **Source link:** add the BLGF Statement of Receipts and Expenditures (SRE) link to the RA 11964 IRR citation.
-4. **Local band counts on the share map:** show the band counts for the selected LGU's province or region (e.g. "Bulacan: 18 of 24 at the floor"), to show whether floor budgeting is a local or a national pattern.
-5. **Exclude ₱0 years from the gap score's effort and from idle-funds benchmarks,** or show them separately, so reporting gaps do not lower an LGU's effort score.
-6. **Extend hazard and exposure beyond NCR** with national NOAH layers, so risk and the gap score use the same need measure everywhere.
-7. **Address the "To address after P5" list:**
-   - CPI-deflated pesos
-   - a better revenue projection
-   - versioned processed data
-   - decoupling the API from the pipeline
-   - automated tests for the checks and `/advise`
+## 8. Ethics (ETHICAL_USE.md)
 
-Done from the earlier backlog: a disaster-fund share view with the 5% floor marked (now fixed bands with "at the floor" as the middle band).
+Systemic findings only; no contractor names in the UI; LGU names appear only in the self-assessment view and in maps of public data, with rankings labeled exploratory; every chart with external data shows source and license.
+
+---
+
+## 9. Known limitations
+
+Each item is marked by where it currently stands:
+- **(README)**: already in README §5.
+- **(app)**: shown in the app.
+- **(open)**: not yet documented or fixed.
+
+### 9.1 Income base and money
+
+1. **Actual income, not estimated income (README).** The 5% check uses same-year *actual* ARI. RA 10121 uses regular revenue *estimated* at budget time. ARI follows the RA 11964 IRR definition: realized, cash-basis regular income including the NTA and national tax shares, excluding one-off receipts, from the SRE.
+   - The sensitivity check covered 12,072 LGU-years:
+
+     | 5% base | Median LDRRMF share | Within ±0.05 points of 5% | Pass rate |
+     |---|---|---|---|
+     | Same-year ARI | 4.98% | 25% | 45% |
+     | Prior-year ARI | 5.43% | 2.3% | 77% |
+     | ARI two years earlier | 6.00% | 1.0% | 83% |
+
+   - LGUs therefore anchor on same-year ARI, and lagged bases would inflate pass rates.
+   - The checks are indicators, not legal findings.
+2. **Nominal pesos (README).** There is no CPI deflation, because PSA CPI is not bundled.
+3. **Simple revenue projection (README).** The default estimate is the 3-year average growth, clamped to between −10% and +25%. A projection of this kind misses actual ARI by a median of 11.2% one year ahead, and is within 10% only 46% of the time. The 2022 Mandanas jump (+34%) and the 2023 drop (−12.7%) sit inside the averaging window. Missing years are treated as consecutive.
+4. **BLGF unit label (open).** The "In Php Million" label is wrong; the values are in pesos. A new data release needs a range check.
+5. **Exact ₱0 spending (README, app).** 451 city or municipality-years across 271 LGUs report exactly ₱0 spent from the 70% fund against a positive appropriation. Example: Manila in 2024–25, while it spent ₱150–200M from the QRF.
+   - The app shows these as "for review", with a reporting-gap note.
+   - The gap score and benchmarks still use the reported values.
+6. **BLGF coverage gaps (README).** Some LGUs are missing years (for example, Tacloban only has 2022–2025). 27 LGU-years with ARI = 0 are treated as missing, which moved 18 LGUs to a different peer group.
+7. **Cities and municipalities only (README).** Without provinces the headline numbers are lower than the audit: exact 70/30 split is 83% (vs 86%), and unspent funds are ₱21–28B a year (vs ₱27–35B).
+
+### 9.2 Social data and the risk formula (open)
+
+8. **Poverty data.** Poverty is PSA SAE 2021, and some values are assigned down from province or HUC level. The census is from 2020. Income class is blank from 2023, so the 2020 class is used.
+9. **Hazard, exposure and risk cover NCR only (17 LGUs, pilot).** Elsewhere, the need score uses vulnerability.
+10. **NCR vulnerability is constant.** All 17 NCR LGUs are vulnerability class 1 nationally: sensitivity is 1.16 against a national 3.0, and adaptive capacity is 4.24 against 3.0. So V doesn't affect the NCR ranking, risk only reaches classes 2–3, and the maximum ∛ value is about 2.9. A within-region class exists but isn't used or shown.
+11. **The index misses NCR's main flood vulnerabilities.** It has no density or informal-settlement indicator, because there is no open per-LGU table for them.
+12. **Hazard and exposure overlap.** They correlate at 0.94, because both use the same NOAH 100-year map, so flood extent is counted twice.
+13. **Ordinal classes are multiplied.** The 1–5 classes are multiplied as if they were ratios. Fixed cut-offs and quintiles also create jumps between classes. INFORM uses continuous 0–10 scores instead.
+14. **Flood only.** Storm surge and landslide are shown but not scored.
+15. **Exposure uses night-time population.** It uses residential population from 2020, which predates the 2022 typhoons.
+16. **The gap score is relative.** It compares an LGU only with its peer set, and it is exploratory.
+17. **Unmatched boundaries.** 8 BARMM SGA boundary shapes have no matching LGU.
+18. **CMCI not used.** Its scores are relative and self-reported.
+
+### 9.3 Interventions and evidence
+
+19. **National cost data (open).** Costs come from DPWH national contracts, not LGU-procured works. Non-structural options have no peso costs. The 70% thematic split is a rule-based template.
+20. **Evidence limits (app).** Evidence carries the limits in §3.3, and every type shows "no clear change".
+21. **"Other flood works" has no evidence row (open).** The evidence regex types and the cost-table types are separate lists.
+22. **No y-axis scale on the event-study chart (open).**
+
+### 9.4 Interface and operations (open)
+
+23. **Map class widths.** The other quintile metrics (70% fund spent, unspent) also have narrow class widths.
+24. **Layout.** "Fits the LDRRMF" wraps in the advisory table. The 2.5 MB boundary file makes the first paint slow.
+25. **Browsers.** Printing is verified only in Chrome and Edge; Firefox and Safari are untested.
+26. **Extra API call.** `/advise` doesn't run the 30% QRF check when no QRF is sent, so the frontend makes two calls.
+27. **Deploy.** Data is gitignored, so deploy must ship `backend/data/processed` and `reference`, plus the `pipeline/` folder.
+28. **Not pushed.** Nothing has been pushed. The 43 early commits have a mistyped `Claude-Session` link in their trailer; fix it before the first push if wanted.
+29. **README sections.** README §5 Methodology and §6 Insights are still to be written.
+30. **Organizing Committee.** It hasn't been notified of the external sources yet: NOAH, Meta, HDX COD-AB and census, PSA SAE, sakuna, and OpenFreeMap/OSM.
+
+---
+
+## 10. Suggested improvements (backlog, none built)
+
+**Improve tab**
+1. **"Use recommended amounts" button:** fills in the recommended LDRRMF total and the 30% QRF.
+2. **Show how the projection was built:** for example "₱18.56B (2025) × 1.0715², ↑7.2%/yr", so users can judge it.
+3. **Use the median of the last 3 growth rates instead of the mean:** more robust to one-off jumps like 2022.
+
+**Map and panel**
+
+4. **"Go to 2022" button:** in the no-data message, jumps the slider to the first year with data.
+5. **Per-province band counts on the share map:** for example "Bulacan: 18 of 24 at the floor", to tell local from national floor budgeting.
+6. **NCR vulnerability display:** "Vulnerability 1 nationally · X within Metro Manila", with a one-line explanation.
+7. **Class labels from the API:** serve the remaining class labels from the API, as `/policy` already does for constants.
+
+**Risk method**
+
+8. **Continuous scores:** use continuous 0–10 scores (INFORM-style) and the within-region vulnerability for NCR.
+9. **Separate exposure from hazard:** for example, exposed population per km² or the elderly and under-5 share.
+10. **Score storm surge and landslide.**
+
+**Evidence and data**
+
+11. **One list of intervention types:** shared by evidence and costs, which adds "Other flood works".
+12. **y-axis % scale** on the event-study chart.
+13. **Range check on BLGF releases:** catches unit errors.
+14. **BLGF SRE link** on the RA 11964 IRR citation.
+15. **Exclude ₱0 years** from the gap score's effort and from the idle-funds benchmarks.
+
+**Branding**
+
+16. **AGAPe favicon:** replaces the default Next.js favicon.
+
+---
+
+## 11. Assumptions index
+
+| Code | Assumption |
+|---|---|
+| A1 | Poverty = PSA SAE 2021; 36 cities use official city estimates |
+| A2 | Crosswalk matches about 96–100% automatically |
+| A3 | Income class 2020/2022 fallback; peer group = type × ARI quintile |
+| A4 | ARI values are in pesos |
+| A5 | A user's revenue estimate overrides the projection |
+| A6 | Revenue growth default: 3-year mean, clamped −10%/+25% |
+| A7 | 70% thematic split template |
+| A8 | No costs for non-structural options |
+| A10 | Fixed effects instead of a population control |
+| A11 | No LGU casualty outcome |
+| A12 | Absent from DROMIC = 0 |
+| A14 | PCODE↔PSGC; boundaries matched by province + name first |
+| A15 | Meta 30 m population |
+| A16 | API cold start on a free host |
+| A17 | Full Disclosure Policy issuance number to verify |
+| A18 | Fixed hazard/exposure cut-offs (10/20/35/50%) |
+| A19 | One repo |
+| A20 | Same-year actual ARI as the 5% base (sensitivity-checked) |
+| A21 | At-the-floor band ±0.25 points |
+| A22 | Fixed share bands 4 / 4.75 / 5.25 / 6% |
+| A23 | Exact ₱0 70% spending = possible reporting gap ("for review") |
