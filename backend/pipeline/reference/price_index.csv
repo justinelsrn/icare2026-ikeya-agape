@@ -1,20 +1,16 @@
-# name: World Bank Philippines consumer price index, 2010=100 (general prices)
-# label: general CPI, World Bank
-# indicator: FP.CPI.TOTL (World Development Indicators; underlying data from PSA via IMF IFS)
-# source_url: https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=PH
-# api_url: https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL?format=json&date=2015:2025
-# license: CC BY 4.0
-# accessed: 2026-12-07 (API last updated 2026-11-11)
-# note: fallback for PSA's Construction Materials Wholesale Price Index, whose pages were behind a bot check
+# name: PSA Construction Materials Wholesale Price Index (CMWPI) in NCR, All Items, 2018=100
+# label: PSA construction materials wholesale price index, NCR
+# source: Philippine Statistics Authority (PSA), Statistical Tables on CMWPI for October 2026 (2018=100), monthly All Items index, column "Ave" (annual average)
+# source_url: https://psa.gov.ph/statistics/price-indices/cmwpi
+# license: PSA public statistics; cite PSA
+# accessed: 2026-12-07 (xlsx supplied by the project owner, downloaded from PSA)
+# note: NCR wholesale prices, applied to contracts nationwide. 2026 (Jan-Oct, 123.1-126.4) is not used; costs are in 2025 prices.
 year,index
-2015,115.429504132996
-2016,116.876642442093
-2017,120.211352458705
-2018,126.593789832853
-2019,129.621996007384
-2020,132.724060869099
-2021,137.936373936063
-2022,145.965868357033
-2023,154.691744685735
-2024,159.661379209096
-2025,162.309740706682
+2018,100.0
+2019,102.9
+2020,104.3
+2021,107.2
+2022,115.3
+2023,121.3
+2024,122.0
+2025,122.1
