@@ -15,17 +15,16 @@ import { useEvaluate } from "@/lib/api/hooks";
 import type { EvaluateResponse, ScoreItem } from "@/lib/api/types";
 import { formatPHP, formatWithUnit, MISSING } from "@/lib/format";
 import { ApiErrorState, SectionSkeleton } from "./api-state";
-import { EvidenceView } from "./evidence-view";
 import { PanelNotes, PanelSection } from "./panel-section";
 import { toSourceCaption } from "./sources";
 
-type EvaluateView = "hazard" | "exposure" | "vulnerability" | "evidence";
+type EvaluateView = "hazard" | "exposure" | "vulnerability" | "projects";
 
 const VIEWS: Array<{ value: EvaluateView; label: string }> = [
   { value: "hazard", label: "Hazard" },
   { value: "exposure", label: "Exposure" },
   { value: "vulnerability", label: "Vulnerability" },
-  { value: "evidence", label: "Evidence" },
+  { value: "projects", label: "Projects" },
 ];
 
 const PILOT_ONLY = {
@@ -119,7 +118,7 @@ function ProjectsSection({ data }: { data: EvaluateResponse }) {
   );
 }
 
-/** EVALUATE: hazard, exposure, vulnerability, and impact evidence with this LGU's completed projects. */
+/** EVALUATE: hazard, exposure, vulnerability, and this LGU's completed DPWH flood-control projects. */
 export function EvaluateTab({ psgc }: { psgc: string }) {
   const [chosenView, setView] = useState<EvaluateView | null>(null);
   const { data, error, isLoading } = useEvaluate(psgc);
@@ -129,13 +128,7 @@ export function EvaluateTab({ psgc }: { psgc: string }) {
   return (
     <div className="space-y-5">
       <Tabs items={VIEWS} value={view} onChange={setView} size="sm" ariaLabel="Evaluate sections" />
-      {view === "evidence" ? (
-        // Its own endpoints, so it does not wait for /evaluate; projects follow once /evaluate loads.
-        <>
-          <EvidenceView psgc={psgc} />
-          {data ? <ProjectsSection data={data} /> : null}
-        </>
-      ) : error ? (
+      {error ? (
         <ApiErrorState error={error} />
       ) : isLoading || !data ? (
         <SectionSkeleton lines={5} />
@@ -144,7 +137,8 @@ export function EvaluateTab({ psgc }: { psgc: string }) {
           {view === "hazard" && <HazardView data={data} />}
           {view === "exposure" && <ExposureView data={data} />}
           {view === "vulnerability" && <VulnerabilityView data={data} />}
-          <PanelNotes notes={data.notes} />
+          {view === "projects" && <ProjectsSection data={data} />}
+          {view !== "projects" && <PanelNotes notes={data.notes} />}
           <SourceCaption sources={data.sources.map(toSourceCaption)} />
         </>
       )}

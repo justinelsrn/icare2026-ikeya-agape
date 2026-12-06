@@ -130,8 +130,7 @@ Tokens live in `app/globals.css` (CSS variables + Tailwind v4 `@theme`). Hex cop
 | `RankedBarList` | Rank rows, selected LGU highlighted, clickable | selected | `aria-current` |
 | `IndicatorTable` | Indicator, year, raw value, score swatch, quintile | missing value "—" | `caption` |
 | `AllocationBar` | Stacked bar + legend with amount and % | | `role="img"` |
-| `InterventionCard` | Type, hazard, P25 / typical / P75 cost, fit label, evidence chip | fits / co-finance / national | |
-| `EvidenceChip`, `EvidenceCard` | Effect + CI, towns, pre-trend, event-study mini chart, limits, sources | reduction / no change / not enough data | `details` for limits |
+| `InterventionCard` | Type, hazard, P25 / typical / P75 cost, fit label | fits / co-finance / national | |
 | `ActionItem` | Priority, action, why, basis | | Ordered list |
 | `SourceCaption`, `ExploratoryNote` | Source + license links; comparison disclaimer | | |
 | `EmptyState`, `Skeleton` | No data / loading | | Skeleton is `aria-hidden` |
@@ -165,7 +164,7 @@ shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-ro
      - Hazard: flood / landslide / surge shares, with `SegmentedControl` for return period.
      - Exposure: people in each flood class.
      - Vulnerability: Sensitivity and Adaptive Capacity, each with a radar and an indicator table.
-     - Evidence: `EvidenceCard` per intervention type, then the LGU's completed flood-control projects by year.
+     - Projects: the LGU's completed DPWH flood-control projects by year.
    - **Improve:** plan inputs, `AllocationBar`, `InterventionCard`s, `ActionItem`s, and an "Open advisory report" button.
 3. **Advisory report** (`/lgu/[psgc]/plan?fy=&rev=&total=&qrf=&tf=&hz=`, `.theme-paper`, a formal plan document on A4 or Letter via the browser's Print / Save as PDF, with "Page X of Y" footers): header, eight numbered sections (revenue basis, checks with legal basis, patterned allocation bar and table, intervention options, non-structural options, actions, notes and sources, sign-off), section 4 on a new page. Plan inputs live in the URL, so a saved link reopens the same advisory.
 4. **Methodology & sources** (`.theme-paper`): formulas, assumptions, data sources and licenses, ethics statement.

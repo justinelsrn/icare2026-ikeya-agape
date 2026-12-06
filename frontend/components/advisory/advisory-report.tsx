@@ -11,11 +11,10 @@ import {
   planHazardFacts,
   revenueBasisText,
 } from "@/components/advice/advice-parts";
-import { effectParts, evidenceByType, SAKUNA_SOURCE } from "@/components/advice/evidence";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
-import { Button, buttonClasses, evidenceLabel, Icon } from "@/components/ui";
-import { useAdvice, useEvidence, useLgu } from "@/lib/api/hooks";
-import type { AdviseResponse, EvidenceItem, LguHeader, NonStructuralOption } from "@/lib/api/types";
+import { Button, buttonClasses, Icon } from "@/components/ui";
+import { useAdvice, useLgu } from "@/lib/api/hooks";
+import type { AdviseResponse, LguHeader, NonStructuralOption } from "@/lib/api/types";
 import type { PlanInputs } from "@/lib/plan";
 
 import {
@@ -200,25 +199,8 @@ function Allocation({ advice }: { advice: AdviseResponse }) {
   );
 }
 
-function Evidence({ item }: { item: EvidenceItem | undefined }) {
-  if (!item) return null;
-  const parts = effectParts(item);
-  return (
-    <>
-      {evidenceLabel(item.verdict)}
-      {parts ? (
-        <span className={styles.secondary}>
-          {parts.effect}
-          {parts.ci ? `; 95% CI ${parts.ci}` : null}; {item.n_treated_towns.toLocaleString("en-PH")} towns
-        </span>
-      ) : null}
-    </>
-  );
-}
-
-function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; hazards: string[]; evidence: Map<string, EvidenceItem> }) {
+function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: string[] }) {
   const fits = [...new Set(advice.interventions.map((o) => o.fit))];
-  const hasEvidence = advice.interventions.some((o) => evidence.has(o.intervention_type));
   return (
     <Section n={4} title={interventionHeading(hazards)} className={styles.pageBreak}>
       {planHazardFacts(advice.risk_basis).length ? (
@@ -241,7 +223,6 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
                 <span className={styles.secondary}>5Y</span>
               </th>
               <th scope="col">Fit</th>
-              <th scope="col">Evidence</th>
             </tr>
           </thead>
           <tbody>
@@ -261,9 +242,6 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
                   </td>
                   <td className={styles.num}>{o.peer_projects_last_5y}</td>
                   <td className={styles.nowrap}>{FIT_LABEL[o.fit].short}</td>
-                  <td>
-                    <Evidence item={evidence.get(o.intervention_type)} />
-                  </td>
                 </tr>
               );
             })}
@@ -288,9 +266,6 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
       <p className={styles.note}>
         Cost per project from DPWH contracts, in {advice.cost_price_basis}. Fit compares the P25 cost with the prevention and mitigation
         share.
-        {hasEvidence
-          ? " Evidence: average change in families affected by typhoons and floods after towns completed a project of the type, vs same-province towns without one yet (DSWD DROMIC via sakuna, CC BY 4.0). Exploratory, not an audit."
-          : null}
       </p>
     </Section>
   );
@@ -347,8 +322,8 @@ function Actions({ advice }: { advice: AdviseResponse }) {
   );
 }
 
-function Notes({ advice, withEvidence }: { advice: AdviseResponse; withEvidence: boolean }) {
-  const sources = withEvidence ? [...adviceSources(advice), SAKUNA_SOURCE] : adviceSources(advice);
+function Notes({ advice }: { advice: AdviseResponse }) {
+  const sources = adviceSources(advice);
   return (
     <Section n={7} title="Notes, sources and limitations">
       <ol className={styles.notes}>
@@ -391,8 +366,6 @@ function SignOff() {
 }
 
 function Report({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: LguHeader | undefined; generatedOn: string }) {
-  const evidence = evidenceByType(useEvidence().data);
-  const withEvidence = advice.interventions.some((o) => evidence.has(o.intervention_type));
   return (
     <article className={styles.doc}>
       <style>{pageCss(advice, generatedOn)}</style>
@@ -400,10 +373,10 @@ function Report({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: Lgu
       <RevenueBasis advice={advice} />
       <PlanChecks advice={advice} />
       <Allocation advice={advice} />
-      <Interventions advice={advice} hazards={advice.risk_basis.hazards_used} evidence={evidence} />
+      <Interventions advice={advice} hazards={advice.risk_basis.hazards_used} />
       <NonStructural advice={advice} />
       <Actions advice={advice} />
-      <Notes advice={advice} withEvidence={withEvidence} />
+      <Notes advice={advice} />
       <SignOff />
     </article>
   );

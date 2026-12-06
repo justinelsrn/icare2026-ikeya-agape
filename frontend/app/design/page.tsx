@@ -16,7 +16,6 @@ import {
   MethodDialog,
   YearSlider,
   EmptyState,
-  EvidenceCard,
   HazardLayerToggles,
   IndicatorTable,
   InterventionCard,
@@ -36,12 +35,14 @@ import {
   StatusPill,
   Tabs,
   TrendChart,
+  YearBarChart,
   type HazardLayer,
 } from "@/components/ui";
 import { HAZARD_COLORS, SCALE_COLORS } from "@/lib/design/tokens";
+import { formatPHP } from "@/lib/format";
 
 type MainTab = "monitor" | "evaluate" | "learn";
-type EvalTab = "hazard" | "exposure" | "vulnerability" | "evidence";
+type EvalTab = "hazard" | "exposure" | "vulnerability" | "projects";
 
 /** Local stand-in for GET /lgus?q= so the search demo works without the API. */
 function filterSampleLgus(query: string) {
@@ -195,7 +196,7 @@ export default function DesignSystemPage() {
                     { value: "hazard", label: "Hazard" },
                     { value: "exposure", label: "Exposure" },
                     { value: "vulnerability", label: "Vulnerability" },
-                    { value: "evidence", label: "Evidence" },
+                    { value: "projects", label: "Projects" },
                   ]}
                 />
                 {evalTab === "vulnerability" ? (
@@ -223,28 +224,20 @@ export default function DesignSystemPage() {
                     </Card>
                   </div>
                 ) : null}
-                {evalTab === "evidence" ? (
-                  <EvidenceCard
-                    type="Drainage works"
-                    effectPct={-18}
-                    ciLow={-31}
-                    ciHigh={-4}
-                    towns={64}
-                    preTrendOk
-                    points={[
-                      { t: -3, est: 0.02, lo: -0.1, hi: 0.12 },
-                      { t: -2, est: -0.01, lo: -0.12, hi: 0.1 },
-                      { t: -1, est: 0, lo: 0, hi: 0 },
-                      { t: 0, est: -0.12, lo: -0.25, hi: 0.01 },
-                      { t: 1, est: -0.2, lo: -0.34, hi: -0.06 },
-                      { t: 2, est: -0.18, lo: -0.35, hi: -0.01 },
-                    ]}
-                    limits={[
-                      "Projects go to flood-prone towns, so treated towns differ from others.",
-                      "Works upstream can protect towns downstream.",
-                      "Counts reflect DSWD response, not physical damage.",
-                    ]}
-                  />
+                {evalTab === "projects" ? (
+                  <Card>
+                    <SectionHeader title="Completed flood-control projects" description="DPWH contract cost by completion year, with project count." />
+                    <YearBarChart
+                      data={[
+                        { year: 2021, value: 48e6, note: "3 projects" },
+                        { year: 2022, value: 112e6, note: "5 projects" },
+                        { year: 2023, value: 0 },
+                        { year: 2024, value: 76e6, note: "2 projects" },
+                      ]}
+                      format={formatPHP}
+                      ariaLabel="Sample completed project cost by year"
+                    />
+                  </Card>
                 ) : null}
                 {evalTab === "hazard" || evalTab === "exposure" ? (
                   <EmptyState title="Sample view" body="Hazard and exposure use the same Card and IndicatorTable patterns." />
@@ -267,8 +260,8 @@ export default function DesignSystemPage() {
                   />
                 </Card>
                 <div className="grid gap-3 lg:grid-cols-2">
-                  <InterventionCard type="Drainage (new)" hazard="flood" costP25={4.9e6} costMedian={9.7e6} costP75={28.5e6} projects={679} fit="fits" verdict="reduction" />
-                  <InterventionCard type="Revetment" hazard="flood and storm surge" costP25={47.7e6} costMedian={60.3e6} costP75={93.3e6} projects={747} fit="national" verdict="insufficient" />
+                  <InterventionCard type="Drainage (new)" hazard="flood" costP25={4.9e6} costMedian={9.7e6} costP75={28.5e6} projects={679} fit="fits" />
+                  <InterventionCard type="Revetment" hazard="flood and storm surge" costP25={47.7e6} costMedian={60.3e6} costP75={93.3e6} projects={747} fit="national" />
                 </div>
                 <ol className="space-y-2">
                   <ActionItem priority={1} action="Raise the disaster fund to 5% of estimated regular revenue." why="The proposal is ₱2.0M short of the legal floor." citation="RA 10121, Sec. 21" />

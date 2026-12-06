@@ -61,16 +61,6 @@ export function usePolicy() {
   return useSWRImmutable("policy", () => api.policy());
 }
 
-/** Impact evidence for every intervention type: one small table, fetched once per session. */
-export function useEvidence() {
-  return useSWRImmutable("evidence", () => api.evidence());
-}
-
-/** This town's own yearly affected families and DPWH completions (descriptive). */
-export function useLguImpacts(psgc: string | null) {
-  return useSWR(psgc ? ["lgu/impacts", psgc] : null, () => api.impacts(psgc!), STATIC);
-}
-
 /** The API's revenue projection for a fiscal year (the plan form's default revenue); null year skips the request. */
 export function useRevenueProjection(psgc: string | null, fiscalYear: number | null) {
   return useSWR(

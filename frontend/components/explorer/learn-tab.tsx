@@ -16,9 +16,8 @@ import {
   adviceSources,
   RiskBasisSummary,
 } from "@/components/advice/advice-parts";
-import { EVIDENCE_DISCLAIMER, EvidenceDialog, evidenceByType } from "@/components/advice/evidence";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
-import { useAdvice, useEvidence, usePolicy, useRevenueProjection } from "@/lib/api/hooks";
+import { useAdvice, usePolicy, useRevenueProjection } from "@/lib/api/hooks";
 import type { AdviseResponse } from "@/lib/api/types";
 import { formatPHP } from "@/lib/format";
 import { advisoryHref, draftDefaults, draftToInputs, type PlanState } from "@/lib/plan";
@@ -30,39 +29,30 @@ const INTERVENTIONS_SHOWN = 4;
 
 function InterventionList({ advice }: { advice: AdviseResponse }) {
   const [showAll, setShowAll] = useState(false);
-  const [openType, setOpenType] = useState<string | null>(null);
-  const evidence = evidenceByType(useEvidence().data);
   const options = advice.interventions;
   if (!options.length) return <p className="text-sm text-text-muted">No DPWH cost data for the selected hazards.</p>;
   const shown = showAll ? options : options.slice(0, INTERVENTIONS_SHOWN);
   return (
     <div className="space-y-2">
-      {shown.map((o) => {
-        const item = evidence.get(o.intervention_type);
-        return (
-          <InterventionCard
-            key={o.intervention_type}
-            type={o.intervention_type}
-            hazard={hazardList(o.hazards)}
-            costP25={o.cost_p25}
-            costMedian={o.cost_median}
-            costP75={o.cost_p75}
-            projects={o.n_projects}
-            peerProjects={o.peer_projects_last_5y}
-            hazardFact={optionHazardFact(o.hazard_fact, advice.risk_basis)}
-            fit={FIT_TO_CARD[o.fit]}
-            verdict={item?.verdict}
-            onEvidence={item ? () => setOpenType(o.intervention_type) : undefined}
-          />
-        );
-      })}
+      {shown.map((o) => (
+        <InterventionCard
+          key={o.intervention_type}
+          type={o.intervention_type}
+          hazard={hazardList(o.hazards)}
+          costP25={o.cost_p25}
+          costMedian={o.cost_median}
+          costP75={o.cost_p75}
+          projects={o.n_projects}
+          peerProjects={o.peer_projects_last_5y}
+          hazardFact={optionHazardFact(o.hazard_fact, advice.risk_basis)}
+          fit={FIT_TO_CARD[o.fit]}
+        />
+      ))}
       {options.length > INTERVENTIONS_SHOWN ? (
         <Button variant="ghost" size="sm" onClick={() => setShowAll(!showAll)}>
           {showAll ? "Show fewer" : `Show all ${options.length} options`}
         </Button>
       ) : null}
-      {evidence.size ? <p className="text-2xs text-text-faint">{EVIDENCE_DISCLAIMER}</p> : null}
-      <EvidenceDialog item={openType ? (evidence.get(openType) ?? null) : null} onClose={() => setOpenType(null)} />
     </div>
   );
 }

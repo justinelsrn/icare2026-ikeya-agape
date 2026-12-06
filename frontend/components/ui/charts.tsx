@@ -143,41 +143,6 @@ export function TrendChart({
   );
 }
 
-/** Small event-study chart: effect by year relative to project completion, with CI band. */
-export function EventStudyMini({
-  points,
-}: {
-  points: Array<{ t: number; est: number; lo: number; hi: number }>;
-}) {
-  const w = 260;
-  const h = 110;
-  const pad = 18;
-  const ts = points.map((p) => p.t);
-  const minT = Math.min(...ts);
-  const maxT = Math.max(...ts);
-  const lim = Math.max(0.1, ...points.map((p) => Math.max(Math.abs(p.lo), Math.abs(p.hi))));
-  const x = (t: number) => pad + ((t - minT) / Math.max(1, maxT - minT)) * (w - 2 * pad);
-  const y = (v: number) => h / 2 - (v / lim) * (h / 2 - pad);
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label="Change in affected families before and after completion">
-      <line x1={pad} x2={w - pad} y1={y(0)} y2={y(0)} stroke="var(--border-strong)" />
-      <line x1={x(0)} x2={x(0)} y1={pad / 2} y2={h - pad / 2} stroke="var(--border-strong)" strokeDasharray="3 3" />
-      <text x={x(0) + 4} y={pad} fontSize={10} fill="var(--text-faint)">
-        completed
-      </text>
-      {points.map((p) => (
-        <g key={p.t}>
-          <line x1={x(p.t)} x2={x(p.t)} y1={y(p.lo)} y2={y(p.hi)} stroke="var(--text-muted)" />
-          <circle cx={x(p.t)} cy={y(p.est)} r={3} fill="var(--accent)" />
-          <text x={x(p.t)} y={h - 2} textAnchor="middle" fontSize={9} fill="var(--text-faint)">
-            {p.t > 0 ? `+${p.t}` : p.t}
-          </text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 /* ---------- Line chart: one LGU vs comparison medians over years ---------- */
 export type LineSeries = {
   label: string;

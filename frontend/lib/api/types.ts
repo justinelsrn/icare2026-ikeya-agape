@@ -294,53 +294,6 @@ export interface AdviseResponse {
   notes: string[];
 }
 
-/* ---------- evidence.py ---------- */
-
-/** reduction = effect with a 95% CI below zero; insufficient = too few towns or a failed pre-trend test. */
-export type EvidenceVerdict = "reduction" | "no-change" | "insufficient";
-
-export interface EventStudyPoint {
-  /** Years since first completion; -1 is the reference year (0 by construction). */
-  event_time: number;
-  effect_pct: number;
-  ci_low_pct: number;
-  ci_high_pct: number;
-}
-
-/** Average effect of a project type on affected families. Never about a specific project, LGU or contractor. */
-export interface EvidenceItem {
-  intervention_type: string;
-  verdict: EvidenceVerdict;
-  verdict_reason: string | null;
-  effect_pct: number | null;
-  ci_low_pct: number | null;
-  ci_high_pct: number | null;
-  n_treated_towns: number;
-  n_control_towns: number;
-  pretrend_p: number | null;
-  event_study: EventStudyPoint[];
-  outcome: string;
-  window: string;
-  method: string;
-  limits: string[];
-  sources: Source[];
-}
-
-export interface ImpactYear {
-  year: number;
-  affected_families: number;
-  houses_damaged: number;
-  /** Completed DPWH Flood Control & Drainage contracts located in the town that year. */
-  projects_completed: number;
-}
-
-export interface LguImpactsResponse {
-  psgc: string;
-  years: ImpactYear[];
-  note: string;
-  sources: Source[];
-}
-
 /** GET /policy: legal shares and DSS thresholds (backend app/core/policy.py). */
 export interface Policy {
   ldrrmf_floor_pct: number;
