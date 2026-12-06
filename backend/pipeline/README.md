@@ -28,10 +28,11 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
   spellings match; `match_method` records how.
 - **Map codes:** matched by province and name first, because boundary codes for the Maguindanao split
   differ from both census codes and PSGC. The 8 BARMM Special Geographic Area shapes have no BLGF data.
-- **5% rule base (known limitation):** same-year *actual* ARI. The law uses *estimated* regular revenue,
-  which no open dataset publishes per LGU, so `check_floor` and `floor_gap_pesos` measure the budget against
-  income actually collected, not the estimate used when the budget was adopted. Treat them as indicators;
-  the Improve tab lets users enter their own estimate.
+- **5% rule base:** same-year ARI as defined in the RA 11964 IRR (realized regular-source revenue incl. the NTA,
+  from the SRE submitted to BLGF). RA 10121 uses the *estimated* regular revenue, which no open dataset publishes
+  per LGU; LDRRMF appropriations bunch at 5% of same-year ARI (25% of LGU-years within ±0.05 pp, vs 2% for prior-year
+  ARI), so `check_floor` and `floor_gap_pesos` use it. The 4.75–5% "near" band covers the estimate-vs-actual timing
+  gap; see the root README §5.
 - **Peer group:** LGU type × quintile of latest ARI (income class is blank from 2023).
 - **Gap:** need (risk in NCR, vulnerability elsewhere) minus effort (LDRRMF share of income and 70%-fund
   use, 2023–2025 averages), both as percentile ranks in the comparison set. Exploratory indicator only.

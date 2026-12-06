@@ -31,7 +31,12 @@ _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capac
 
 ### Known limitations
 
-- **5% rule base is actual income, not estimated revenue.** RA 10121 Sec. 21 sets the LDRRMF at no less than 5% of *estimated* revenue from regular sources. No open dataset publishes each LGU's estimated revenue (it appears only in each LGU's budget documents), so the DSS compares the LDRRMF with the **same-year actual Annual Regular Income (ARI)** from BLGF. Where actual income differs from the estimate used when the budget was adopted, an LGU can show "below" or "pass" when its own budget documents say otherwise; for example, the Mandanas increase raised 2022 income above many earlier estimates. Results are therefore labeled indicators, and the Improve tab lets an LGU enter its own estimate.
+- **5% rule base: same-year Annual Regular Income (resolved; a timing gap remains).** RA 10121 Sec. 21 sets the LDRRMF at no less than 5% of *estimated* revenue from regular sources. The DSS uses BLGF's same-year Annual Regular Income (ARI), which the RA 11964 IRR defines as regular-source revenue actually realized on a cash basis, including the NTA and shares in national wealth, excise, VAT and ecozone taxes, excluding non-recurring receipts, computed from the Statement of Receipts and Expenditures submitted to BLGF. A sensitivity check on 2018–2025 cities and municipalities supports this base:
+  - BLGF's ARI matches that definition: it equals local sources + NTA + other national shares + interest in every row (NTA 64.0%, local sources 31.8%, other shares 3.8%, interest 0.4%).
+  - LGUs budget against it: 25.1% of LGU-years put the LDRRMF within ±0.05 pp of 5% of same-year ARI (median 4.98%), in every year (21–32%), versus 2.3% for prior-year ARI and 1.0% for ARI two years earlier.
+  - A prior-year proxy for the estimate would mislead: it misses the realized ARI by a median 11.2% (within 10% only 46.4% of the time) and would raise the pass rate from 43.4% to 76.6%.
+  
+  The residual gap is timing: the budget is set on an estimate, and 73.8% of LGU-years sit within ±0.5 pp of 5%. Shares from 4.75% to 5% therefore show as "near", not "below", results are labeled indicators, and the Improve tab takes the Local Finance Committee's estimate when an LGU has it.
 - **Cities and municipalities only.** Provincial governments' own LDRRMF is excluded; province, region and national figures are aggregates of their cities and municipalities, for comparison.
 
 #### To address after P5
@@ -42,7 +47,6 @@ _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capac
 - **An ARI of 0 is treated as missing.** 27 city/municipality-years report an ARI of exactly 0 (not reported, not true zero income). They show as "no data" in the 5% check, and peer groups use the latest year with a reported ARI. Whether these are reporting gaps or data errors has not been checked with BLGF.
 - **Processed data is not versioned.** `backend/data/processed` is gitignored; every clone must run `python -m pipeline.run`, and results depend on the local copy of `data/` and `hazard/Boundaries`.
 - **The API imports the pipeline.** `app/core/policy.py` re-uses thresholds from `pipeline/config.py`, so `backend/pipeline` must ship with the API (e.g. on Render).
-- **No automated tests yet.** Endpoints were checked with a TestClient sweep over all 1,634 LGUs (all 200 after the ARI fix); this should become a pytest suite.
 
 ## 6. Insights and Analyses
 
