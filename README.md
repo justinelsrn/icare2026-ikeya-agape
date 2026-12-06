@@ -29,6 +29,11 @@ _TODO: governance gap and recommendations R1–R5._
 
 _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capacity), hazard × exposure × vulnerability risk, gap score, intervention cost table, impact evidence, assumptions and limits._
 
+### Known limitations
+
+- **5% rule base is actual income, not estimated revenue.** RA 10121 Sec. 21 sets the LDRRMF at no less than 5% of *estimated* revenue from regular sources. No open dataset publishes each LGU's estimated revenue (it appears only in each LGU's budget documents), so the DSS compares the LDRRMF with the **same-year actual Annual Regular Income (ARI)** from BLGF. Where actual income differs from the estimate used when the budget was adopted, an LGU can show "below" or "pass" when its own budget documents say otherwise; for example, the Mandanas increase raised 2022 income above many earlier estimates. Results are therefore labeled indicators, and the Improve tab lets an LGU enter its own estimate.
+- **Cities and municipalities only.** Provincial governments' own LDRRMF is excluded; province, region and national figures are aggregates of their cities and municipalities, for comparison.
+
 ## 6. Insights and Analyses
 
 _TODO: charts with sources._
