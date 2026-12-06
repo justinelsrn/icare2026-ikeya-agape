@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { SCALE_COLORS, SCALE_LABELS, type ScaleClass } from "@/lib/design/tokens";
 import { Command as CommandPrimitive } from "cmdk";
 import { Command, CommandEmpty, CommandItem, CommandList } from "@/components/shadcn/command";
@@ -8,16 +8,25 @@ import { Popover, PopoverAnchor, PopoverContent } from "@/components/shadcn/popo
 import { Icon, IconButton, ScoreBadge, cn } from "./primitives";
 
 /* ---------- Map legend with class counts ---------- */
+const LEGEND_CLASSES: ScaleClass[] = [1, 2, 3, 4, 5];
+
+/** `classLabels` renames classes for metrics with their own meaning (e.g. pass / near / below) and shows only those. */
 export function MapLegend({
   title,
   counts,
   note,
+  classLabels,
+  children,
 }: {
   title: string;
   counts: Partial<Record<ScaleClass | "na", number>>;
   note?: string;
+  classLabels?: Partial<Record<ScaleClass, string>>;
+  /** Extra content under the classes, e.g. a source caption. */
+  children?: ReactNode;
 }) {
-  const rows: Array<ScaleClass | "na"> = [1, 2, 3, 4, 5, "na"];
+  const classes = classLabels ? LEGEND_CLASSES.filter((c) => classLabels[c]) : LEGEND_CLASSES;
+  const rows: Array<ScaleClass | "na"> = [...classes, "na"];
   return (
     <div className="glass w-60 rounded-[var(--radius-lg)] p-3.5">
       <p className="mb-2 text-2xs font-semibold uppercase tracking-wider text-text-muted">{title}</p>
@@ -30,18 +39,19 @@ export function MapLegend({
                 style={c === "na" ? undefined : { background: SCALE_COLORS[c], boxShadow: "inset 0 0 0 1px var(--scale-outline)" }}
                 aria-hidden
               />
-              {c === "na" ? "Not assessed" : `${c} ${SCALE_LABELS[c]}`}
+              {c === "na" ? "Not assessed" : (classLabels?.[c] ?? `${c} ${SCALE_LABELS[c]}`)}
             </span>
             <span className="num text-text-muted">{counts[c] ?? 0}</span>
           </li>
         ))}
       </ul>
       {note ? <p className="mt-2 text-2xs text-text-faint">{note}</p> : null}
+      {children}
     </div>
   );
 }
 
-/* ---------- Map controls (zoom, reset, layer toggle) ---------- */
+/* ---------- Map controls (zoom, reset, optional layer toggle) ---------- */
 export function MapControls({
   onZoomIn,
   onZoomOut,
@@ -52,21 +62,24 @@ export function MapControls({
   onZoomIn: () => void;
   onZoomOut: () => void;
   onReset: () => void;
-  onToggleLayers: () => void;
-  layersOpen: boolean;
+  /** Omit to hide the hazard-layers button. */
+  onToggleLayers?: () => void;
+  layersOpen?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-1.5">
       <IconButton icon="plus" label="Zoom in" onClick={onZoomIn} className="glass" />
       <IconButton icon="minus" label="Zoom out" onClick={onZoomOut} className="glass" />
       <IconButton icon="reset" label="Reset view" onClick={onReset} className="glass" />
-      <IconButton
-        icon="layers"
-        label="Hazard layers"
-        aria-pressed={layersOpen}
-        onClick={onToggleLayers}
-        className={cn("glass", layersOpen && "text-accent ring-2 ring-accent")}
-      />
+      {onToggleLayers ? (
+        <IconButton
+          icon="layers"
+          label="Hazard layers"
+          aria-pressed={layersOpen}
+          onClick={onToggleLayers}
+          className={cn("glass", layersOpen && "text-accent ring-2 ring-accent")}
+        />
+      ) : null}
     </div>
   );
 }
@@ -119,48 +132,62 @@ export function HazardLayerToggles({
 }
 
 /* ---------- Hover tooltip ---------- */
-export function MapTooltip({ name, province, value, label }: { name: string; province: string; value: number | null; label: string }) {
+/** `valueText` adds the formatted metric value under the badge, e.g. "4.6% of regular income"; `classText` renames the class. */
+export function MapTooltip({
+  name,
+  province,
+  value,
+  label,
+  valueText,
+  classText,
+}: {
+  name: string;
+  province: string;
+  value: number | null;
+  label: string;
+  valueText?: string;
+  classText?: string;
+}) {
   return (
-    <div className="glass pointer-events-none rounded-[var(--radius-lg)] px-3.5 py-2.5">
+    <div className="glass pointer-events-none max-w-72 rounded-[var(--radius-lg)] px-3.5 py-2.5">
       <p className="text-sm font-semibold text-text">{name}</p>
       <p className="text-2xs text-text-muted">{province}</p>
       <div className="mt-1.5">
-        <ScoreBadge label={label} value={value} />
+        <ScoreBadge label={label} value={value} text={classText} />
       </div>
+      {valueText ? <p className="num mt-1 text-xs text-text">{valueText}</p> : null}
     </div>
   );
 }
 
 /* ---------- LGU search (name, province or PSGC) ----------
    Built on shadcn Popover + Command (cmdk) for combobox keyboard support: arrow keys, Enter, Escape,
-   and correct ARIA roles. We filter ourselves (shouldFilter={false}) so 1,600 LGUs stay fast and the
-   PSGC code matches by prefix. */
+   and correct ARIA roles. Matching happens outside (the API, or a local filter), so cmdk's own
+   filtering is off and the caller passes `results` for the current query. */
 export type LguOption = { psgc: string; name: string; province: string; region: string };
 
-const MIN_QUERY_LENGTH = 2;
-const MAX_RESULTS = 8;
-
-function matchLgus(options: LguOption[], query: string): LguOption[] {
-  const q = query.trim().toLowerCase();
-  if (q.length < MIN_QUERY_LENGTH) return [];
-  return options
-    .filter((o) => o.name.toLowerCase().includes(q) || o.province.toLowerCase().includes(q) || o.psgc.startsWith(q))
-    .slice(0, MAX_RESULTS);
-}
+export const LGU_SEARCH_MIN_QUERY = 2;
 
 export function LguSearch({
-  options,
+  results,
+  onQueryChange,
   onSelect,
+  loading = false,
   placeholder = "Search city, municipality or PSGC code",
 }: {
-  options: LguOption[];
+  results: LguOption[];
+  onQueryChange: (query: string) => void;
   onSelect: (o: LguOption) => void;
+  loading?: boolean;
   placeholder?: string;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
-  const results = useMemo(() => matchLgus(options, query), [options, query]);
-  const showList = open && query.trim().length >= MIN_QUERY_LENGTH;
+  const showList = open && query.trim().length >= LGU_SEARCH_MIN_QUERY;
+  const changeQuery = (value: string) => {
+    setQuery(value);
+    onQueryChange(value);
+  };
 
   return (
     <Command label="Search LGU" shouldFilter={false} className="h-auto overflow-visible bg-transparent">
@@ -171,7 +198,7 @@ export function LguSearch({
             <CommandPrimitive.Input
               value={query}
               onValueChange={(v) => {
-                setQuery(v);
+                changeQuery(v);
                 setOpen(true);
               }}
               onFocus={() => setOpen(true)}
@@ -189,7 +216,11 @@ export function LguSearch({
           className="glass w-(--radix-popover-trigger-width) rounded-[var(--radius-lg)] p-1"
         >
           <CommandList>
-            <CommandEmpty className="py-4 text-center text-sm text-text-muted">No LGU matches “{query.trim()}”.</CommandEmpty>
+            {loading && !results.length ? (
+              <p className="py-4 text-center text-sm text-text-muted">Searching…</p>
+            ) : (
+              <CommandEmpty className="py-4 text-center text-sm text-text-muted">No LGU matches “{query.trim()}”.</CommandEmpty>
+            )}
             {results.map((o) => (
               <CommandItem
                 key={o.psgc}
@@ -220,11 +251,14 @@ export function LguHeader({
   meta,
   scores,
   onClose,
+  children,
 }: {
   name: string;
   meta: string;
   scores: Array<{ label: string; value: number | null }>;
   onClose?: () => void;
+  /** Extra line under the badges, e.g. the gap score. */
+  children?: ReactNode;
 }) {
   return (
     <header className="border-b border-border p-5">
@@ -240,6 +274,7 @@ export function LguHeader({
           <ScoreBadge key={s.label} label={s.label} value={s.value} />
         ))}
       </div>
+      {children}
     </header>
   );
 }

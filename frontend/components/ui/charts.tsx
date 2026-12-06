@@ -174,3 +174,165 @@ export function EventStudyMini({
     </svg>
   );
 }
+
+/* ---------- Line chart: one LGU vs comparison medians over years ---------- */
+export type LineSeries = {
+  label: string;
+  color: string;
+  dashed?: boolean;
+  /** One value per entry in `years`; null leaves a gap. */
+  values: Array<number | null>;
+};
+
+/** Splits a series into runs of consecutive non-null points so missing years show as gaps. */
+function segments(values: Array<number | null>): Array<Array<{ i: number; v: number }>> {
+  const runs: Array<Array<{ i: number; v: number }>> = [];
+  let current: Array<{ i: number; v: number }> = [];
+  values.forEach((v, i) => {
+    if (v == null) {
+      if (current.length) runs.push(current);
+      current = [];
+    } else current.push({ i, v });
+  });
+  if (current.length) runs.push(current);
+  return runs;
+}
+
+/** Yearly lines; the first series is the selected LGU (drawn on top, with points). Optional rule line, e.g. 5%. */
+export function ComparisonLineChart({
+  years,
+  series,
+  format,
+  ariaLabel,
+  reference,
+  height = 190,
+}: {
+  years: number[];
+  series: LineSeries[];
+  format: (v: number) => string;
+  ariaLabel: string;
+  reference?: { value: number; label: string };
+  height?: number;
+}) {
+  const w = 560;
+  const padL = 48;
+  const padR = 12;
+  const padB = 24;
+  const padT = 12;
+  const all = series.flatMap((s) => s.values.filter((v): v is number => v != null));
+  const max = Math.max(1, reference?.value ?? 0, ...all) * 1.1;
+  const step = years.length > 1 ? (w - padL - padR) / (years.length - 1) : 0;
+  const x = (i: number) => padL + i * step;
+  const y = (v: number) => padT + (1 - v / max) * (height - padB - padT);
+  const ticks = [0, 0.5, 1].map((t) => t * max);
+  const [lgu, ...comparisons] = series;
+
+  return (
+    <figure>
+      <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label={ariaLabel}>
+        {ticks.map((t) => (
+          <g key={t}>
+            <line x1={padL} x2={w - padR} y1={y(t)} y2={y(t)} stroke="var(--border)" />
+            <text x={padL - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text-faint)">
+              {format(t)}
+            </text>
+          </g>
+        ))}
+        {reference ? (
+          <g>
+            <line x1={padL} x2={w - padR} y1={y(reference.value)} y2={y(reference.value)} stroke="var(--text-faint)" strokeDasharray="2 3" />
+            <text x={w - padR} y={y(reference.value) - 4} textAnchor="end" fontSize={10} fill="var(--text-faint)">
+              {reference.label}
+            </text>
+          </g>
+        ) : null}
+        {years.map((year, i) => (
+          <text key={year} x={x(i)} y={height - 6} textAnchor="middle" fontSize={11} fill="var(--text-faint)">
+            {year}
+          </text>
+        ))}
+        {[...comparisons, lgu].filter(Boolean).map((s) =>
+          segments(s.values).map((run) => (
+            <polyline
+              key={`${s.label}-${run[0].i}`}
+              points={run.map((p) => `${x(p.i)},${y(p.v)}`).join(" ")}
+              fill="none"
+              stroke={s.color}
+              strokeWidth={s === lgu ? 2.5 : 1.75}
+              strokeDasharray={s.dashed ? "5 4" : undefined}
+            />
+          )),
+        )}
+        {lgu?.values.map((v, i) =>
+          v == null ? null : (
+            <circle key={years[i]} cx={x(i)} cy={y(v)} r={3.5} fill={lgu.color}>
+              <title>{`${years[i]}: ${format(v)}`}</title>
+            </circle>
+          ),
+        )}
+      </svg>
+      <figcaption className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted">
+        {series.map((s) => (
+          <span key={s.label} className="inline-flex items-center gap-1.5">
+            <svg width="18" height="6" aria-hidden>
+              <line x1="0" y1="3" x2="18" y2="3" stroke={s.color} strokeWidth={2} strokeDasharray={s.dashed ? "4 3" : undefined} />
+            </svg>
+            {s.label}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
+  );
+}
+
+/* ---------- Vertical bars by year (e.g. completed projects and their cost) ---------- */
+export function YearBarChart({
+  data,
+  format,
+  ariaLabel,
+  height = 150,
+}: {
+  data: Array<{ year: number; value: number; note?: string }>;
+  format: (v: number) => string;
+  ariaLabel: string;
+  height?: number;
+}) {
+  const w = 560;
+  const padL = 56;
+  const padB = 24;
+  const padT = 18;
+  const max = Math.max(1, ...data.map((d) => d.value)) * 1.1;
+  const bw = (w - padL) / Math.max(1, data.length);
+  const y = (v: number) => padT + (1 - v / max) * (height - padB - padT);
+  return (
+    <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label={ariaLabel}>
+      {[0, max / 2].map((t) => (
+        <g key={t}>
+          <line x1={padL} x2={w} y1={y(t)} y2={y(t)} stroke="var(--border)" />
+          <text x={padL - 6} y={y(t)} textAnchor="end" dominantBaseline="middle" fontSize={11} fill="var(--text-faint)">
+            {format(t)}
+          </text>
+        </g>
+      ))}
+      {data.map((d, i) => {
+        const cx = padL + i * bw + bw / 2;
+        const barW = Math.min(48, bw * 0.6);
+        return (
+          <g key={d.year}>
+            <rect x={cx - barW / 2} y={y(d.value)} width={barW} height={y(0) - y(d.value)} fill="var(--series-appropriated)" stroke="var(--border-strong)" rx={2}>
+              <title>{`${d.year}: ${format(d.value)}${d.note ? `, ${d.note}` : ""}`}</title>
+            </rect>
+            {d.note ? (
+              <text x={cx} y={y(d.value) - 4} textAnchor="middle" fontSize={10} fill="var(--text-muted)">
+                {d.note}
+              </text>
+            ) : null}
+            <text x={cx} y={height - 6} textAnchor="middle" fontSize={11} fill="var(--text-faint)">
+              {d.year}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

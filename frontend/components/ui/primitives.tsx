@@ -140,10 +140,10 @@ export function IconButton({
 }
 
 /* ---------- Badges ---------- */
-/** Filled badge for 1–5 classes (risk, hazard, exposure, vulnerability). */
-export function ScoreBadge({ label, value }: { label: string; value: number | null }) {
+/** Filled badge for 1–5 classes (risk, hazard, exposure, vulnerability). `text` replaces "4 · High" where a class has its own meaning. */
+export function ScoreBadge({ label, value, text: customText }: { label: string; value: number | null; text?: string }) {
   const c = toScaleClass(value);
-  const text = c === "na" ? "Not assessed" : `${c} · ${SCALE_LABELS[c]}`;
+  const text = c === "na" ? "Not assessed" : (customText ?? `${c} · ${SCALE_LABELS[c]}`);
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"

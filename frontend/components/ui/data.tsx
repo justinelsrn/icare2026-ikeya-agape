@@ -48,19 +48,26 @@ export function ComplianceRow({
   rule,
   detail,
   status,
+  statusLabel,
   citation,
+  citationText,
   nextStep,
 }: {
   rule: string;
   detail: ReactNode;
   status: Status;
-  citation: string;
-  nextStep?: string;
+  /** Overrides the pill's default wording, e.g. "Check split". */
+  statusLabel?: string;
+  /** Short legal basis, e.g. "RA 10121, Sec. 21"; omitted for checks without one. */
+  citation?: string;
+  /** Full text of the provision, shown on hover. */
+  citationText?: string;
+  nextStep?: string | null;
 }) {
   return (
     <div className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 border-b border-border py-3 last:border-b-0">
       <p className="text-sm font-semibold text-text">{rule}</p>
-      <StatusPill status={status} />
+      <StatusPill status={status}>{statusLabel}</StatusPill>
       <p className="col-span-2 text-sm text-text-muted">{detail}</p>
       {nextStep ? (
         <p className="col-span-2 flex items-start gap-1.5 text-sm text-text">
@@ -68,7 +75,14 @@ export function ComplianceRow({
           {nextStep}
         </p>
       ) : null}
-      <p className="col-span-2 text-2xs text-text-faint">Legal basis: {citation}</p>
+      {citation ? (
+        <p className="col-span-2 text-2xs text-text-faint">
+          Legal basis:{" "}
+          <span title={citationText} className={citationText ? "cursor-help underline decoration-dotted" : undefined}>
+            {citation}
+          </span>
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -76,7 +90,16 @@ export function ComplianceRow({
 /* ---------- Indicator table ---------- */
 export type IndicatorRow = { indicator: string; raw: string; score: number | null; quintile: number | null; year?: string };
 
-export function IndicatorTable({ rows, caption }: { rows: IndicatorRow[]; caption: string }) {
+export function IndicatorTable({
+  rows,
+  caption,
+  showScores = true,
+}: {
+  rows: IndicatorRow[];
+  caption: string;
+  /** Hide the score and quintile columns for raw-value lists (e.g. hazard shares). */
+  showScores?: boolean;
+}) {
   return (
     <table className="w-full text-sm">
       <caption className="sr-only">{caption}</caption>
@@ -84,8 +107,12 @@ export function IndicatorTable({ rows, caption }: { rows: IndicatorRow[]; captio
         <tr className="border-b border-border text-left text-2xs uppercase tracking-wide text-text-faint">
           <th className="py-2 font-medium">Indicator</th>
           <th className="py-2 text-right font-medium">Value</th>
-          <th className="py-2 text-right font-medium">Score</th>
-          <th className="py-2 text-right font-medium">Quintile</th>
+          {showScores ? (
+            <>
+              <th className="py-2 text-right font-medium">Score</th>
+              <th className="py-2 text-right font-medium">Quintile</th>
+            </>
+          ) : null}
         </tr>
       </thead>
       <tbody>
@@ -98,13 +125,17 @@ export function IndicatorTable({ rows, caption }: { rows: IndicatorRow[]; captio
                 {r.year ? <span className="ml-1 text-2xs text-text-faint">{r.year}</span> : null}
               </td>
               <td className="num py-2 text-right text-text-muted">{r.raw}</td>
-              <td className="py-2 text-right">
-                <span className="num inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SCALE_COLORS[c] }} aria-hidden />
-                  {r.score == null ? "—" : r.score.toFixed(1)}
-                </span>
-              </td>
-              <td className="num py-2 text-right text-text-muted">{r.quintile ?? "—"}</td>
+              {showScores ? (
+                <>
+                  <td className="py-2 text-right">
+                    <span className="num inline-flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SCALE_COLORS[c] }} aria-hidden />
+                      {r.score == null ? "—" : Number.isInteger(r.score) ? r.score : r.score.toFixed(1)}
+                    </span>
+                  </td>
+                  <td className="num py-2 text-right text-text-muted">{r.quintile ?? "—"}</td>
+                </>
+              ) : null}
             </tr>
           );
         })}

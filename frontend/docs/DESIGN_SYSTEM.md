@@ -39,7 +39,7 @@ Source palette: White Chalk `#F6F4F1`, Radiant Dawn `#ECE2CE`, Sneezeweeds `#F2B
 
 **Hazard overlays** keep map conventions: flood blues, landslide browns, storm-surge violets.
 
-**Chart series:** selected LGU = Kyuri (solid), region = amber `#d79a12` (dashed), national = olive grey `#8f9680` (dashed), appropriated bars = `#c9d3b2`.
+**Chart series:** selected LGU = Kyuri (solid), peer group = slate blue `#4f7a9a` (dashed), region = amber `#d79a12` (dashed), national = olive grey `#8f9680` (dashed), appropriated bars = `#c9d3b2`.
 
 ### Icons
 

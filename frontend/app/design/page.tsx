@@ -45,6 +45,12 @@ import { HAZARD_COLORS, SCALE_COLORS } from "@/lib/design/tokens";
 type MainTab = "monitor" | "evaluate" | "improve";
 type EvalTab = "hazard" | "exposure" | "vulnerability" | "gap" | "evidence";
 
+/** Local stand-in for GET /lgus?q= so the search demo works without the API. */
+function filterSampleLgus(query: string) {
+  const q = query.trim().toLowerCase();
+  return SAMPLE_LGUS.filter((o) => o.name.toLowerCase().includes(q) || o.province.toLowerCase().includes(q) || o.psgc.startsWith(q));
+}
+
 const SAMPLE_LGUS = [
   { psgc: "1380700000", name: "Sample City A", province: "Sample District", region: "NCR" },
   { psgc: "1380800000", name: "Sample City B", province: "Sample District", region: "NCR" },
@@ -60,6 +66,8 @@ export default function DesignSystemPage() {
   const [year, setYear] = useState(2025);
   const [indicator, setIndicator] = useState<"risk" | "vulnerability" | "ldrrmf_share">("risk");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const sampleResults = filterSampleLgus(searchQuery);
   const noop = () => {};
 
   return (
@@ -90,7 +98,7 @@ export default function DesignSystemPage() {
 
       <section className="map-demo grid gap-6 rounded-[var(--radius-xl)] p-6 lg:grid-cols-[18rem_1fr]">
         <div className="space-y-3">
-          <LguSearch options={SAMPLE_LGUS} onSelect={noop} />
+          <LguSearch results={sampleResults} onQueryChange={setSearchQuery} onSelect={noop} />
           <SegmentedControl
             ariaLabel="Flood return period"
             value={rp}

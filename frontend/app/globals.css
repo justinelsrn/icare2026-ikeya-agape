@@ -68,6 +68,7 @@
 
   /* Chart series */
   --series-lgu: #4b5d16;
+  --series-peer: #4f7a9a;
   --series-region: #d79a12;
   --series-national: #8f9680;
   --series-spent: #4b5d16;
@@ -105,6 +106,7 @@
   --status-below: #f47a3c;
   --status-info: #ece2ce;
   --series-lgu: #a8bf5c;
+  --series-peer: #9cc3e0;
   --series-region: #f2b635;
   --series-national: #cfc6b0;
   --series-spent: #a8bf5c;
