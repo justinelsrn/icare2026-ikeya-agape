@@ -6,10 +6,14 @@ import type { ReactNode } from "react";
 import {
   adviceSources,
   allocationBasisNote,
+  BENEFICIARY_SOURCES,
+  beneficiaryRows,
+  durationText,
   INCOME_BASE_CAVEAT,
   optionHazardFact,
   planHazardFacts,
   revenueBasisText,
+  TIMELINESS_NOTE,
 } from "@/components/advice/advice-parts";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
 import { Button, buttonClasses, Icon } from "@/components/ui";
@@ -199,8 +203,64 @@ function Allocation({ advice }: { advice: AdviseResponse }) {
   );
 }
 
+/** Which completed contracts the build times come from: the region, the country, or the region with a national fallback. */
+function timelinessScope(advice: AdviseResponse): string | null {
+  const shown = advice.interventions.flatMap((o) => (o.timeliness ? [o.timeliness] : []));
+  const region = shown.find((t) => t.scope === "region")?.area;
+  const national = shown.some((t) => t.scope === "national");
+  if (region && national) return `${region} (the Philippines for types with fewer than 20 contracts there)`;
+  return region ?? (national ? "the Philippines" : null);
+}
+
+/** Potential beneficiaries table at the end of section 4: who lives where each kind of measure would apply. */
+function Beneficiaries({ advice }: { advice: AdviseResponse }) {
+  const rows = beneficiaryRows(advice.beneficiaries);
+  const count = (value: number | null) => (value == null ? "—" : `~${value.toLocaleString()}`);
+  return (
+    <div className={styles.keepTogether} style={{ marginTop: "10pt" }}>
+      <h3 className={styles.columnHeading}>Potential beneficiaries</h3>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">Measure</th>
+            <th scope="col" className={styles.num}>People</th>
+            <th scope="col" className={styles.num}>Aged 60+</th>
+            <th scope="col" className={styles.num}>Under 5</th>
+            <th scope="col" className={styles.num}>Below poverty line</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((group) => (
+            <tr key={group.label}>
+              <td>
+                {group.label}
+                <span className={styles.secondary}>
+                  {group.hazard === null
+                    ? "Whole population"
+                    : group.measure === "in_zone"
+                      ? "In medium or high hazard zones"
+                      : "Upper bound: whole population"}
+                </span>
+              </td>
+              <td className={styles.num}>{group.people.toLocaleString()}</td>
+              <td className={styles.num}>{count(group.older_people)}</td>
+              <td className={styles.num}>{count(group.under5)}</td>
+              <td className={styles.num}>{count(group.poor)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className={styles.note}>
+        {advice.beneficiaries.caveat} {[...new Set(rows.map((g) => g.basis))].join(" ")} Sources:{" "}
+        {BENEFICIARY_SOURCES.map((s) => s.label).join("; ")}.
+      </p>
+    </div>
+  );
+}
+
 function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: string[] }) {
   const fits = [...new Set(advice.interventions.map((o) => o.fit))];
+  const timelinessArea = timelinessScope(advice);
   return (
     <Section n={4} title={interventionHeading(hazards)} className={styles.pageBreak}>
       <p className={styles.prose}>
@@ -221,6 +281,10 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
               <th scope="col" className={styles.num}>
                 Typical range
                 <span className={styles.secondary}>P25–P75</span>
+              </th>
+              <th scope="col" className={styles.num} title="Median actual build time of completed DPWH contracts">
+                Build time
+                <span className={styles.secondary}>On time</span>
               </th>
               <th scope="col" className={styles.num} title="Completed in peer LGUs in the last 5 years">
                 Peers
@@ -243,6 +307,16 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
                   <td className={styles.num}>{pesoShort(o.cost_median)}</td>
                   <td className={styles.num}>
                     {pesoShort(o.cost_p25)}–{pesoShort(o.cost_p75)}
+                  </td>
+                  <td className={styles.num}>
+                    {o.timeliness ? (
+                      <>
+                        {durationText(o.timeliness.actual_days_median).replace("about ", "~")}
+                        <span className={styles.secondary}>{Math.round(o.timeliness.on_time_pct)}%</span>
+                      </>
+                    ) : (
+                      "—"
+                    )}
                   </td>
                   <td className={styles.num}>{o.peer_projects_last_5y}</td>
                   <td className={styles.nowrap}>{FIT_LABEL[o.fit].short}</td>
@@ -270,7 +344,9 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
       <p className={styles.note}>
         Cost per project from DPWH contracts, in {advice.cost_price_basis}. Fit compares the P25 cost with the prevention and mitigation
         share.
+        {timelinessArea ? ` Build time and on-time share from completed contracts in ${timelinessArea}. ${TIMELINESS_NOTE}` : null}
       </p>
+      <Beneficiaries advice={advice} />
     </Section>
   );
 }

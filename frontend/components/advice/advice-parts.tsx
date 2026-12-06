@@ -2,7 +2,17 @@
    so both say the same thing in the same words. */
 
 import { ActionItem, AllocationBar, ComplianceRow, ScoreBadge, type Fit } from "@/components/ui";
-import type { Action, AdviseResponse, AllocationLine, Check, FitLabel, RiskBasis } from "@/lib/api/types";
+import type {
+  Action,
+  AdviseResponse,
+  AllocationLine,
+  Beneficiaries,
+  BeneficiaryGroup,
+  Check,
+  FitLabel,
+  RiskBasis,
+  Timeliness,
+} from "@/lib/api/types";
 import { checkDisplay } from "@/lib/checks";
 import { compactPHP } from "@/lib/design/tokens";
 import { hazardLabel } from "@/lib/plan";
@@ -175,6 +185,87 @@ export const FIT_SHORT_LABEL: Record<FitLabel, string> = {
 export function hazardList(hazards: string[]): string {
   const labels = hazards.map(hazardLabel);
   return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}` : (labels[0] ?? "");
+}
+
+/* ---------- Timeliness (typical build time from completed DPWH contracts) ---------- */
+
+const DAYS_PER_MONTH = 30.4;
+
+/** "about 8 months", or weeks for short works. */
+export function durationText(days: number): string {
+  if (days < 60) return `about ${Math.max(1, Math.round(days / 7))} weeks`;
+  const months = Math.round(days / DAYS_PER_MONTH);
+  return `about ${months} month${months === 1 ? "" : "s"}`;
+}
+
+/** "About 8 months to build · 93% finished on time, 4% over a month late". */
+export function timelinessText(t: Timeliness): string {
+  const build = durationText(t.actual_days_median);
+  return `${build[0].toUpperCase()}${build.slice(1)} to build · ${Math.round(t.on_time_pct)}% finished on time, ${Math.round(t.late_30_pct)}% over a month late`;
+}
+
+/** "National Capital Region (NCR), 491 completed contracts" (or "the Philippines" when the region has too few). */
+export function timelinessBasis(t: Timeliness): string {
+  return `${t.area}, ${t.n_projects.toLocaleString()} completed contracts`;
+}
+
+export const TIMELINESS_NOTE =
+  "On time = finished no later than 7 days after the contract's target date. Completed DPWH contracts only (2022–2025), so works still running late are not counted. Typical durations for planning procurement, not a rating of any project or contractor.";
+
+/* ---------- Potential beneficiaries ---------- */
+
+export const BENEFICIARY_SOURCES = [
+  { label: "PSA 2020 Census of Population" },
+  { label: "PSA 2021 small area poverty estimates" },
+  { label: "UPRI Project NOAH hazard maps", href: "https://noah.up.edu.ph", license: "ODbL 1.0" },
+  {
+    label: "Meta High Resolution Population Density Maps 2020",
+    href: "https://data.humdata.org/dataset/philippines-high-resolution-population-density-maps-demographic-estimates",
+    license: "CC BY 4.0",
+  },
+];
+
+/** "718,400 residents in flood zones" or "Up to 249,415 residents (whole population)". */
+export function beneficiaryHeadline(group: BeneficiaryGroup): string {
+  const people = group.people.toLocaleString();
+  if (group.hazard === null) return `${people} residents`;
+  if (group.measure === "in_zone") return `${people} residents in medium or high zones`;
+  return `Up to ${people} residents (whole population)`;
+}
+
+/** "Older people 47,400 · Under 5 67,300 · Below poverty line 12,100", leaving out groups without data. */
+export function beneficiaryGroups(group: BeneficiaryGroup): string | null {
+  const parts = [
+    ["Older people (60+)", group.older_people],
+    ["Under 5", group.under5],
+    ["Below poverty line", group.poor],
+  ]
+    .filter(([, value]) => value != null)
+    .map(([label, value]) => `${label} ~${(value as number).toLocaleString()}`);
+  return parts.length ? parts.join(" · ") : null;
+}
+
+/** Every group in display order: structural works per hazard, then non-structural measures. */
+export function beneficiaryRows(b: Beneficiaries): BeneficiaryGroup[] {
+  return [...b.structural, b.non_structural];
+}
+
+/** Learn tab list: who could benefit from each kind of measure in the plan. */
+export function BeneficiariesSummary({ beneficiaries }: { beneficiaries: Beneficiaries }) {
+  return (
+    <ul className="space-y-3">
+      {beneficiaryRows(beneficiaries).map((group) => {
+        const groups = beneficiaryGroups(group);
+        return (
+          <li key={group.label} className="text-sm text-text">
+            <span className="font-semibold">{group.label}:</span> <span className="num">{beneficiaryHeadline(group)}</span>
+            {groups ? <span className="block text-2xs text-text-muted">{groups}</span> : null}
+            <span className="block text-2xs text-text-faint">{group.basis}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 /* ---------- Actions (3–5 from the API, each with its legal basis) ---------- */

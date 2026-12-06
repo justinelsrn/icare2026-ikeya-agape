@@ -7,6 +7,8 @@ import {
   ADVISORY_LABEL,
   AllocationSummary,
   allocationBasisNote,
+  BeneficiariesSummary,
+  BENEFICIARY_SOURCES,
   FIT_TO_CARD,
   hazardList,
   optionHazardFact,
@@ -15,6 +17,9 @@ import {
   revenueBasisText,
   adviceSources,
   RiskBasisSummary,
+  TIMELINESS_NOTE,
+  timelinessBasis,
+  timelinessText,
 } from "@/components/advice/advice-parts";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
 import { useAdvice, usePolicy, useRevenueProjection } from "@/lib/api/hooks";
@@ -46,6 +51,8 @@ function InterventionList({ advice }: { advice: AdviseResponse }) {
           peerProjects={o.peer_projects_last_5y}
           hazardFact={optionHazardFact(o.hazard_fact, advice.risk_basis)}
           fit={FIT_TO_CARD[o.fit]}
+          timing={o.timeliness ? timelinessText(o.timeliness) : null}
+          timingBasis={o.timeliness ? timelinessBasis(o.timeliness) : null}
         />
       ))}
       {options.length > INTERVENTIONS_SHOWN ? (
@@ -86,6 +93,14 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
         description={`Cost per project from DPWH contracts (P25 to P75), compared with the prevention and mitigation share. Amounts in ${advice.cost_price_basis}.`}
       >
         <InterventionList advice={advice} />
+        {advice.interventions.some((o) => o.timeliness) ? <p className="mt-2 text-2xs text-text-faint">{TIMELINESS_NOTE}</p> : null}
+      </PanelSection>
+
+      <PanelSection title="Potential beneficiaries" description={advice.beneficiaries.caveat}>
+        <BeneficiariesSummary beneficiaries={advice.beneficiaries} />
+        <div className="mt-2">
+          <SourceCaption sources={BENEFICIARY_SOURCES} />
+        </div>
       </PanelSection>
 
       <PanelSection

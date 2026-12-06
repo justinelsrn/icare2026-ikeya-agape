@@ -20,6 +20,8 @@ export function InterventionCard({
   fit,
   peerProjects,
   hazardFact,
+  timing,
+  timingBasis,
 }: {
   type: string;
   hazard: string;
@@ -32,6 +34,10 @@ export function InterventionCard({
   fit: Fit;
   /** Projects of this type completed in peer LGUs in the last 5 years. */
   peerProjects?: number;
+  /** Typical build time and on-time share, e.g. "About 8 months to build · 93% finished on time". */
+  timing?: string | null;
+  /** Where the timing comes from, e.g. "NCR, 491 completed contracts". */
+  timingBasis?: string | null;
 }) {
   return (
     <article className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-4">
@@ -55,6 +61,12 @@ export function InterventionCard({
           </div>
         ))}
       </dl>
+      {timing ? (
+        <p className="mt-3 text-xs text-text">
+          {timing}
+          {timingBasis ? <span className="block text-2xs text-text-faint">{timingBasis}</span> : null}
+        </p>
+      ) : null}
       <p className="mt-3 text-2xs text-text-faint">
         Based on <span className="num">{projects.toLocaleString()}</span> DPWH contracts awarded 2018–2025
         {peerProjects != null ? (
