@@ -6,13 +6,14 @@ import {
   ActionList,
   ADVISORY_LABEL,
   AllocationSummary,
-  allocationTemplateNote,
+  allocationBasisNote,
   FIT_TO_CARD,
   hazardList,
   KEY_LIMITATIONS,
   PlanChecks,
   revenueBasisText,
   adviceSources,
+  RiskBasisSummary,
 } from "@/components/advice/advice-parts";
 import { EVIDENCE_DISCLAIMER, EvidenceDialog, evidenceByType } from "@/components/advice/evidence";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
@@ -80,7 +81,11 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
         <PlanChecks checks={advice.checks} />
       </PanelSection>
 
-      <PanelSection title="Recommended split" description={allocationTemplateNote(advice.allocation_template)}>
+      <PanelSection title="Risk basis" description="Hazard and vulnerability classes (1-5, 5 = most concern) that set the hazards and the split.">
+        <RiskBasisSummary basis={advice.risk_basis} />
+      </PanelSection>
+
+      <PanelSection title="Recommended split" description={allocationBasisNote(advice)}>
         <AllocationSummary advice={advice} />
       </PanelSection>
 
@@ -133,6 +138,7 @@ export function LearnTab({ psgc, plan, onPlanChange }: { psgc: string; plan: Pla
         errors={errors}
         pending={advice.isValidating}
         advisoryHref={inputs ? advisoryHref(psgc, inputs) : null}
+        suggestedHazards={advice.data?.risk_basis.hazards_suggested ?? null}
         onChange={(next) => onPlanChange({ draft: next, checked })}
         onSubmit={() => inputs && onPlanChange({ draft, checked: inputs })}
       />

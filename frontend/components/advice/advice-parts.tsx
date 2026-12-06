@@ -1,8 +1,8 @@
 /* Pieces of a POST /advise result shared by the Improve tab and the printable advisory,
    so both say the same thing in the same words. */
 
-import { ActionItem, AllocationBar, ComplianceRow, type Fit } from "@/components/ui";
-import type { Action, AdviseResponse, AllocationLine, Check, FitLabel } from "@/lib/api/types";
+import { ActionItem, AllocationBar, ComplianceRow, ScoreBadge, type Fit } from "@/components/ui";
+import type { Action, AdviseResponse, AllocationLine, Check, FitLabel, RiskBasis } from "@/lib/api/types";
 import { checkDisplay } from "@/lib/checks";
 import { compactPHP } from "@/lib/design/tokens";
 import { hazardLabel } from "@/lib/plan";
@@ -14,7 +14,7 @@ export const INCOME_BASE_CAVEAT =
 
 // The API's notes already say that intervention costs are national DPWH contracts, not LGU-funded items.
 export const KEY_LIMITATIONS = [
-  "BLGF does not itemize how the LDRRMF is used, so the thematic split is a rule-based template, not a peer benchmark.",
+  "BLGF does not itemize how the LDRRMF is used, so the thematic split comes from a rule table on hazard and vulnerability classes, not a peer benchmark.",
   "Non-structural options carry no peso amounts because there is no open cost data for them.",
 ];
 
@@ -102,8 +102,49 @@ export function AllocationSummary({
   );
 }
 
-export function allocationTemplateNote(template: string): string {
-  return `Rule-based ${template.replace(/ template$/, "")} template for the 70% fund: BLGF has no thematic breakdown to benchmark against. Adjust it to your local DRRM plan.`;
+const SPLIT_CAVEAT =
+  "The split follows a rule table, not a benchmark: BLGF has no thematic breakdown to compare with. Adjust it to your local DRRM plan.";
+
+/** Why the 70% fund is split this way (from the API's rule table A7), then the caveat. */
+export function allocationBasisNote(advice: Pick<AdviseResponse, "risk_basis">): string {
+  return `${advice.risk_basis.split_reason} ${SPLIT_CAVEAT}`;
+}
+
+/* ---------- Risk basis ---------- */
+
+/** The hazard readings and vulnerability class that set the hazards ticked and the 70% split. */
+export function RiskBasisSummary({ basis }: { basis: RiskBasis }) {
+  const used = new Set(basis.hazards_used);
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap gap-1.5">
+        {basis.hazards.map((r) => (
+          <ScoreBadge
+            key={r.hazard}
+            label={`${hazardLabel(r.hazard).replace(/^./, (c) => c.toUpperCase())} ${r.measure === "people" ? "exposure" : "hazard"}`}
+            value={r.hazard_class}
+          />
+        ))}
+        <ScoreBadge
+          label={basis.vulnerability_scope === "metro_manila" ? "Vulnerability (Metro Manila)" : "Vulnerability"}
+          value={basis.vulnerability_class}
+        />
+      </div>
+      {basis.hazards.length ? (
+        <ul className="space-y-1">
+          {basis.hazards
+            .filter((r) => used.has(r.hazard))
+            .map((r) => (
+              <li key={r.hazard} className="text-2xs text-text-muted">
+                {r.fact[0].toUpperCase() + r.fact.slice(1)} (NOAH).
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p className="text-2xs text-text-muted">No NOAH hazard map covers this LGU yet.</p>
+      )}
+    </div>
+  );
 }
 
 /* ---------- Interventions ---------- */

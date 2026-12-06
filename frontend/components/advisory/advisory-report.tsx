@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { adviceSources, allocationTemplateNote, INCOME_BASE_CAVEAT, revenueBasisText } from "@/components/advice/advice-parts";
+import { adviceSources, allocationBasisNote, INCOME_BASE_CAVEAT, revenueBasisText } from "@/components/advice/advice-parts";
 import { effectParts, evidenceByType, SAKUNA_SOURCE } from "@/components/advice/evidence";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
 import { Button, buttonClasses, evidenceLabel, Icon } from "@/components/ui";
@@ -186,7 +186,9 @@ function Allocation({ advice }: { advice: AdviseResponse }) {
           </tr>
         </tbody>
       </table>
-      <p className={styles.note}>{allocationTemplateNote(advice.allocation_template)}</p>
+      <p className={styles.note}>
+        <strong>Basis:</strong> {allocationBasisNote(advice)}
+      </p>
     </Section>
   );
 }
@@ -370,7 +372,7 @@ function SignOff() {
   );
 }
 
-function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; lgu: LguHeader | undefined; inputs: PlanInputs; generatedOn: string }) {
+function Report({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: LguHeader | undefined; generatedOn: string }) {
   const evidence = evidenceByType(useEvidence().data);
   const withEvidence = advice.interventions.some((o) => evidence.has(o.intervention_type));
   return (
@@ -380,7 +382,7 @@ function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; 
       <RevenueBasis advice={advice} />
       <PlanChecks advice={advice} />
       <Allocation advice={advice} />
-      <Interventions advice={advice} hazards={inputs.hazards} evidence={evidence} />
+      <Interventions advice={advice} hazards={advice.risk_basis.hazards_used} evidence={evidence} />
       <NonStructural advice={advice} />
       <Actions advice={advice} />
       <Notes advice={advice} withEvidence={withEvidence} />
@@ -409,7 +411,7 @@ export function AdvisoryReport({ psgc, inputs, generatedOn }: { psgc: string; in
         {advice.error ? (
           <ApiErrorState error={advice.error} title="Could not prepare this advisory" />
         ) : advice.data ? (
-          <Report advice={advice.data} lgu={lgu.data} inputs={inputs} generatedOn={generatedOn} />
+          <Report advice={advice.data} lgu={lgu.data} generatedOn={generatedOn} />
         ) : (
           <SectionSkeleton lines={6} />
         )}

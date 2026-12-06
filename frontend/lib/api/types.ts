@@ -201,7 +201,8 @@ export interface AdviseRequest {
   est_regular_revenue?: number | null;
   proposed_total?: number | null;
   proposed_qrf?: number | null;
-  hazards?: Hazard[];
+  /** Omit to let the API pick the hazards the NOAH maps show. */
+  hazards?: Hazard[] | null;
   trust_fund_balance?: number | null;
 }
 
@@ -229,6 +230,35 @@ export interface NonStructuralOption {
   citation: Citation;
 }
 
+/** One hazard's NOAH reading: class 1-5 from the share in medium or high zones (<10/10-20/20-35/35-50/>50%). */
+export interface HazardReading {
+  hazard: Hazard;
+  hazard_class: number;
+  medhigh_pct: number;
+  /** people = residents in zones (Metro Manila flood); land = share of land area. */
+  measure: "people" | "land";
+  layer: string;
+  fact: string;
+}
+
+/** What the hazard selection and the 70% split are based on (rule table A7). */
+export interface RiskBasis {
+  hazards: HazardReading[];
+  hazards_suggested: Hazard[];
+  hazards_used: Hazard[];
+  hazards_source: "user" | "data" | "default";
+  /** The reading that sets the split's row; null when no map covers the plan's hazards. */
+  driver: HazardReading | null;
+  vulnerability_class: number | null;
+  vulnerability_scope: "national" | "metro_manila";
+  sensitivity_class: number | null;
+  /** Higher = more capacity. */
+  adaptive_capacity_class: number | null;
+  risk_class: number | null;
+  split_rule: string;
+  split_reason: string;
+}
+
 /** The API returns 3–5 actions, each with its legal basis. */
 export interface Action {
   text: string;
@@ -246,7 +276,9 @@ export interface AdviseResponse {
   checks: Check[];
   recommended_total: number;
   allocation: AllocationLine[];
+  /** The rule table cell used, e.g. "Rule table A7: exposure class 4-5 x vulnerability 4-5". */
   allocation_template: string;
+  risk_basis: RiskBasis;
   interventions: InterventionOption[];
   /** How intervention costs are priced, e.g. "2025 prices (PSA ...)" or "nominal pesos". */
   cost_price_basis: string;

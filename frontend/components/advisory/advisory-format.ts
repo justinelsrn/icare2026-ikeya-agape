@@ -123,5 +123,5 @@ export function noteLines(advice: Pick<AdviseResponse, "notes">): string[] {
     if (note.startsWith("Advisory only")) return "COA, DBM, DILG and the courts rule on compliance.";
     return note;
   });
-  return [...new Set([...notes, "See section 3 for the rule-based template caveat."])];
+  return [...new Set([...notes, "See section 3 for the basis of the thematic split and its caveat."])];
 }

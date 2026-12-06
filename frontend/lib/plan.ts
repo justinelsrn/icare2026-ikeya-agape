@@ -14,7 +14,8 @@ export type PlanInputs = {
   qrf: number | null;
   /** Unexpended LDRRMF in the special trust fund; null = not entered. */
   trustFund: number | null;
-  hazards: Hazard[];
+  /** Hazards the plan covers; null = the hazards the NOAH maps show for this LGU (chosen by the API). */
+  hazards: Hazard[] | null;
 };
 
 export const HAZARD_OPTIONS: ReadonlyArray<{ value: Hazard; label: string }> = [
@@ -29,7 +30,7 @@ export const DEFAULT_PLAN_INPUTS: PlanInputs = {
   total: null,
   qrf: null,
   trustFund: null,
-  hazards: ["flood"],
+  hazards: null,
 };
 
 /** The policy shares the form's defaults and the default QRF are derived from (GET /policy). */
@@ -71,7 +72,7 @@ export function planInputsFromSearchParams(params: SearchParamsLike): PlanInputs
     total: parseAmount(readParam(params, "total")),
     qrf: parseAmount(readParam(params, "qrf")),
     trustFund: parseAmount(readParam(params, "tf")),
-    hazards: hazards.length ? [...new Set(hazards)] : DEFAULT_PLAN_INPUTS.hazards,
+    hazards: hazards.length ? [...new Set(hazards)] : null,
   };
 }
 
@@ -83,7 +84,7 @@ export function planInputsToSearchParams(inputs: PlanInputs): URLSearchParams {
     total: amount(inputs.total),
     qrf: amount(inputs.qrf),
     tf: amount(inputs.trustFund),
-    hz: inputs.hazards.join(","),
+    hz: inputs.hazards?.join(",") ?? "",
   });
 }
 
@@ -100,7 +101,8 @@ export type AmountField = "revenue" | "total" | "qrf" | "trustFund";
 export type PlanDraft = {
   fiscalYear: string;
   amounts: Record<AmountField, string | null>;
-  hazards: Hazard[];
+  /** null = follow the hazards the maps show, until the user ticks or unticks one. */
+  hazards: Hazard[] | null;
 };
 
 export type DraftErrors = Partial<Record<AmountField | "fiscalYear" | "hazards", string>>;
@@ -137,7 +139,7 @@ export function draftToInputs(draft: PlanDraft): { inputs: PlanInputs | null; er
     else amounts[field] = value;
   }
   if (amounts.revenue === 0) errors.revenue = "Revenue must be more than 0, or leave it empty to use the projection.";
-  if (!draft.hazards.length) errors.hazards = "Pick at least one hazard.";
+  if (draft.hazards?.length === 0) errors.hazards = "Pick at least one hazard.";
 
   if (Object.keys(errors).length) return { inputs: null, errors };
   return { inputs: { fiscalYear: year, ...amounts, hazards: draft.hazards }, errors };
@@ -170,7 +172,7 @@ function toRequest(psgc: string, inputs: PlanInputs): AdviseRequest {
     proposed_total: inputs.total,
     proposed_qrf: inputs.qrf,
     trust_fund_balance: inputs.trustFund,
-    hazards: inputs.hazards,
+    hazards: inputs.hazards ?? undefined,
   };
 }
 

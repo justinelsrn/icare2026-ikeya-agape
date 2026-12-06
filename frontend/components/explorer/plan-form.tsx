@@ -51,6 +51,7 @@ export function PlanForm({
   errors,
   pending,
   advisoryHref,
+  suggestedHazards,
   onChange,
   onSubmit,
 }: {
@@ -60,12 +61,16 @@ export function PlanForm({
   pending: boolean;
   /** Link to the printable advisory for the current inputs; null while the inputs are invalid. */
   advisoryHref: string | null;
+  /** Hazards the NOAH maps show for this LGU (from the API); ticked while the user has not changed them. */
+  suggestedHazards: Hazard[] | null;
   onChange: (draft: PlanDraft) => void;
   onSubmit: () => void;
 }) {
   const setAmount = (field: AmountField, value: string | null) => onChange({ ...draft, amounts: { ...draft.amounts, [field]: value } });
+  const followsMaps = draft.hazards == null;
+  const ticked = draft.hazards ?? suggestedHazards ?? [];
   const toggleHazard = (hazard: Hazard, checked: boolean) =>
-    onChange({ ...draft, hazards: checked ? [...draft.hazards, hazard] : draft.hazards.filter((h) => h !== hazard) });
+    onChange({ ...draft, hazards: checked ? [...ticked, hazard] : ticked.filter((h) => h !== hazard) });
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -122,14 +127,25 @@ export function PlanForm({
               <input
                 type="checkbox"
                 className="size-4 accent-[var(--accent)]"
-                checked={draft.hazards.includes(value)}
+                checked={ticked.includes(value)}
                 onChange={(e) => toggleHazard(value, e.target.checked)}
               />
               {label}
             </label>
           ))}
         </div>
-        {errors.hazards ? <p className="mt-1 text-2xs text-below">{errors.hazards}</p> : null}
+        {errors.hazards ? (
+          <p className="mt-1 text-2xs text-below">{errors.hazards}</p>
+        ) : followsMaps ? (
+          <p className="mt-1 text-2xs text-text-faint">Ticked from the NOAH hazard maps for this LGU.</p>
+        ) : (
+          <p className="mt-1 text-2xs text-text-faint">
+            Chosen by you.{" "}
+            <button type="button" className="underline underline-offset-2" onClick={() => onChange({ ...draft, hazards: null })}>
+              Use the hazard maps
+            </button>
+          </p>
+        )}
       </fieldset>
 
       <div className="flex flex-wrap items-center gap-2">
