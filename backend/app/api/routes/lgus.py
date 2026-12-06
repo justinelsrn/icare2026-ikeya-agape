@@ -99,9 +99,7 @@ def monitor(
 def evaluate(psgc: str, repo: Repo) -> EvaluateResponse:
     lgu = repo.get(psgc)
     risk_assessed = lgu.get("risk_class") is not None
-    notes = [policy.EXPLORATORY_NOTE]
-    if not risk_assessed:
-        notes.append("Hazard, exposure and risk are assessed for the Metro Manila pilot only; the gap uses vulnerability.")
+    notes = [] if risk_assessed else ["Hazard, exposure and risk are assessed for the Metro Manila pilot only."]
     return EvaluateResponse(
         lgu=_summary(lgu),
         risk_assessed=risk_assessed,

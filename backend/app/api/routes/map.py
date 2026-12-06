@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 
 from app.core import policy
-from app.domain.map_metrics import METRICS, class_counts, class_ranges, metric_values
+from app.domain.map_metrics import METRICS, class_counts, class_ranges, listed_metrics, metric_values
 from app.schemas.map import MapMetricResponse, MetricInfo
 from app.services.errors import NotFoundError
 from app.services.repository import LguRepository, get_repository
@@ -19,7 +19,7 @@ BOUNDARIES_FILE = "boundaries.topojson"
 @router.get("/metrics", response_model=list[MetricInfo])
 def list_metrics(repo: Repo) -> list[MetricInfo]:
     """Metric switcher options."""
-    return [m.info(repo.finance_years) for m in METRICS.values()]
+    return [m.info(repo.finance_years) for m in listed_metrics()]
 
 
 @router.get("/metrics/{metric}", response_model=MapMetricResponse)

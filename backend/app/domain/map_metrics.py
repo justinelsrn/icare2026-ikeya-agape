@@ -35,6 +35,7 @@ class Metric:
     low_is_concern: bool = False  # otherwise quintiles of the value; True when a low value is the worry
     # Fixed bands instead of quintiles: (min, max) per class 1..5, None = open-ended. Edges belong to the middle band.
     bands: tuple[tuple[float | None, float | None], ...] = ()
+    listed: bool = True  # False: still served by /map/metrics/{key}, but left out of the switcher list
 
     def info(self, finance_years: list[int]) -> MetricInfo:
         return MetricInfo(
@@ -108,6 +109,7 @@ METRICS: dict[str, Metric] = {
             "gap", "Risk vs spending gap", "-100 to 100",
             "Need minus spending effort among peers. Exploratory indicator.",
             "gap_score", yearly=False, sources=VULNERABILITY_SOURCES + (sources.NOAH,),
+            listed=False,  # dropped from the app (Dec 7): see README known limitations
         ),
     ]
 }
@@ -154,6 +156,11 @@ def metric_values(metric: Metric, frame: pd.DataFrame) -> list[MetricValue]:
         )
         for psgc, v, c in zip(frame["psgc"], values, classes)
     ]
+
+
+def listed_metrics() -> list[Metric]:
+    """Metrics offered in the map switcher."""
+    return [m for m in METRICS.values() if m.listed]
 
 
 def class_counts(values: list[MetricValue], total_lgus: int) -> dict[str, int]:
