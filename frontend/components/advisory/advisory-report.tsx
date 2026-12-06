@@ -17,10 +17,11 @@ import {
   planActions,
   revenueBasisText,
 } from "@/components/advice/advice-parts";
+import { evidenceByType, evidenceSummary, SAKUNA_SOURCE } from "@/components/advice/evidence";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
 import { Button, buttonClasses, Icon, SourceCaption } from "@/components/ui";
-import { useAdvice, useLgu } from "@/lib/api/hooks";
-import type { AdviseResponse, FitLabel, LguHeader } from "@/lib/api/types";
+import { useAdvice, useEvidence, useLgu } from "@/lib/api/hooks";
+import type { AdviseResponse, EvidenceItem, FitLabel, LguHeader } from "@/lib/api/types";
 import { compactPHP } from "@/lib/design/tokens";
 import { formatPHPFull } from "@/lib/format";
 import { hazardLabel, type PlanInputs } from "@/lib/plan";
@@ -103,7 +104,7 @@ function BudgetFigures({ advice }: { advice: AdviseResponse }) {
   );
 }
 
-function InterventionTable({ advice }: { advice: AdviseResponse }) {
+function InterventionTable({ advice, evidence }: { advice: AdviseResponse; evidence: Map<string, EvidenceItem> }) {
   if (!advice.interventions.length) return <p className="text-xs text-text-muted">No DPWH cost data for the selected hazards.</p>;
   return (
     <table className="w-full text-xs">
@@ -124,7 +125,10 @@ function InterventionTable({ advice }: { advice: AdviseResponse }) {
           <tr key={o.intervention_type} className="border-b border-border/60 align-top last:border-b-0">
             <td className="py-1 pr-2">
               {o.intervention_type}
-              <span className="block text-2xs text-text-faint">{hazardList(o.hazards)}</span>
+              <span className="block text-2xs text-text-faint">
+                {hazardList(o.hazards)}
+                {evidence.has(o.intervention_type) ? ` · Evidence: ${evidenceSummary(evidence.get(o.intervention_type)!)}` : null}
+              </span>
             </td>
             <td className="num py-1 pr-2 text-right">{compactPHP(o.cost_median)}</td>
             <td className="num whitespace-nowrap py-1 pr-2 text-right text-text-muted">
@@ -159,6 +163,7 @@ function Signatures() {
 
 function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; lgu: LguHeader | undefined; inputs: PlanInputs; generatedOn: string }) {
   const notes = [...new Set([...advice.notes, ...KEY_LIMITATIONS])];
+  const evidence = evidenceByType(useEvidence().data);
   return (
     <article className="advisory space-y-3">
       <ReportHeader advice={advice} lgu={lgu} generatedOn={generatedOn} />
@@ -177,9 +182,12 @@ function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; 
 
         <div className="space-y-3">
           <ReportSection title={`Intervention options · ${inputs.hazards.map(hazardLabel).join(", ")}`}>
-            <InterventionTable advice={advice} />
+            <InterventionTable advice={advice} evidence={evidence} />
             <p className="mt-1 text-2xs text-text-faint">
               Cost per project from DPWH contracts. Fit compares the P25 cost with the prevention and mitigation share.
+              {evidence.size
+                ? " Evidence: average change in families affected by typhoons and floods after towns completed a project of the type, vs same-province towns without one yet (DSWD DROMIC via sakuna, CC BY 4.0). Exploratory, not an audit."
+                : null}
             </p>
           </ReportSection>
           <ReportSection title="Non-structural options (no open cost data)">
@@ -205,7 +213,7 @@ function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; 
             <li key={note}>{note}</li>
           ))}
         </ul>
-        <SourceCaption sources={ADVICE_SOURCES} />
+        <SourceCaption sources={evidence.size ? [...ADVICE_SOURCES, SAKUNA_SOURCE] : ADVICE_SOURCES} />
       </ReportSection>
 
       <Signatures />
