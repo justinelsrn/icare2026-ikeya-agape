@@ -6,6 +6,8 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.core import policy
 from app.domain import advise as adv
+from app.domain import timeliness
+from app.domain.beneficiaries import potential_beneficiaries
 from app.domain.risk_basis import build_risk_basis
 from app.schemas.advise import AdviseRequest, AdviseResponse
 from app.services.repository import LguRepository, get_repository, row_to_dict
@@ -31,7 +33,8 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
     peers = set(repo.lgus.loc[repo.lgus["comparison_set"] == lgu.get("comparison_set"), "psgc"])
     peer_projects = adv.peer_projects(repo.all_projects(), peers, request.fiscal_year)
     costs = repo.intervention_costs()
-    options = adv.interventions(costs, basis, mitigation_budget, peer_projects)
+    durations = timeliness.lookup(repo.intervention_timeliness(), lgu.get("region"))
+    options = adv.interventions(costs, basis, mitigation_budget, peer_projects, durations)
     price_basis, price_url = adv.cost_price_basis(costs)
     latest = row_to_dict(history.iloc[-1]) if not history.empty else None
 
@@ -57,6 +60,7 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
         cost_price_basis=price_basis,
         cost_price_source_url=price_url,
         non_structural=adv.non_structural(basis, lgu),
+        beneficiaries=potential_beneficiaries(lgu, basis),
         actions=adv.actions(checks, latest, options, request.trust_fund_balance, basis),
         notes=notes,
     )

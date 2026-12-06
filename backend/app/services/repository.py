@@ -95,6 +95,10 @@ class LguRepository:
     def intervention_costs(self) -> pd.DataFrame:
         return self.store.table("intervention_costs")
 
+    def intervention_timeliness(self) -> pd.DataFrame:
+        """Empty until the pipeline builds it, so /advise still answers (options then carry no timeliness)."""
+        return self.store.tables.get("intervention_timeliness", pd.DataFrame())
+
     def impact_estimates(self) -> pd.DataFrame:
         return self.store.table("impact_estimates")
 

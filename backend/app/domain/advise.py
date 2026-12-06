@@ -22,6 +22,7 @@ from app.schemas.advise import (
     InterventionOption,
     NonStructuralOption,
     RiskBasisOut,
+    TimelinessOut,
 )
 from app.schemas.common import Check, CitationOut
 
@@ -134,6 +135,7 @@ def interventions(
     basis: risk_basis.RiskBasis,
     mitigation_budget: float,
     peer_projects: pd.DataFrame,
+    timeliness: dict[str, TimelinessOut] | None = None,
 ) -> list[InterventionOption]:
     """Options for the plan's hazards: those that fit the budget first, then the LGU's worst hazard, then cost."""
     hazards = basis.hazards_used
@@ -153,6 +155,7 @@ def interventions(
                 peer_projects_last_5y=int(peer_counts.get(row.intervention_type, 0)),
                 hazard_class=reading.hazard_class if reading else None,
                 hazard_fact=reading.fact if reading else None,
+                timeliness=(timeliness or {}).get(row.intervention_type),
             )
         )
     fit_order = {"fits_ldrrmf": 0, "needs_co_financing": 1, "national_scale": 2}

@@ -26,6 +26,19 @@ class AllocationLine(BaseModel):
     amount: float
 
 
+class TimelinessOut(BaseModel):
+    """How long completed DPWH contracts of this type took, and how often they finished by the target date."""
+
+    scope: Literal["region", "national"] = Field(description="region = the LGU's region; national when too few there")
+    area: str
+    n_projects: int
+    planned_days_median: float = Field(description="Contract duration from start to the original target date")
+    actual_days_median: float
+    on_time_pct: float = Field(description="Finished no later than 7 days after the target date")
+    late_30_pct: float = Field(description="Finished more than 30 days after the target date")
+    period: str
+
+
 class InterventionOption(BaseModel):
     intervention_type: str
     hazards: list[str]
@@ -38,6 +51,7 @@ class InterventionOption(BaseModel):
     peer_projects_last_5y: int
     hazard_class: int | None = Field(description="This LGU's worst NOAH class among the hazards the option addresses")
     hazard_fact: str | None = Field(description="E.g. '22% of land is in medium or high landslide zones'")
+    timeliness: TimelinessOut | None = Field(None, description="None until the pipeline builds intervention_timeliness")
 
 
 class NonStructuralOption(BaseModel):
@@ -74,6 +88,27 @@ class RiskBasisOut(BaseModel):
     split_reason: str
 
 
+class BeneficiaryGroup(BaseModel):
+    hazard: Hazard | None = Field(description="None = the whole LGU (non-structural measures)")
+    label: str
+    people: int
+    measure: Literal["in_zone", "lgu_population"] = Field(
+        description="in_zone = residents in medium or high hazard zones; lgu_population = whole population (upper bound)"
+    )
+    older_people: int | None = Field(description="Aged 60 and over (Meta 2020, Metro Manila only)")
+    under5: int | None
+    poor: int | None = Field(description="Below the poverty line, at the LGU's PSA 2021 incidence")
+    basis: str
+
+
+class BeneficiariesOut(BaseModel):
+    """Potential beneficiaries: people living where the plan's measures would apply, not people reached."""
+
+    structural: list[BeneficiaryGroup] = Field(description="One group per hazard in the plan")
+    non_structural: BeneficiaryGroup
+    caveat: str
+
+
 class Action(BaseModel):
     text: str
     citation: CitationOut
@@ -96,5 +131,6 @@ class AdviseResponse(BaseModel):
     cost_price_basis: str = Field(description="Price basis of intervention costs, e.g. '2025 prices (PSA ...)'")
     cost_price_source_url: str | None = Field(description="Source of the price index used to restate costs")
     non_structural: list[NonStructuralOption]
+    beneficiaries: BeneficiariesOut
     actions: list[Action]
     notes: list[str]
