@@ -62,13 +62,15 @@ def _idle_funds_check(history: pd.DataFrame) -> Check:
     idle_years = int(recent["flag_idle_funds"].sum())
     total_unspent = float(recent["unspent"].sum())
     status = "flag" if idle_years >= 2 else "pass"
+    first, last = int(recent["fiscal_year"].iloc[0]), int(recent["fiscal_year"].iloc[-1])
+    span = str(last) if first == last else f"{first}–{last}"
     if idle_years:
         detail = (
-            f"The 70% fund was under half spent in {idle_years} of the last {len(recent)} years; "
+            f"The 70% fund was under half spent in {idle_years} of {len(recent)} years ({span}); "
             f"{peso(total_unspent)} went unspent in that period."
         )
     else:
-        detail = f"At least half of the 70% fund was spent in each of the last {len(recent)} years."
+        detail = f"At least half of the 70% fund was spent in each year ({span})."
     return Check(
         id="M4", rule="Idle funds", status=status,
         detail=detail,
