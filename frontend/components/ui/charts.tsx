@@ -201,13 +201,17 @@ function segments(values: Array<number | null>): Array<Array<{ i: number; v: num
   return runs;
 }
 
-/** Yearly lines; the first series is the selected LGU (drawn on top, with points). Optional rule line, e.g. 5%. */
+/**
+ * Yearly lines; the first series is the selected LGU (drawn on top, with points). Optional rule line, e.g. 5%,
+ * and an optional highlighted year (a shaded column and a bold axis label).
+ */
 export function ComparisonLineChart({
   years,
   series,
   format,
   ariaLabel,
   reference,
+  highlightYear,
   height = 190,
 }: {
   years: number[];
@@ -215,6 +219,7 @@ export function ComparisonLineChart({
   format: (v: number) => string;
   ariaLabel: string;
   reference?: { value: number; label: string };
+  highlightYear?: number | null;
   height?: number;
 }) {
   const w = 560;
@@ -229,10 +234,22 @@ export function ComparisonLineChart({
   const y = (v: number) => padT + (1 - v / max) * (height - padB - padT);
   const ticks = [0, 0.5, 1].map((t) => t * max);
   const [lgu, ...comparisons] = series;
+  const highlightIndex = highlightYear == null ? -1 : years.indexOf(highlightYear);
+  const bandWidth = Math.min(step || 40, 40);
 
   return (
     <figure>
       <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label={ariaLabel}>
+        {highlightIndex >= 0 ? (
+          <rect
+            x={x(highlightIndex) - bandWidth / 2}
+            y={padT}
+            width={bandWidth}
+            height={height - padB - padT}
+            fill="var(--text)"
+            opacity={0.06}
+          />
+        ) : null}
         {ticks.map((t) => (
           <g key={t}>
             <line x1={padL} x2={w - padR} y1={y(t)} y2={y(t)} stroke="var(--border)" />
@@ -250,7 +267,15 @@ export function ComparisonLineChart({
           </g>
         ) : null}
         {years.map((year, i) => (
-          <text key={year} x={x(i)} y={height - 6} textAnchor="middle" fontSize={11} fill="var(--text-faint)">
+          <text
+            key={year}
+            x={x(i)}
+            y={height - 6}
+            textAnchor="middle"
+            fontSize={11}
+            fontWeight={i === highlightIndex ? 700 : undefined}
+            fill={i === highlightIndex ? "var(--text)" : "var(--text-faint)"}
+          >
             {year}
           </text>
         ))}

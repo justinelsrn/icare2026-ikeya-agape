@@ -106,6 +106,8 @@ export interface PeerComparison {
 export interface MonitorResponse {
   lgu: LguSummary;
   latest_year: number;
+  /** Year the checks describe; `checks` is empty when the LGU has no data that year. */
+  year: number;
   history: FinanceYear[];
   checks: Check[];
   comparisons: PeerComparison[];

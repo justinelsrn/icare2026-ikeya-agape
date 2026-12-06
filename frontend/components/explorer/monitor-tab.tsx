@@ -3,6 +3,7 @@
 import {
   ComparisonLineChart,
   ComplianceRow,
+  EmptyState,
   ExploratoryNote,
   StatTile,
   SourceCaption,
@@ -43,9 +44,12 @@ function trendSeries(data: MonitorResponse, years: number[], lguField: YearlyFie
 }
 
 
-/** MONITOR: latest-year figures, rule checks M1–M5 and 2018–2025 trends against comparison medians. */
-export function MonitorTab({ psgc }: { psgc: string }) {
-  const { data, error, isLoading } = useMonitor(psgc);
+/**
+ * MONITOR: figures and rule checks M1–M5 for the map's fiscal year (the latest year when the metric has none),
+ * and 2018–2025 trends against comparison medians with that year marked.
+ */
+export function MonitorTab({ psgc, year }: { psgc: string; year: number | null }) {
+  const { data, error, isLoading } = useMonitor(psgc, year);
   const floorPct = usePolicy().data?.ldrrmf_floor_pct;
   if (error) return <ApiErrorState error={error} />;
   if (isLoading || !data) {
@@ -57,52 +61,64 @@ export function MonitorTab({ psgc }: { psgc: string }) {
     );
   }
 
-  const latest = data.history.find((h) => h.fiscal_year === data.latest_year) ?? data.history.at(-1);
+  const selected = data.history.find((h) => h.fiscal_year === data.year);
   const years = data.history.map((h) => h.fiscal_year);
-  const peerGroup = data.comparisons.find((c) => c.level === "peer_group" && c.fiscal_year === data.latest_year);
+  const peerGroups = data.comparisons.filter((c) => c.level === "peer_group");
+  const peerGroup = peerGroups.find((c) => c.fiscal_year === data.year) ?? peerGroups.find((c) => c.fiscal_year === data.latest_year);
 
   return (
     <div className="space-y-6">
-      {latest ? (
-        <PanelSection title={`Fiscal year ${latest.fiscal_year}`}>
-          <div className="grid grid-cols-2 gap-2">
-            <StatTile label="Regular income" value={formatPHP(latest.ari)} hint="Actual Annual Regular Income (ARI)" />
-            <StatTile
-              label="LDRRMF"
-              value={formatPHP(latest.ldrrmf_approp)}
-              hint={`${formatPct(latest.ldrrmf_share_ari_pct)} of regular income.${floorPct ? ` Rule: ${floorPct}%` : ""}`}
-              status={checkDisplay(latest.check_floor).status}
-              statusLabel={checkDisplay(latest.check_floor).label}
-            />
-            <StatTile label="Unspent LDRRMF" value={formatPHP(latest.unspent)} hint="Carried to the special trust fund" />
-            <StatTile
-              label="70% fund spent"
-              value={formatPct(latest.fund70_utilization_pct, 0)}
-              hint={`${formatPHP(latest.fund70_spent)} of ${formatPHP(latest.fund70_approp)}`}
-            />
-          </div>
-        </PanelSection>
-      ) : null}
-
-      <PanelSection title="Rule checks">
-        <div>
-          {data.checks.map((check) => {
-            const display = checkDisplay(check.status);
-            return (
-              <ComplianceRow
-                key={check.id}
-                rule={check.rule}
-                detail={check.detail}
-                status={display.status}
-                statusLabel={display.label}
-                nextStep={check.next_step}
-                citation={check.citation?.code}
-                citationText={check.citation?.text}
+      {selected ? (
+        <>
+          <PanelSection title={`Fiscal year ${selected.fiscal_year}`}>
+            <div className="grid grid-cols-2 gap-2">
+              <StatTile label="Regular income" value={formatPHP(selected.ari)} hint="Actual Annual Regular Income (ARI)" />
+              <StatTile
+                label="LDRRMF"
+                value={formatPHP(selected.ldrrmf_approp)}
+                hint={`${formatPct(selected.ldrrmf_share_ari_pct)} of regular income.${floorPct ? ` Rule: ${floorPct}%` : ""}`}
+                status={checkDisplay(selected.check_floor).status}
+                statusLabel={checkDisplay(selected.check_floor).label}
               />
-            );
-          })}
-        </div>
-      </PanelSection>
+              <StatTile label="Unspent LDRRMF" value={formatPHP(selected.unspent)} hint="Carried to the special trust fund" />
+              <StatTile
+                label="70% fund spent"
+                value={formatPct(selected.fund70_utilization_pct, 0)}
+                hint={`${formatPHP(selected.fund70_spent)} of ${formatPHP(selected.fund70_approp)}`}
+              />
+            </div>
+          </PanelSection>
+
+          <PanelSection title="Rule checks">
+            <div>
+              {data.checks.map((check) => {
+                const display = checkDisplay(check.status);
+                return (
+                  <ComplianceRow
+                    key={check.id}
+                    rule={check.rule}
+                    detail={check.detail}
+                    status={display.status}
+                    statusLabel={display.label}
+                    nextStep={check.next_step}
+                    citation={check.citation?.code}
+                    citationText={check.citation?.text}
+                  />
+                );
+              })}
+            </div>
+          </PanelSection>
+        </>
+      ) : (
+        <EmptyState
+          title={`No BLGF data for ${data.year}`}
+          body={
+            years.length
+              ? `BLGF reports for this LGU cover ${years[0]}–${years[years.length - 1]}. Move the fiscal year slider to one of those years.`
+              : "BLGF has no LDRRMF or income data for this LGU."
+          }
+        />
+      )}
 
       {years.length > 1 ? (
         <PanelSection
@@ -117,6 +133,7 @@ export function MonitorTab({ psgc }: { psgc: string }) {
                 series={trendSeries(data, years, "ldrrmf_share_ari_pct", "median_share_ari_pct")}
                 format={(v) => formatPct(v, 0)}
                 reference={floorPct ? { value: floorPct, label: `${floorPct}% rule` } : undefined}
+                highlightYear={data.year}
                 ariaLabel="LDRRMF share of regular income by year, with peer group, region and national medians"
               />
             </div>
@@ -126,6 +143,7 @@ export function MonitorTab({ psgc }: { psgc: string }) {
                 years={years}
                 series={trendSeries(data, years, "fund70_utilization_pct", "median_fund70_utilization_pct")}
                 format={(v) => formatPct(v, 0)}
+                highlightYear={data.year}
                 ariaLabel="Share of the 70% mitigation and preparedness fund spent by year, with comparison medians"
               />
             </div>

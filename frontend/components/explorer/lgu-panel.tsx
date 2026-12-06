@@ -57,7 +57,7 @@ function PeerLine({ lgu }: { lgu: LguHeaderData }) {
 }
 
 /** Tabs + scrollable body, shared by the docked panel and the mobile sheet. Holds the Improve form so it survives tab switches. */
-function PanelBody({ psgc, children }: { psgc: string; children?: ReactNode }) {
+function PanelBody({ psgc, year, children }: { psgc: string; year: number | null; children?: ReactNode }) {
   const [tab, setTab] = useState<PanelTab>("monitor");
   const [plan, setPlan] = useState<PlanState>(EMPTY_PLAN_STATE);
   return (
@@ -67,7 +67,7 @@ function PanelBody({ psgc, children }: { psgc: string; children?: ReactNode }) {
         <Tabs items={TABS} value={tab} onChange={setTab} ariaLabel="LGU panel sections" />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
-        {tab === "monitor" && <MonitorTab psgc={psgc} />}
+        {tab === "monitor" && <MonitorTab psgc={psgc} year={year} />}
         {tab === "evaluate" && <EvaluateTab psgc={psgc} />}
         {tab === "improve" && <ImproveTab psgc={psgc} plan={plan} onPlanChange={setPlan} />}
       </div>
@@ -89,7 +89,8 @@ function HeaderSkeleton({ onClose }: { onClose: () => void }) {
 }
 
 /** Desktop: glass panel docked on the right of the map. */
-export function LguPanel({ psgc, onClose }: { psgc: string; onClose: () => void }) {
+/** `year` is the map's fiscal year (null for metrics without years); the Monitor tab follows it. */
+export function LguPanel({ psgc, year, onClose }: { psgc: string; year: number | null; onClose: () => void }) {
   const { data: lgu, error } = useLgu(psgc);
   return (
     <div className="glass flex h-full flex-col overflow-hidden rounded-[var(--radius-xl)]" aria-label="LGU details" role="region">
@@ -102,7 +103,7 @@ export function LguPanel({ psgc, onClose }: { psgc: string; onClose: () => void 
         </div>
       ) : (
         // Keyed by PSGC so tab state resets cleanly when another LGU is picked.
-        <PanelBody key={psgc} psgc={psgc}>
+        <PanelBody key={psgc} psgc={psgc} year={year}>
           {lgu ? (
             <LguHeader name={lgu.name.trim()} meta={metaLine(lgu)} scores={scoreBadges(lgu)} onClose={onClose}>
               <PeerLine lgu={lgu} />
@@ -117,7 +118,7 @@ export function LguPanel({ psgc, onClose }: { psgc: string; onClose: () => void 
 }
 
 /** Narrow screens: the same content in a sheet. */
-export function LguSheet({ psgc, onClose }: { psgc: string; onClose: () => void }) {
+export function LguSheet({ psgc, year, onClose }: { psgc: string; year: number | null; onClose: () => void }) {
   const { data: lgu, error } = useLgu(psgc);
   return (
     <DetailSheet
@@ -130,7 +131,7 @@ export function LguSheet({ psgc, onClose }: { psgc: string; onClose: () => void 
         <ApiErrorState error={error} title="Could not load this LGU" />
       ) : (
         <div className="-m-5 flex min-h-full flex-col">
-          <PanelBody key={psgc} psgc={psgc}>
+          <PanelBody key={psgc} psgc={psgc} year={year}>
             {lgu ? (
               <div className="px-5 pt-4">
                 <div className="flex flex-wrap gap-1.5">

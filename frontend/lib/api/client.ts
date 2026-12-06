@@ -68,7 +68,8 @@ export const api = {
   searchLgus: (params: { q?: string; province?: string; limit?: number }, init?: RequestInit) =>
     request<LguSummary[]>("/lgus", { ...init, query: params }),
   lgu: (psgc: string, init?: RequestInit) => request<LguHeader>(`/lgus/${encode(psgc)}`, init),
-  monitor: (psgc: string, init?: RequestInit) => request<MonitorResponse>(`/lgus/${encode(psgc)}/monitor`, init),
+  monitor: (psgc: string, year?: number | null, init?: RequestInit) =>
+    request<MonitorResponse>(`/lgus/${encode(psgc)}/monitor`, { ...init, query: { year } }),
   evaluate: (psgc: string, init?: RequestInit) => request<EvaluateResponse>(`/lgus/${encode(psgc)}/evaluate`, init),
   impacts: (psgc: string, init?: RequestInit) => request<LguImpactsResponse>(`/lgus/${encode(psgc)}/impacts`, init),
 

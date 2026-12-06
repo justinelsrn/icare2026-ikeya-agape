@@ -47,8 +47,9 @@ export function useLgu(psgc: string | null) {
   return useSWR(psgc ? ["lgu", psgc] : null, () => api.lgu(psgc!), STATIC);
 }
 
-export function useMonitor(psgc: string | null) {
-  return useSWR(psgc ? ["lgu/monitor", psgc] : null, () => api.monitor(psgc!), STATIC);
+/** Finance history plus cards and checks for `year` (null = the latest year with data). */
+export function useMonitor(psgc: string | null, year: number | null = null) {
+  return useSWR(psgc ? ["lgu/monitor", psgc, year] : null, () => api.monitor(psgc!, year), SMOOTH);
 }
 
 export function useEvaluate(psgc: string | null) {
