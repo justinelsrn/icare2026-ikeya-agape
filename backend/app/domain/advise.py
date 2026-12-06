@@ -22,6 +22,7 @@ from app.schemas.common import Check, CitationOut
 
 RA10121 = CitationOut(**vars(policy.RA10121_SEC21))
 JMC = CitationOut(**vars(policy.JMC_2013_1))
+JMC_MITIGATION = CitationOut(**vars(policy.JMC_2013_1_MITIGATION))
 
 # Split of the 70% fund across DRRM thematic areas. BLGF has no thematic breakdown, so this is a rule-based
 # template (design doc A7): high hazard -> more prevention and mitigation; otherwise more preparedness.
@@ -44,6 +45,8 @@ NON_STRUCTURAL = [
     ("Risk transfer (insurance of public assets)", "Prevention and mitigation"),
     ("Training of barangay DRRM committees and responders", "Preparedness"),
 ]
+MIN_ACTIONS = 3
+MAX_ACTIONS = 5
 PEER_LOOKBACK_YEARS = 5
 GROWTH_WINDOW_YEARS = 3
 
@@ -145,7 +148,8 @@ def peer_projects(all_projects: pd.DataFrame, peer_psgcs: set[str], fiscal_year:
 def actions(
     checks: list[Check], latest: dict[str, Any] | None, options: list[InterventionOption], trust_fund: float | None
 ) -> list[Action]:
-    """3-5 short sentences, each with its legal basis, built from the checks and flags."""
+    """3-5 short sentences, each with its legal basis: the checks, flags and best-fitting intervention first,
+    then standing good-practice steps until there are at least three."""
     result = [Action(text=f"{c.detail} {c.next_step}", citation=c.citation) for c in checks if c.next_step]
     if latest and latest.get("flag_idle_funds"):
         result.append(
@@ -171,9 +175,41 @@ def actions(
     if fitting:
         o = fitting[0]
         result.append(
-            Action(text=f"{o.intervention_type} (median {peso(o.cost_median)}) fits the mitigation budget.")
+            Action(
+                text=f"{o.intervention_type} (median {peso(o.cost_median)}) fits the mitigation budget.",
+                citation=JMC_MITIGATION,
+            )
         )
-    return result[:5]
+    standing = _standing_actions(checks, has_trust_fund_action=bool(trust_fund))
+    return (result + standing[: max(0, MIN_ACTIONS - len(result))])[:MAX_ACTIONS]
+
+
+def _standing_actions(checks: list[Check], has_trust_fund_action: bool) -> list[Action]:
+    """Good-practice steps that apply to every plan, skipping any the plan-specific actions already cover."""
+    qrf_needs_change = any(c.id == "P2" and c.next_step for c in checks)
+    steps = []
+    if not qrf_needs_change:
+        steps.append(Action(text="Keep the Quick Response Fund at 30% of the LDRRMF for relief and recovery.", citation=JMC))
+    steps.append(
+        Action(
+            text=(
+                "List the 70% fund's activities in the LDRRM plan and the Annual Investment Program "
+                "so they can be procured early in the year."
+            ),
+            citation=JMC,
+        )
+    )
+    if not has_trust_fund_action:
+        steps.append(
+            Action(
+                text=(
+                    "Move unspent LDRRMF to the special trust fund and program it within "
+                    f"{policy.TRUST_FUND_REVERSION_YEARS} years, before it reverts."
+                ),
+                citation=RA10121,
+            )
+        )
+    return steps
 
 
 def is_high_hazard(lgu: dict[str, Any], hazards: list[str]) -> bool:

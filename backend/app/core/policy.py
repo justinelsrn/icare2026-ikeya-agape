@@ -39,6 +39,11 @@ JMC_2013_1 = Citation(
     "Allocation and use of the LDRRMF: 70% for prevention and mitigation, preparedness, response, "
     "rehabilitation and recovery; 30% QRF for relief and recovery.",
 )
+JMC_2013_1_MITIGATION = Citation(
+    "NDRRMC-DBM-DILG JMC No. 2013-1, eligible uses",
+    "Prevention and mitigation, including structural works that reduce hazard exposure, is an eligible use "
+    "of the 70% LDRRMF.",
+)
 RA11964_IRR_ARI = Citation(
     "RA 11964 IRR, definition of Annual Regular Income",
     "Revenues, including fees and receipts, actually realized and reported yearly on a cash basis from regular "

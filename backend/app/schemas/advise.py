@@ -44,7 +44,7 @@ class NonStructuralOption(BaseModel):
 
 class Action(BaseModel):
     text: str
-    citation: CitationOut | None = None
+    citation: CitationOut
 
 
 class AdviseResponse(BaseModel):
