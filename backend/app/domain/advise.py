@@ -1,0 +1,199 @@
+"""IMPROVE: plan checks, recommended allocation, intervention menu and plain-language actions (§2.4).
+
+Rule-based and transparent on purpose: every number on the advisory can be traced to a rule or a table.
+"""
+
+from dataclasses import dataclass
+from typing import Any
+
+import pandas as pd
+
+from app.core import policy
+from app.domain.formatting import pct, peso
+from app.schemas.advise import (
+    Action,
+    AdviseRequest,
+    AllocationLine,
+    InterventionOption,
+    NonStructuralOption,
+)
+from app.schemas.common import Check, CitationOut
+
+RA10121 = CitationOut(**vars(policy.RA10121_SEC21))
+JMC = CitationOut(**vars(policy.JMC_2013_1))
+
+# Split of the 70% fund across DRRM thematic areas. BLGF has no thematic breakdown, so this is a rule-based
+# template (design doc A7): high hazard -> more prevention and mitigation; otherwise more preparedness.
+HIGH_HAZARD_TEMPLATE = {"Prevention and mitigation": 45.0, "Preparedness": 35.0, "Rehabilitation and recovery": 20.0}
+STANDARD_TEMPLATE = {"Prevention and mitigation": 35.0, "Preparedness": 45.0, "Rehabilitation and recovery": 20.0}
+MITIGATION_AREA = "Prevention and mitigation"
+
+FIT_LABELS = {
+    "fits_ldrrmf": "Fits the LDRRMF",
+    "needs_co_financing": "Needs co-financing (province, DPWH or NDRRM Fund)",
+    "national_scale": "National scale: coordinate with the DPWH District Engineering Office or NDRRM Fund",
+}
+
+# Non-structural items from eligible-use guidance. No peso amounts: there is no open cost data (design doc A8).
+NON_STRUCTURAL = [
+    ("Community early warning system (sirens, radios, SMS alerts)", "Preparedness"),
+    ("Evacuation centre readiness and prepositioned relief goods", "Preparedness"),
+    ("Contingency plans and annual drills", "Preparedness"),
+    ("Local hazard and risk mapping", "Prevention and mitigation"),
+    ("Risk transfer (insurance of public assets)", "Prevention and mitigation"),
+    ("Training of barangay DRRM committees and responders", "Preparedness"),
+]
+PEER_LOOKBACK_YEARS = 5
+GROWTH_WINDOW_YEARS = 3
+
+
+@dataclass(frozen=True)
+class RevenueEstimate:
+    amount: float
+    is_projection: bool
+
+
+def project_revenue(history: pd.DataFrame, fiscal_year: int) -> RevenueEstimate | None:
+    """Latest actual ARI grown at the average yearly growth of the last 3 years (design doc A6)."""
+    ari = history.dropna(subset=["ari"]).set_index("fiscal_year")["ari"]
+    if ari.empty:
+        return None
+    latest_year, latest = int(ari.index.max()), float(ari.iloc[-1])
+    growth = ari.pct_change().tail(GROWTH_WINDOW_YEARS).mean()
+    growth = 0.0 if pd.isna(growth) else max(min(float(growth), 0.25), -0.10)  # guard against outlier years
+    years_ahead = max(fiscal_year - latest_year, 0)
+    return RevenueEstimate(latest * (1 + growth) ** years_ahead, is_projection=True)
+
+
+def plan_checks(estimate: float, total: float, qrf: float | None) -> list[Check]:
+    floor = estimate * policy.LDRRMF_FLOOR_PCT / 100
+    share = total / estimate * 100
+    if share >= policy.LDRRMF_FLOOR_PCT:
+        floor_status, next_step = "pass", None
+    else:
+        floor_status = "near" if share >= policy.NEAR_FLOOR_PCT else "below"
+        next_step = f"Add {peso(floor - total)} to reach the 5% floor."
+    checks = [
+        Check(
+            id="P1", rule="At least 5% of estimated regular revenue", status=floor_status,
+            detail=f"Proposed {peso(total)} is {pct(share, 2)} of {peso(estimate)}.",
+            next_step=next_step, citation=RA10121,
+        )
+    ]
+    if qrf is not None and total > 0:
+        qrf_share = qrf / total * 100
+        ok = abs(qrf_share - policy.QRF_SHARE_PCT) <= policy.QRF_TOLERANCE_PP
+        checks.append(
+            Check(
+                id="P2", rule="30% Quick Response Fund", status="pass" if ok else "check",
+                detail=f"Proposed QRF is {pct(qrf_share)} of the LDRRMF.",
+                next_step=None if ok else f"Set the QRF at {peso(total * 0.3)} (30%).", citation=JMC,
+            )
+        )
+    return checks
+
+
+def allocation(total: float, high_hazard: bool) -> tuple[list[AllocationLine], str]:
+    qrf = total * policy.QRF_SHARE_PCT / 100
+    fund70 = total - qrf
+    template = HIGH_HAZARD_TEMPLATE if high_hazard else STANDARD_TEMPLATE
+    lines = [AllocationLine(area="Quick Response Fund (30%)", share_pct=policy.QRF_SHARE_PCT, amount=qrf)]
+    for area, share in template.items():
+        lines.append(AllocationLine(area=area, share_pct=round(share * 0.7, 1), amount=fund70 * share / 100))
+    name = "high-hazard template" if high_hazard else "standard template"
+    return lines, name
+
+
+def _fit(cost_p25: float, mitigation_budget: float) -> str:
+    if cost_p25 <= mitigation_budget:
+        return "fits_ldrrmf"
+    if cost_p25 <= mitigation_budget * policy.CO_FINANCING_MULTIPLE:
+        return "needs_co_financing"
+    return "national_scale"
+
+
+def interventions(
+    costs: pd.DataFrame, hazards: list[str], mitigation_budget: float, peer_projects: pd.DataFrame
+) -> list[InterventionOption]:
+    peer_counts = peer_projects["intervention_type"].value_counts()
+    options = []
+    for row in costs.itertuples(index=False):
+        row_hazards = row.hazards.split(",")
+        if not set(row_hazards) & set(hazards):
+            continue
+        fit = _fit(row.cost_p25, mitigation_budget)
+        options.append(
+            InterventionOption(
+                intervention_type=row.intervention_type, hazards=row_hazards, n_projects=int(row.n_projects),
+                cost_p25=float(row.cost_p25), cost_median=float(row.cost_median), cost_p75=float(row.cost_p75),
+                fit=fit, fit_label=FIT_LABELS[fit],
+                peer_projects_last_5y=int(peer_counts.get(row.intervention_type, 0)),
+            )
+        )
+    fit_order = {"fits_ldrrmf": 0, "needs_co_financing": 1, "national_scale": 2}
+    return sorted(options, key=lambda o: (fit_order[o.fit], o.cost_median))
+
+
+def non_structural() -> list[NonStructuralOption]:
+    return [NonStructuralOption(item=item, thematic_area=area, citation=JMC) for item, area in NON_STRUCTURAL]
+
+
+def peer_projects(all_projects: pd.DataFrame, peer_psgcs: set[str], fiscal_year: int) -> pd.DataFrame:
+    recent = all_projects["completion_year"] >= fiscal_year - PEER_LOOKBACK_YEARS
+    return all_projects[recent & all_projects["psgc"].isin(peer_psgcs)]
+
+
+def actions(
+    checks: list[Check], latest: dict[str, Any] | None, options: list[InterventionOption], trust_fund: float | None
+) -> list[Action]:
+    """3-5 short sentences, each with its legal basis, built from the checks and flags."""
+    result = [Action(text=f"{c.detail} {c.next_step}", citation=c.citation) for c in checks if c.next_step]
+    if latest and latest.get("flag_idle_funds"):
+        result.append(
+            Action(
+                text=(
+                    f"Only {pct(latest['fund70_utilization_pct'], 0)} of the 70% fund was spent in "
+                    f"{latest['fiscal_year']}. Prepare the procurement plan in Q1."
+                ),
+                citation=RA10121,
+            )
+        )
+    if trust_fund:
+        result.append(
+            Action(
+                text=(
+                    f"Program the {peso(trust_fund)} trust-fund balance before it reverts "
+                    f"({policy.TRUST_FUND_REVERSION_YEARS}-year limit)."
+                ),
+                citation=RA10121,
+            )
+        )
+    fitting = [o for o in options if o.fit == "fits_ldrrmf"]
+    if fitting:
+        o = fitting[0]
+        result.append(
+            Action(text=f"{o.intervention_type} (median {peso(o.cost_median)}) fits the mitigation budget.")
+        )
+    return result[:5]
+
+
+def is_high_hazard(lgu: dict[str, Any], hazards: list[str]) -> bool:
+    """NCR: NOAH hazard class 4-5. Elsewhere hazard is not assessed, so more than one hazard counts as high."""
+    hazard_class = lgu.get("hazard_class")
+    if hazard_class is not None:
+        return hazard_class >= 4
+    return len(hazards) > 1
+
+
+def resolve_inputs(request: AdviseRequest, history: pd.DataFrame) -> tuple[RevenueEstimate | None, float | None]:
+    estimate = (
+        RevenueEstimate(request.est_regular_revenue, is_projection=False)
+        if request.est_regular_revenue
+        else project_revenue(history, request.fiscal_year)
+    )
+    if estimate is None:
+        return None, None
+    total = request.proposed_total
+    if total is None:
+        total = estimate.amount * policy.LDRRMF_FLOOR_PCT / 100
+    return estimate, total
