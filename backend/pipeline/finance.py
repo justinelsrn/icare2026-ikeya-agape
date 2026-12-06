@@ -78,6 +78,7 @@ def build_profile(ldrrmf: pd.DataFrame, ari: pd.DataFrame, crosswalk: pd.DataFra
 
     income = city_or_municipality_rows(ari).merge(cw, on=keys, how="inner")
     income = income.rename(columns={ARI_COLUMN: "ari", "LGU TYPE": "ari_lgu_type", "INCOME CLASS": "income_class"})
+    income["ari"] = income["ari"].where(income["ari"] > 0)  # an ARI of 0 means not reported: treat as missing
     income = income.sort_values("ari", ascending=False).drop_duplicates(["psgc", "fiscal_year"])
     income = income[["psgc", "fiscal_year", "ari", "ari_lgu_type", "income_class"]]
 

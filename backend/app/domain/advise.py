@@ -55,7 +55,8 @@ class RevenueEstimate:
 
 def project_revenue(history: pd.DataFrame, fiscal_year: int) -> RevenueEstimate | None:
     """Latest actual ARI grown at the average yearly growth of the last 3 years (design doc A6)."""
-    ari = history.dropna(subset=["ari"]).set_index("fiscal_year")["ari"]
+    ari = history.set_index("fiscal_year")["ari"]
+    ari = ari[ari > 0]  # an ARI of 0 means not reported: treat as missing (also drops NaN)
     if ari.empty:
         return None
     latest_year, latest = int(ari.index.max()), float(ari.iloc[-1])
