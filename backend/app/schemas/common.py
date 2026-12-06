@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-CheckStatus = Literal["pass", "near", "below", "check", "flag", "info", "no_data"]
+CheckStatus = Literal["pass", "below", "at_floor", "above", "check", "flag", "info", "no_data"]
 
 
 class CitationOut(BaseModel):

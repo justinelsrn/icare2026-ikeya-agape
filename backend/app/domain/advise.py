@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 
 from app.core import policy
+from app.domain.floor import floor_reading, floor_status
 from app.domain.formatting import pct, peso
 from app.schemas.advise import (
     Action,
@@ -69,15 +70,12 @@ def project_revenue(history: pd.DataFrame, fiscal_year: int) -> RevenueEstimate 
 def plan_checks(estimate: float, total: float, qrf: float | None) -> list[Check]:
     floor = estimate * policy.LDRRMF_FLOOR_PCT / 100
     share = total / estimate * 100
-    if share >= policy.LDRRMF_FLOOR_PCT:
-        floor_status, next_step = "pass", None
-    else:
-        floor_status = "near" if share >= policy.NEAR_FLOOR_PCT else "below"
-        next_step = f"Add {peso(floor - total)} to reach the 5% floor."
+    status = floor_status(share)
+    reading, next_step = floor_reading(status, share, max(floor - total, 0.0))
     checks = [
         Check(
-            id="P1", rule="At least 5% of estimated regular revenue", status=floor_status,
-            detail=f"Proposed {peso(total)} is {pct(share, 2)} of {peso(estimate)}.",
+            id="P1", rule="At least 5% of estimated regular revenue", status=status,
+            detail=f"Proposed {peso(total)} is {pct(share, 2)} of {peso(estimate)}: {reading}.",
             next_step=next_step, citation=RA10121,
         )
     ]

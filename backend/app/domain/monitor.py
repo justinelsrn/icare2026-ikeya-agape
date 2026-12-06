@@ -5,6 +5,7 @@ from typing import Any
 import pandas as pd
 
 from app.core import policy
+from app.domain.floor import floor_reading
 from app.domain.formatting import pct, peso
 from app.schemas.common import Check, CitationOut
 
@@ -16,11 +17,14 @@ def _floor_check(year: dict[str, Any]) -> Check:
     share, status = year["ldrrmf_share_ari_pct"], year["check_floor"]
     detail = (
         f"{year['fiscal_year']} LDRRMF of {peso(year['ldrrmf_approp'])} is {pct(share, 2)} "
-        f"of actual regular income ({peso(year['ari'])})."
+        f"of actual regular income ({peso(year['ari'])})"
     )
     next_step = None
-    if status in ("below", "near"):
-        next_step = f"Add {peso(year['floor_gap_pesos'])} to reach the 5% floor."
+    if status == "no_data":
+        detail += "."
+    else:
+        reading, next_step = floor_reading(status, share, year["floor_gap_pesos"])
+        detail += f": {reading}."
     return Check(
         id="M1", rule="At least 5% of regular revenue", status=status,
         detail=detail, next_step=next_step, citation=RA10121,

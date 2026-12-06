@@ -45,10 +45,11 @@ def _pct(numerator: pd.Series, denominator: pd.Series) -> pd.Series:
 
 
 def _floor_check(share: pd.Series) -> pd.Series:
+    """below (< 4.75%), at_floor (4.75-5.25%), above (> 5.25%) or no_data; same rule as app/domain/floor.py."""
     status = np.select(
-        [share >= cfg.LDRRMF_FLOOR_PCT, share >= cfg.NEAR_FLOOR_PCT, share.notna()],
-        ["pass", "near", "below"],
-        default="no_data",
+        [share.isna(), (share - cfg.LDRRMF_FLOOR_PCT).abs() <= cfg.AT_FLOOR_BAND_PP, share > cfg.LDRRMF_FLOOR_PCT],
+        ["no_data", "at_floor", "above"],
+        default="below",
     )
     return pd.Series(status, index=share.index)
 

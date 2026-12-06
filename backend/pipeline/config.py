@@ -29,11 +29,11 @@ EFFORT_WINDOW_YEARS = 3  # effort = average of the last 3 fiscal years
 
 # RA 10121 Sec. 21 rules and DSS thresholds (see design doc §2.2)
 LDRRMF_FLOOR_PCT = 5.0          # LDRRMF >= 5% of estimated regular revenue
-NEAR_FLOOR_PCT = 4.75           # 4.75-5% shows as "near"
+AT_FLOOR_BAND_PP = 0.25         # 4.75-5.25% shows as "at the floor"
 QRF_SHARE_PCT = 30.0            # QRF = 30% of LDRRMF
 QRF_TOLERANCE_PP = 0.5          # rounding tolerance for the 30% check
 IDLE_UTILIZATION_PCT = 50.0     # 70% fund spent below this share = idle-funds flag
-FLOOR_BUDGETING_BAND_PP = 0.25  # within +-0.25 pp of 5% ...
+FLOOR_BUDGETING_BAND_PP = AT_FLOOR_BAND_PP  # at the floor ...
 FLOOR_BUDGETING_MIN_YEARS = 3   # ... for 3+ consecutive years
 HIGH_GAP_THRESHOLD = 25         # gap > 25 = "high risk relative to spending effort among peers"
 ARI_QUINTILES = 5

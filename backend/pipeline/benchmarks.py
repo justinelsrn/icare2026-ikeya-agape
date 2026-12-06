@@ -5,6 +5,8 @@ Built from city and municipal rows only, so an LGU is always compared with LGUs 
 
 import pandas as pd
 
+from pipeline.config import LDRRMF_FLOOR_PCT
+
 AREA_LEVELS = {"province": "province", "region": "region", "peer_group": "peer_group"}
 
 
@@ -16,7 +18,8 @@ def _summarize(rows: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
         median_fund70_utilization_pct=("fund70_utilization_pct", "median"),
         median_qrf_utilization_pct=("qrf_utilization_pct", "median"),
         median_ldrrmf_approp=("ldrrmf_approp", "median"),
-        share_meeting_floor_pct=("check_floor", lambda s: (s == "pass").mean() * 100),
+        share_meeting_floor_pct=("ldrrmf_share_ari_pct", lambda s: (s >= LDRRMF_FLOOR_PCT).mean() * 100),
+        share_at_floor_pct=("check_floor", lambda s: (s == "at_floor").mean() * 100),
         share_idle_funds_pct=("flag_idle_funds", lambda s: s.mean() * 100),
         total_ldrrmf_approp=("ldrrmf_approp", "sum"),
         total_unspent=("unspent", "sum"),

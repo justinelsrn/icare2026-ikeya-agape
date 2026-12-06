@@ -11,8 +11,8 @@ from pipeline.config import (  # noqa: F401  (re-exported)
     HIGH_GAP_THRESHOLD,
     IDLE_UTILIZATION_PCT,
     LATEST_YEAR,
+    AT_FLOOR_BAND_PP,
     LDRRMF_FLOOR_PCT,
-    NEAR_FLOOR_PCT,
     QRF_SHARE_PCT,
     QRF_TOLERANCE_PP,
 )
@@ -57,7 +57,7 @@ ADVISORY_NOTE = (
 INCOME_BASE_NOTE = (
     "The 5% check uses Annual Regular Income as defined in the RA 11964 IRR: regular-source revenue actually "
     "realized, including the NTA, from the SRE submitted to BLGF. RA 10121 applies 5% to the estimate made at budget "
-    "time, so shares from 4.75% to 5% show as near rather than below. In the Improve tab, enter the Local Finance "
+    "time, so shares within 0.25 points of 5% (4.75% to 5.25%) show as at the floor. In the Improve tab, enter the Local Finance "
     "Committee's estimate."
 )
 EXPLORATORY_NOTE = (

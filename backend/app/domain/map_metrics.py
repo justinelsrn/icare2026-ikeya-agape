@@ -49,8 +49,8 @@ METRICS: dict[str, Metric] = {
     for m in [
         Metric(
             "compliance", "5% floor check", None,
-            "LDRRMF vs 5% of Annual Regular Income: 1 pass, 3 near (4.75-5%), 5 below.",
-            "check_floor", yearly=True, sources=FINANCE_SOURCES, class_map={"pass": 1, "near": 3, "below": 5},
+            "LDRRMF vs 5% of Annual Regular Income: 1 above (> 5.25%), 3 at the floor (4.75-5.25%), 5 below (< 4.75%).",
+            "check_floor", yearly=True, sources=FINANCE_SOURCES, class_map={"above": 1, "at_floor": 3, "below": 5},
         ),
         Metric(
             "ldrrmf_share", "Disaster-fund share", "% of regular income",

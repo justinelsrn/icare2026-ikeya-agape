@@ -34,7 +34,7 @@ def methodology() -> dict:
         "rules": [vars(policy.RA10121_SEC21), vars(policy.JMC_2013_1), vars(policy.LBM_ANNUAL), vars(policy.RA11964_IRR_ARI)],
         "thresholds": {
             "ldrrmf_floor_pct": policy.LDRRMF_FLOOR_PCT,
-            "near_floor_pct": policy.NEAR_FLOOR_PCT,
+            "at_floor_band_pp": policy.AT_FLOOR_BAND_PP,
             "qrf_share_pct": policy.QRF_SHARE_PCT,
             "idle_utilization_pct": policy.IDLE_UTILIZATION_PCT,
             "high_gap_threshold": policy.HIGH_GAP_THRESHOLD,

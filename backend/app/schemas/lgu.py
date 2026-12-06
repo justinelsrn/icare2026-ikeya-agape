@@ -63,6 +63,7 @@ class PeerComparison(BaseModel):
     median_qrf_utilization_pct: float | None
     median_ldrrmf_approp: float | None
     share_meeting_floor_pct: float | None
+    share_at_floor_pct: float | None
     share_idle_funds_pct: float | None
 
 
