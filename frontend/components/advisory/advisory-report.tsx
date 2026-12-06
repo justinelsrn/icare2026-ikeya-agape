@@ -3,7 +3,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { adviceSources, allocationBasisNote, INCOME_BASE_CAVEAT, revenueBasisText } from "@/components/advice/advice-parts";
+import {
+  adviceSources,
+  allocationBasisNote,
+  INCOME_BASE_CAVEAT,
+  optionHazardFact,
+  planHazardFacts,
+  revenueBasisText,
+} from "@/components/advice/advice-parts";
 import { effectParts, evidenceByType, SAKUNA_SOURCE } from "@/components/advice/evidence";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
 import { Button, buttonClasses, evidenceLabel, Icon } from "@/components/ui";
@@ -214,6 +221,11 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
   const hasEvidence = advice.interventions.some((o) => evidence.has(o.intervention_type));
   return (
     <Section n={4} title={interventionHeading(hazards)} className={styles.pageBreak}>
+      {planHazardFacts(advice.risk_basis).length ? (
+        <p className={styles.prose}>
+          <strong>Hazard here:</strong> {planHazardFacts(advice.risk_basis).join("; ")} (NOAH).
+        </p>
+      ) : null}
       {advice.interventions.length ? (
         <table className={styles.table}>
           <thead>
@@ -235,12 +247,13 @@ function Interventions({ advice, hazards, evidence }: { advice: AdviseResponse; 
           <tbody>
             {advice.interventions.map((o) => {
               const extra = extraHazards(o.hazards, hazards);
+              const fact = optionHazardFact(o.hazard_fact, advice.risk_basis);
               return (
                 <tr key={o.intervention_type}>
                   <td>
                     {o.intervention_type}
                     {extra ? ` (${extra})` : null}
-                    {o.hazard_fact ? <span className={styles.secondary}>{o.hazard_fact}</span> : null}
+                    {fact ? <span className={styles.secondary}>{fact}</span> : null}
                   </td>
                   <td className={styles.num}>{pesoShort(o.cost_median)}</td>
                   <td className={styles.num}>

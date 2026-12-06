@@ -112,6 +112,17 @@ export function allocationBasisNote(advice: Pick<AdviseResponse, "risk_basis">):
 
 /* ---------- Risk basis ---------- */
 
+/** Facts for the hazards in the plan, e.g. "16% of residents live in medium or high 100-year flood zones". */
+export function planHazardFacts(basis: RiskBasis): string[] {
+  const used = new Set(basis.hazards_used);
+  return basis.hazards.filter((r) => used.has(r.hazard)).map((r) => r.fact);
+}
+
+/** An option's hazard fact, only when it adds something to the plan's hazard facts (stated once above the list). */
+export function optionHazardFact(fact: string | null, basis: RiskBasis): string | null {
+  return fact && !planHazardFacts(basis).includes(fact) ? fact : null;
+}
+
 /** The hazard readings and vulnerability class that set the hazards ticked and the 70% split. */
 export function RiskBasisSummary({ basis }: { basis: RiskBasis }) {
   const used = new Set(basis.hazards_used);

@@ -9,6 +9,7 @@ import {
   allocationBasisNote,
   FIT_TO_CARD,
   hazardList,
+  optionHazardFact,
   KEY_LIMITATIONS,
   PlanChecks,
   revenueBasisText,
@@ -48,7 +49,7 @@ function InterventionList({ advice }: { advice: AdviseResponse }) {
             costP75={o.cost_p75}
             projects={o.n_projects}
             peerProjects={o.peer_projects_last_5y}
-            hazardFact={o.hazard_fact}
+            hazardFact={optionHazardFact(o.hazard_fact, advice.risk_basis)}
             fit={FIT_TO_CARD[o.fit]}
             verdict={item?.verdict}
             onEvidence={item ? () => setOpenType(o.intervention_type) : undefined}
