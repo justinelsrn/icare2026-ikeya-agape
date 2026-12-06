@@ -1,8 +1,251 @@
 /** Response shapes mirrored from backend/app/schemas. Keep the two in sync when an endpoint changes. */
 
+import type { Topology } from "topojson-specification";
+
+/* ---------- common.py ---------- */
+
+/** Rule-check outcome. `check` = split needs a look, `flag` = idle funds, `info` = for review. */
+export type CheckStatus = "pass" | "near" | "below" | "check" | "flag" | "info" | "no_data";
+
+export interface Citation {
+  code: string;
+  text: string;
+}
+
+export interface Check {
+  id: string;
+  rule: string;
+  status: CheckStatus;
+  detail: string;
+  next_step: string | null;
+  citation: Citation | null;
+}
+
+export interface Source {
+  name: string;
+  url: string | null;
+  license: string | null;
+}
+
+/* ---------- health.py ---------- */
+
 export interface HealthResponse {
-  status: "ok";
+  status: string;
   version: string;
   environment: string;
   tables_loaded: string[];
+}
+
+/* ---------- lgu.py ---------- */
+
+export interface LguSummary {
+  psgc: string;
+  name: string;
+  province: string;
+  region: string;
+  lgu_type: string | null;
+  peer_group: string | null;
+}
+
+/** 1–5, 5 = most concern; null = not assessed (hazard, exposure and risk cover the NCR pilot only). */
+export type ScoreClassValue = number | null;
+
+export interface ScoreClasses {
+  risk: ScoreClassValue;
+  hazard: ScoreClassValue;
+  exposure: ScoreClassValue;
+  vulnerability: ScoreClassValue;
+}
+
+export interface LguHeader extends LguSummary {
+  income_class_2020: string | null;
+  population_2020: number | null;
+  is_ncr: boolean;
+  classes: ScoreClasses;
+  /** Need minus effort, -100 to 100. Exploratory indicator. */
+  gap_score: number | null;
+}
+
+export interface FinanceYear {
+  fiscal_year: number;
+  ari: number | null;
+  ldrrmf_approp: number | null;
+  ldrrmf_spent: number | null;
+  fund70_approp: number | null;
+  fund70_spent: number | null;
+  qrf_approp: number | null;
+  qrf_spent: number | null;
+  ldrrmf_share_ari_pct: number | null;
+  qrf_share_pct: number | null;
+  fund70_utilization_pct: number | null;
+  qrf_utilization_pct: number | null;
+  unspent: number | null;
+  check_floor: string;
+  check_qrf: string;
+  flag_idle_funds: boolean;
+  flag_floor_budgeting: boolean;
+}
+
+export type ComparisonLevel = "peer_group" | "province" | "region" | "national";
+
+export interface PeerComparison {
+  level: ComparisonLevel;
+  area: string;
+  fiscal_year: number;
+  n_lgus: number;
+  median_share_ari_pct: number | null;
+  median_fund70_utilization_pct: number | null;
+  median_qrf_utilization_pct: number | null;
+  median_ldrrmf_approp: number | null;
+  share_meeting_floor_pct: number | null;
+  share_idle_funds_pct: number | null;
+}
+
+export interface MonitorResponse {
+  lgu: LguSummary;
+  latest_year: number;
+  history: FinanceYear[];
+  checks: Check[];
+  comparisons: PeerComparison[];
+  notes: string[];
+  sources: Source[];
+}
+
+export interface ScoreItem {
+  key: string;
+  label: string;
+  value: number | null;
+  unit: string | null;
+  /** National quintile of the raw value (1 = lowest), where one exists. */
+  score_1_to_5: number | null;
+}
+
+export interface ProjectYear {
+  completion_year: number;
+  n_projects: number;
+  total_cost: number;
+}
+
+export interface EvaluateResponse {
+  lgu: LguSummary;
+  risk_assessed: boolean;
+  risk_class: ScoreClassValue;
+  hazard_class: ScoreClassValue;
+  exposure_class: ScoreClassValue;
+  vulnerability_class: ScoreClassValue;
+  sensitivity_class: ScoreClassValue;
+  adaptive_capacity_class: ScoreClassValue;
+  hazard: ScoreItem[];
+  exposure: ScoreItem[];
+  sensitivity: ScoreItem[];
+  adaptive_capacity: ScoreItem[];
+  comparison_set: string | null;
+  need_basis: string | null;
+  need_score: number | null;
+  effort_score: number | null;
+  gap_score: number | null;
+  high_gap: boolean;
+  projects_by_year: ProjectYear[];
+  notes: string[];
+  sources: Source[];
+}
+
+/* ---------- map.py ---------- */
+
+export interface MetricInfo {
+  key: string;
+  label: string;
+  unit: string | null;
+  description: string;
+  /** "ncr" metrics exist only for the 17 NCR LGUs (pilot). */
+  coverage: "all" | "ncr";
+  /** Selectable fiscal years; empty for metrics that do not change by year. */
+  years: number[];
+  sources: Source[];
+}
+
+export interface MetricValue {
+  psgc: string;
+  value: number | null;
+  score_class: ScoreClassValue;
+}
+
+export interface MapMetricResponse {
+  metric: MetricInfo;
+  year: number | null;
+  /** LGUs per class "1".."5" plus "not_assessed", for the legend. */
+  class_counts: Record<string, number>;
+  values: MetricValue[];
+}
+
+/** GET /map/boundaries: simplified municipal boundaries, one `adm3` object keyed by `psgc`. */
+export type BoundariesTopology = Topology;
+
+export interface BoundaryProperties {
+  psgc: string;
+  name: string;
+  province: string;
+  adm3_pcode: string;
+}
+
+/* ---------- advise.py ---------- */
+
+export type Hazard = "flood" | "landslide" | "storm_surge";
+export type FitLabel = "fits_ldrrmf" | "needs_co_financing" | "national_scale";
+
+export interface AdviseRequest {
+  psgc: string;
+  fiscal_year?: number;
+  est_regular_revenue?: number | null;
+  proposed_total?: number | null;
+  proposed_qrf?: number | null;
+  hazards?: Hazard[];
+  trust_fund_balance?: number | null;
+}
+
+export interface AllocationLine {
+  area: string;
+  share_pct: number;
+  amount: number;
+}
+
+export interface InterventionOption {
+  intervention_type: string;
+  hazards: string[];
+  n_projects: number;
+  cost_p25: number;
+  cost_median: number;
+  cost_p75: number;
+  fit: FitLabel;
+  fit_label: string;
+  peer_projects_last_5y: number;
+}
+
+export interface NonStructuralOption {
+  item: string;
+  thematic_area: string;
+  citation: Citation;
+}
+
+export interface Action {
+  text: string;
+  citation: Citation | null;
+}
+
+export interface AdviseResponse {
+  psgc: string;
+  name: string;
+  fiscal_year: number;
+  est_regular_revenue: number;
+  revenue_is_projection: boolean;
+  floor_amount: number;
+  proposed_total: number;
+  checks: Check[];
+  recommended_total: number;
+  allocation: AllocationLine[];
+  allocation_template: string;
+  interventions: InterventionOption[];
+  non_structural: NonStructuralOption[];
+  actions: Action[];
+  notes: string[];
 }

@@ -1,5 +1,17 @@
 import { API_BASE_URL } from "./config";
-import type { HealthResponse } from "./types";
+import type {
+  AdviseRequest,
+  AdviseResponse,
+  BoundariesTopology,
+  EvaluateResponse,
+  HealthResponse,
+  LguHeader,
+  LguSummary,
+  MapMetricResponse,
+  MetricInfo,
+  MonitorResponse,
+  PeerComparison,
+} from "./types";
 
 /** Raised for non-2xx responses so callers can show the backend's error message. */
 export class ApiError extends Error {
@@ -13,30 +25,57 @@ export class ApiError extends Error {
 }
 
 type QueryValue = string | number | boolean | null | undefined;
+type RequestOptions = Omit<RequestInit, "body"> & { query?: Record<string, QueryValue>; json?: unknown };
 
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
   const url = new URL(`${API_BASE_URL}${path}`);
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value != null) url.searchParams.set(key, String(value));
+    if (value != null && value !== "") url.searchParams.set(key, String(value));
   }
   return url.toString();
 }
 
-async function request<T>(path: string, init: RequestInit & { query?: Record<string, QueryValue> } = {}): Promise<T> {
-  const { query, headers, ...rest } = init;
+/** FastAPI sends `detail` as a string for our errors and as a list for request-validation errors. */
+function errorMessage(detail: unknown, fallback: string): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return detail.map((d) => d?.msg ?? String(d)).join("; ");
+  return fallback;
+}
+
+async function request<T>(path: string, { query, json, headers, ...init }: RequestOptions = {}): Promise<T> {
   const response = await fetch(buildUrl(path, query), {
-    ...rest,
-    headers: { Accept: "application/json", ...(rest.body ? { "Content-Type": "application/json" } : {}), ...headers },
+    ...init,
+    body: json === undefined ? undefined : JSON.stringify(json),
+    headers: { Accept: "application/json", ...(json === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
   });
   if (!response.ok) {
-    // FastAPI puts the message in `detail`; fall back to the status text.
     const body = await response.json().catch(() => null);
-    throw new ApiError(response.status, body?.detail ?? response.statusText);
+    throw new ApiError(response.status, errorMessage(body?.detail, response.statusText || `HTTP ${response.status}`));
   }
   return response.json() as Promise<T>;
 }
 
-/** One typed function per endpoint; P2 adds monitor, evaluate, advise, interventions, map metrics. */
+const encode = encodeURIComponent;
+
+/** One typed function per backend endpoint. `init` passes through to fetch (e.g. an AbortSignal). */
 export const api = {
   health: (init?: RequestInit) => request<HealthResponse>("/health", init),
+
+  /* LGUs */
+  searchLgus: (params: { q?: string; province?: string; limit?: number }, init?: RequestInit) =>
+    request<LguSummary[]>("/lgus", { ...init, query: params }),
+  lgu: (psgc: string, init?: RequestInit) => request<LguHeader>(`/lgus/${encode(psgc)}`, init),
+  monitor: (psgc: string, init?: RequestInit) => request<MonitorResponse>(`/lgus/${encode(psgc)}/monitor`, init),
+  evaluate: (psgc: string, init?: RequestInit) => request<EvaluateResponse>(`/lgus/${encode(psgc)}/evaluate`, init),
+
+  /* Map */
+  mapMetrics: (init?: RequestInit) => request<MetricInfo[]>("/map/metrics", init),
+  mapMetric: (metric: string, year?: number | null, init?: RequestInit) =>
+    request<MapMetricResponse>(`/map/metrics/${encode(metric)}`, { ...init, query: { year } }),
+  boundaries: (init?: RequestInit) => request<BoundariesTopology>("/map/boundaries", init),
+
+  /* Advise and reference data */
+  advise: (body: AdviseRequest, init?: RequestInit) => request<AdviseResponse>("/advise", { ...init, method: "POST", json: body }),
+  benchmarks: (params: { level?: PeerComparison["level"]; area?: string }, init?: RequestInit) =>
+    request<PeerComparison[]>("/benchmarks", { ...init, query: params }),
 };

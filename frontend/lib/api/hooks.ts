@@ -1,0 +1,55 @@
+"use client";
+
+/* SWR hooks over `api`: one cache entry per endpoint + arguments, deduplicated across components,
+   so the panel header, the map tooltip and the sheet can all ask for the same LGU without refetching.
+   A `null` key skips the request (e.g. no LGU selected). */
+
+import useSWR, { type SWRConfiguration } from "swr";
+import useSWRImmutable from "swr/immutable";
+import { feature } from "topojson-client";
+import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+
+import { api } from "./client";
+import type { BoundaryProperties } from "./types";
+
+export type BoundaryCollection = FeatureCollection<Polygon | MultiPolygon, BoundaryProperties>;
+
+// Data is rebuilt by the pipeline, not live: no refetch on focus.
+const STATIC: SWRConfiguration = { revalidateOnFocus: false };
+// Keep showing the previous result while the next one loads (map colours, search list) instead of flashing empty.
+const SMOOTH: SWRConfiguration = { ...STATIC, keepPreviousData: true };
+
+/** Municipal boundaries as GeoJSON (converted once from the ~2.5 MB TopoJSON and cached for the session). */
+export function useBoundaries() {
+  return useSWRImmutable("map/boundaries", async (): Promise<BoundaryCollection> => {
+    const topology = await api.boundaries();
+    const [objectName] = Object.keys(topology.objects);
+    return feature(topology, topology.objects[objectName]) as BoundaryCollection;
+  });
+}
+
+export function useMapMetrics() {
+  return useSWRImmutable("map/metrics", () => api.mapMetrics());
+}
+
+/** Values for one metric; `year` only for yearly metrics (null = the API's default). */
+export function useMapMetric(metric: string | null, year: number | null) {
+  return useSWR(metric ? ["map/metric", metric, year] : null, () => api.mapMetric(metric!, year), SMOOTH);
+}
+
+export function useLguSearch(query: string, limit = 10) {
+  const q = query.trim();
+  return useSWR(q.length >= 2 ? ["lgus/search", q, limit] : null, () => api.searchLgus({ q, limit }), SMOOTH);
+}
+
+export function useLgu(psgc: string | null) {
+  return useSWR(psgc ? ["lgu", psgc] : null, () => api.lgu(psgc!), STATIC);
+}
+
+export function useMonitor(psgc: string | null) {
+  return useSWR(psgc ? ["lgu/monitor", psgc] : null, () => api.monitor(psgc!), STATIC);
+}
+
+export function useEvaluate(psgc: string | null) {
+  return useSWR(psgc ? ["lgu/evaluate", psgc] : null, () => api.evaluate(psgc!), STATIC);
+}
