@@ -73,9 +73,10 @@ class HazardReading:
     def fact(self) -> str:
         """E.g. '41% of residents live in medium or high 100-year flood zones'."""
         zone = f"medium or high {LAYER_LABELS.get(self.layer, self.layer)} zones"
+        share = "under 1%" if 0 < self.medhigh_pct < 1 else pct(self.medhigh_pct, 0)
         if self.measure == "people":
-            return f"{pct(self.medhigh_pct, 0)} of residents live in {zone}"
-        return f"{pct(self.medhigh_pct, 0)} of land is in {zone}"
+            return f"{share} of residents live in {zone}"
+        return f"{share} of land is in {zone}"
 
 
 @dataclass(frozen=True)
@@ -100,6 +101,12 @@ class RiskBasis:
     adaptive_capacity_class: int | None
     risk_class: int | None
     split: Split
+
+
+def reading_for(basis: "RiskBasis", hazards: list[str]) -> HazardReading | None:
+    """The worst reading among `hazards` (e.g. the hazards an intervention addresses)."""
+    readings = [r for r in basis.readings if r.hazard in hazards]
+    return max(readings, key=lambda r: (r.hazard_class, r.medhigh_pct), default=None)
 
 
 def hazard_class(medhigh_pct: float) -> int:

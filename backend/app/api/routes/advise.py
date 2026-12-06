@@ -31,7 +31,7 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
     peers = set(repo.lgus.loc[repo.lgus["comparison_set"] == lgu.get("comparison_set"), "psgc"])
     peer_projects = adv.peer_projects(repo.all_projects(), peers, request.fiscal_year)
     costs = repo.intervention_costs()
-    options = adv.interventions(costs, basis.hazards_used, mitigation_budget, peer_projects)
+    options = adv.interventions(costs, basis, mitigation_budget, peer_projects)
     price_basis, price_url = adv.cost_price_basis(costs)
     latest = row_to_dict(history.iloc[-1]) if not history.empty else None
 
@@ -56,7 +56,7 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
         interventions=options,
         cost_price_basis=price_basis,
         cost_price_source_url=price_url,
-        non_structural=adv.non_structural(),
-        actions=adv.actions(checks, latest, options, request.trust_fund_balance),
+        non_structural=adv.non_structural(basis, lgu),
+        actions=adv.actions(checks, latest, options, request.trust_fund_balance, basis),
         notes=notes,
     )

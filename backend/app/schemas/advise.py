@@ -36,12 +36,16 @@ class InterventionOption(BaseModel):
     fit: FitLabel
     fit_label: str
     peer_projects_last_5y: int
+    hazard_class: int | None = Field(description="This LGU's worst NOAH class among the hazards the option addresses")
+    hazard_fact: str | None = Field(description="E.g. '22% of land is in medium or high landslide zones'")
 
 
 class NonStructuralOption(BaseModel):
     item: str
     thematic_area: str
     citation: CitationOut
+    priority: bool
+    reason: str | None = Field(description="Why it is a priority here, from the risk basis or vulnerability indicators")
 
 
 class HazardReadingOut(BaseModel):

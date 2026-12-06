@@ -13,6 +13,7 @@ from app.domain import risk_basis
 from app.domain.floor import floor_reading, floor_status
 from app.domain.formatting import pct, peso
 from app.domain.monitor import reported_zero_spending
+from app.domain.priorities import rank_non_structural
 from app.schemas.advise import (
     Action,
     AdviseRequest,
@@ -36,15 +37,6 @@ FIT_LABELS = {
     "national_scale": "National scale: coordinate with the DPWH District Engineering Office or NDRRM Fund",
 }
 
-# Non-structural items from eligible-use guidance. No peso amounts: there is no open cost data (design doc A8).
-NON_STRUCTURAL = [
-    ("Community early warning system (sirens, radios, SMS alerts)", "Preparedness"),
-    ("Evacuation centre readiness and prepositioned relief goods", "Preparedness"),
-    ("Contingency plans and annual drills", "Preparedness"),
-    ("Local hazard and risk mapping", "Prevention and mitigation"),
-    ("Risk transfer (insurance of public assets)", "Prevention and mitigation"),
-    ("Training of barangay DRRM committees and responders", "Preparedness"),
-]
 MIN_ACTIONS = 3
 MAX_ACTIONS = 5
 PEER_LOOKBACK_YEARS = 5
@@ -138,8 +130,13 @@ def cost_price_basis(costs: pd.DataFrame) -> tuple[str, str | None]:
     return str(costs["price_basis"].iloc[0]), (str(url) if url else None)
 
 def interventions(
-    costs: pd.DataFrame, hazards: list[str], mitigation_budget: float, peer_projects: pd.DataFrame
+    costs: pd.DataFrame,
+    basis: risk_basis.RiskBasis,
+    mitigation_budget: float,
+    peer_projects: pd.DataFrame,
 ) -> list[InterventionOption]:
+    """Options for the plan's hazards: those that fit the budget first, then the LGU's worst hazard, then cost."""
+    hazards = basis.hazards_used
     peer_counts = peer_projects["intervention_type"].value_counts()
     options = []
     for row in costs.itertuples(index=False):
@@ -147,20 +144,29 @@ def interventions(
         if not set(row_hazards) & set(hazards):
             continue
         fit = _fit(row.cost_p25, mitigation_budget)
+        reading = risk_basis.reading_for(basis, row_hazards)
         options.append(
             InterventionOption(
                 intervention_type=row.intervention_type, hazards=row_hazards, n_projects=int(row.n_projects),
                 cost_p25=float(row.cost_p25), cost_median=float(row.cost_median), cost_p75=float(row.cost_p75),
                 fit=fit, fit_label=FIT_LABELS[fit],
                 peer_projects_last_5y=int(peer_counts.get(row.intervention_type, 0)),
+                hazard_class=reading.hazard_class if reading else None,
+                hazard_fact=reading.fact if reading else None,
             )
         )
     fit_order = {"fits_ldrrmf": 0, "needs_co_financing": 1, "national_scale": 2}
-    return sorted(options, key=lambda o: (fit_order[o.fit], o.cost_median))
+    return sorted(options, key=lambda o: (fit_order[o.fit], -(o.hazard_class or 0), o.cost_median))
 
 
-def non_structural() -> list[NonStructuralOption]:
-    return [NonStructuralOption(item=item, thematic_area=area, citation=JMC) for item, area in NON_STRUCTURAL]
+def non_structural(basis: risk_basis.RiskBasis, lgu: dict[str, Any]) -> list[NonStructuralOption]:
+    return [
+        NonStructuralOption(
+            item=p.item, thematic_area=p.thematic_area, citation=JMC, priority=p.reason is not None,
+            reason=(p.reason[0].upper() + p.reason[1:] + ".") if p.reason else None,
+        )
+        for p in rank_non_structural(basis, lgu)
+    ]
 
 
 def peer_projects(all_projects: pd.DataFrame, peer_psgcs: set[str], fiscal_year: int) -> pd.DataFrame:
@@ -169,7 +175,11 @@ def peer_projects(all_projects: pd.DataFrame, peer_psgcs: set[str], fiscal_year:
 
 
 def actions(
-    checks: list[Check], latest: dict[str, Any] | None, options: list[InterventionOption], trust_fund: float | None
+    checks: list[Check],
+    latest: dict[str, Any] | None,
+    options: list[InterventionOption],
+    trust_fund: float | None,
+    basis: risk_basis.RiskBasis,
 ) -> list[Action]:
     """3-5 short sentences, each with its legal basis: the checks, flags and best-fitting intervention first,
     then standing good-practice steps until there are at least three."""
@@ -205,6 +215,16 @@ def actions(
             )
         )
     fitting = [o for o in options if o.fit == "fits_ldrrmf"]
+    if not fitting and options and basis.split.band == "high" and basis.driver:
+        result.append(
+            Action(
+                text=(
+                    f"{basis.driver.fact[0].upper()}{basis.driver.fact[1:]}, but no DPWH-scale work fits the mitigation "
+                    "budget: request co-financing from the province, DPWH or the NDRRM Fund."
+                ),
+                citation=JMC_MITIGATION,
+            )
+        )
     if fitting:
         o = fitting[0]
         result.append(
