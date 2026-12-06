@@ -1,6 +1,6 @@
 /* Null-safe number formatting for panels. Missing values always render as "—". */
 
-import { compactPHP } from "@/lib/design/tokens";
+import { compactPHP, PHP } from "@/lib/design/tokens";
 
 export const MISSING = "—";
 
@@ -8,6 +8,11 @@ const integer = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 });
 
 export function formatPHP(value: number | null | undefined): string {
   return value == null ? MISSING : compactPHP(value);
+}
+
+/** Full peso amount for the printed advisory, e.g. "₱1,065,770,783". */
+export function formatPHPFull(value: number | null | undefined): string {
+  return value == null ? MISSING : PHP.format(value);
 }
 
 export function formatPct(value: number | null | undefined, digits = 1): string {

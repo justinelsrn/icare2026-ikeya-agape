@@ -9,6 +9,7 @@ import useSWRImmutable from "swr/immutable";
 import { feature } from "topojson-client";
 import type { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 
+import { fetchPlanAdvice, planInputsToSearchParams, type PlanInputs } from "@/lib/plan";
 import { api } from "./client";
 import type { BoundaryProperties } from "./types";
 
@@ -52,4 +53,21 @@ export function useMonitor(psgc: string | null) {
 
 export function useEvaluate(psgc: string | null) {
   return useSWR(psgc ? ["lgu/evaluate", psgc] : null, () => api.evaluate(psgc!), STATIC);
+}
+
+/** The API's revenue projection for a fiscal year (the plan form's default revenue); null year skips the request. */
+export function useRevenueProjection(psgc: string | null, fiscalYear: number | null) {
+  return useSWR(
+    psgc && fiscalYear ? ["advise/projection", psgc, fiscalYear] : null,
+    async () => (await api.advise({ psgc: psgc!, fiscal_year: fiscalYear! })).est_regular_revenue,
+    { ...STATIC, shouldRetryOnError: false },
+  );
+}
+
+/** POST /advise for a plan. Keyed by the inputs, so the same plan is not re-sent; the last result stays while the next loads. */
+export function useAdvice(psgc: string | null, inputs: PlanInputs) {
+  return useSWR(psgc ? ["advise", psgc, planInputsToSearchParams(inputs).toString()] : null, () => fetchPlanAdvice(psgc!, inputs), {
+    ...SMOOTH,
+    shouldRetryOnError: false, // 404 / 422 are answers, not outages
+  });
 }
