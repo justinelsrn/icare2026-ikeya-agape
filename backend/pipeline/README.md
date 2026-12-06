@@ -1,0 +1,37 @@
+# Data pipeline (P1)
+
+Builds the tables in `backend/data/processed/` that the API loads at startup. `backend/data/` is
+gitignored, so run this once after cloning (inputs: the starter data in `data/` and `hazard/Boundaries`).
+
+```
+cd backend
+pip install -r requirements-pipeline.txt
+python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../hazard/Boundaries
+```
+
+| Output | Grain | What it holds |
+|---|---|---|
+| `lgus.parquet` | 1,634 cities and municipalities | PSGC, names, map code, peer group, vulnerability (all), hazard / exposure / risk (NCR), need, effort and gap scores |
+| `lgu_finance.parquet` | LGU × year, 2018–2025 | LDRRMF 70% fund and QRF (appropriated, spent), ARI, shares, utilization, checks M1–M5 |
+| `finance_benchmarks.parquet` | level × area × year | medians and totals by province, region, peer group and nation, for comparison |
+| `intervention_costs.parquet` | intervention type | DPWH flood-control cost quartiles (P25 / median / P75) |
+| `lgu_projects.parquet` | project | flood-control projects placed in towns by DPWH coordinates (no contractor names) |
+| `lgu_crosswalk.parquet/.csv` | BLGF spelling | BLGF province + LGU name → PSGC, with the match method |
+| `boundaries.topojson` | shape | simplified municipal boundaries keyed by PSGC (~2.5 MB) |
+
+## Key decisions
+
+- **Join:** BLGF has no PSGC, so names are normalized (`names.py`) and matched by province, then by alias
+  province (renamed or split provinces such as Maguindanao), then by a nationally unique name. All 2,196
+  spellings match; `match_method` records how.
+- **Map codes:** matched by province and name first, because boundary codes for the Maguindanao split
+  differ from both census codes and PSGC. The 8 BARMM Special Geographic Area shapes have no BLGF data.
+- **5% rule base (known limitation):** same-year *actual* ARI. The law uses *estimated* regular revenue,
+  which no open dataset publishes per LGU, so `check_floor` and `floor_gap_pesos` measure the budget against
+  income actually collected, not the estimate used when the budget was adopted. Treat them as indicators;
+  the Improve tab lets users enter their own estimate.
+- **Peer group:** LGU type × quintile of latest ARI (income class is blank from 2023).
+- **Gap:** need (risk in NCR, vulnerability elsewhere) minus effort (LDRRMF share of income and 70%-fund
+  use, 2023–2025 averages), both as percentile ranks in the comparison set. Exploratory indicator only.
+- **Scope:** cities and municipalities only. Provincial governments' own LDRRMF is excluded, so national
+  unspent totals here (₱21–28B a year since 2022) are lower than all-LGU totals (₱27–35B).

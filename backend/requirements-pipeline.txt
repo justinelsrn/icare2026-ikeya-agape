@@ -1,0 +1,7 @@
+# Extra packages for the offline data pipeline (python -m pipeline.run). The API does not need them.
+# mapshaper (Node) is also used, via npx, to simplify boundaries.
+-r requirements.txt
+geopandas>=1.1
+pyogrio>=0.11
+shapely>=2.1
+openpyxl>=3.1   # legacy scripts read PSA Excel files
