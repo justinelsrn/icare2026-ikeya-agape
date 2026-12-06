@@ -1,0 +1,34 @@
+/* Null-safe number formatting for panels. Missing values always render as "—". */
+
+import { compactPHP } from "@/lib/design/tokens";
+
+export const MISSING = "—";
+
+const integer = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 });
+
+export function formatPHP(value: number | null | undefined): string {
+  return value == null ? MISSING : compactPHP(value);
+}
+
+export function formatPct(value: number | null | undefined, digits = 1): string {
+  return value == null ? MISSING : `${value.toFixed(digits)}%`;
+}
+
+export function formatInteger(value: number | null | undefined): string {
+  return value == null ? MISSING : integer.format(Math.round(value));
+}
+
+/** Signed score, e.g. "+2.9" / "-3.6". */
+export function formatSigned(value: number | null | undefined, digits = 1): string {
+  return value == null ? MISSING : `${value > 0 ? "+" : ""}${value.toFixed(digits)}`;
+}
+
+/** An indicator value with its unit as sent by the API ("%", "% of land", "persons", "PHP", "per 100"). */
+export function formatWithUnit(value: number | null | undefined, unit: string | null): string {
+  if (value == null) return MISSING;
+  if (!unit) return value.toFixed(1);
+  if (unit === "PHP") return compactPHP(value);
+  if (unit === "persons") return `${formatInteger(value)} persons`;
+  if (unit.startsWith("%")) return `${value.toFixed(1)}${unit}`;
+  return `${value.toFixed(1)} ${unit}`;
+}
