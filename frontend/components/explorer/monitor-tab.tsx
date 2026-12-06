@@ -10,7 +10,7 @@ import {
   type LineSeries,
 } from "@/components/ui";
 import { useMonitor, usePolicy } from "@/lib/api/hooks";
-import type { ComparisonLevel, MonitorResponse, PeerComparison } from "@/lib/api/types";
+import type { ComparisonLevel, FinanceYear, MonitorResponse, PeerComparison } from "@/lib/api/types";
 import { checkDisplay } from "@/lib/checks";
 import { formatPct, formatPHP } from "@/lib/format";
 import { toSourceCaption } from "./sources";
@@ -43,6 +43,11 @@ function trendSeries(data: MonitorResponse, years: number[], lguField: YearlyFie
   return [lgu, ...medians];
 }
 
+
+/** Spending reported as exactly ₱0 against a positive appropriation: possibly a reporting gap (API checks say so). */
+function reportedZeroSpending(year: FinanceYear) {
+  return year.fund70_spent === 0 && (year.fund70_approp ?? 0) > 0;
+}
 
 /**
  * MONITOR: figures and rule checks M1–M5 for the map's fiscal year (the latest year when the metric has none),
@@ -84,7 +89,11 @@ export function MonitorTab({ psgc, year }: { psgc: string; year: number | null }
               <StatTile
                 label="70% fund spent"
                 value={formatPct(selected.fund70_utilization_pct, 0)}
-                hint={`${formatPHP(selected.fund70_spent)} of ${formatPHP(selected.fund70_approp)}`}
+                hint={
+                  reportedZeroSpending(selected)
+                    ? `₱0 reported to BLGF (of ${formatPHP(selected.fund70_approp)})`
+                    : `${formatPHP(selected.fund70_spent)} of ${formatPHP(selected.fund70_approp)}`
+                }
               />
             </div>
           </PanelSection>
