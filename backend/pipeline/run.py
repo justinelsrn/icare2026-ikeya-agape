@@ -6,6 +6,7 @@ from . import config as cfg
 from .benchmarks import build_benchmarks
 from .boundaries import export_topojson, load_boundaries, resolve_boundary_codes
 from .crosswalk import PsgcIndex, build_crosswalk
+from .evidence import build_impact_estimates, build_lgu_impacts, load_outcomes, load_treatments
 from .finance import build_profile, city_or_municipality_rows, load_ari, load_ldrrmf
 from .interventions import build_cost_table, load_projects, locate_projects
 from .scores import assign_peer_groups, attach_ncr_hazard, compute_gap, load_master
@@ -42,6 +43,11 @@ def main() -> None:
     projects = load_projects()
     _write(build_cost_table(projects), "intervention_costs")
     _write(locate_projects(projects, boundaries, lgus), "lgu_projects")
+
+    print("Impact evidence (sakuna DROMIC x DPWH completions)")
+    outcomes, completions = load_outcomes(lgus), load_treatments(boundaries, lgus)
+    _write(build_impact_estimates(outcomes, completions), "impact_estimates")
+    _write(build_lgu_impacts(outcomes, completions), "lgu_impacts")
 
     print("Boundaries")
     size = export_topojson(boundaries, lgus, cfg.OUTPUT_DIR / "boundaries.topojson")
