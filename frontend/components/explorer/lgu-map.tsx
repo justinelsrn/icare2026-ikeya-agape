@@ -65,16 +65,24 @@ function tooltipText(metric: MetricInfo, value: MetricValue | undefined, bandLab
   return { classText, valueText: formatMetricValue(metric, value?.value ?? null) };
 }
 
+/** Seas that border the Philippines; their labels sit outside the outline but are kept. */
+const KEPT_SEA_LABELS = ["Philippine Sea", "Celebes Sea"];
+
 /**
  * Hides basemap labels (places, seas, roads) outside the Philippines by adding a `within` test to every symbol
  * layer's filter. Our own layers are added later and stay untouched. The basemap's filters are all expressions,
  * so they can be combined with `all`; a legacy-syntax filter would make MapLibre reject the combined one.
+ * The Philippine Sea and Celebes Sea labels sit outside the outline but are kept, matched by English name.
  */
 function restrictBasemapLabelsToPhilippines(map: MapLibreMap) {
-  const inPhilippines: FilterSpecification = ["within", PHILIPPINES_LABEL_AREA];
+  const keepLabel = [
+    "any",
+    ["within", PHILIPPINES_LABEL_AREA],
+    ["match", ["get", "name_en"], KEPT_SEA_LABELS, true, false],
+  ] as FilterSpecification;
   for (const layer of map.getStyle().layers) {
     if (layer.type !== "symbol") continue;
-    map.setFilter(layer.id, layer.filter ? (["all", layer.filter, inPhilippines] as FilterSpecification) : inPhilippines);
+    map.setFilter(layer.id, layer.filter ? (["all", layer.filter, keepLabel] as FilterSpecification) : keepLabel);
   }
 }
 
