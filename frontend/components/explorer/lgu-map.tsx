@@ -17,7 +17,7 @@ import type { BoundaryCollection } from "@/lib/api/hooks";
 import type { MetricInfo, MetricValue } from "@/lib/api/types";
 import { featureBounds } from "@/lib/geo";
 import { SCALE_COLORS, type ScaleClass } from "@/lib/design/tokens";
-import { classLabelsFor, formatMetricValue, NCR_BOUNDS, PHILIPPINES_BOUNDS } from "@/lib/metrics";
+import { classLabelsFor, fifthLabelFor, formatMetricValue, NCR_BOUNDS, PHILIPPINES_BOUNDS } from "@/lib/metrics";
 
 // MapLibre finds its worker next to its own module file, which the bundler moves; point it at the emitted asset.
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
@@ -47,11 +47,14 @@ function fillColorExpression(values: MetricValue[] | undefined): ExpressionSpeci
   return ["match", ["get", "psgc"], ...branches, SCALE_COLORS.na] as unknown as ExpressionSpecification;
 }
 
-/** Tooltip wording: renamed classes (above / at the floor / below) stand alone; other metrics add the value with its unit. */
+/**
+ * Tooltip wording: renamed classes (above / at the floor / below) stand alone; other metrics add the value with
+ * its unit, and low-is-concern metrics name the fifth instead of "Very low … Very high".
+ */
 function tooltipText(metric: MetricInfo, value: MetricValue | undefined) {
   const classLabels = classLabelsFor(metric);
   if (classLabels) return { classText: value?.score_class ? classLabels[value.score_class as ScaleClass] : undefined };
-  return { valueText: formatMetricValue(metric, value?.value ?? null) };
+  return { classText: fifthLabelFor(metric, value?.score_class), valueText: formatMetricValue(metric, value?.value ?? null) };
 }
 
 const byPsgc = (psgc: string | null): ExpressionSpecification => ["==", ["get", "psgc"], psgc ?? ""];

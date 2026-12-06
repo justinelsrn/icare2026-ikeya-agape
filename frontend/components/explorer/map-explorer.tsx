@@ -6,7 +6,7 @@ import { MapLegend, SourceCaption } from "@/components/ui";
 import { useBoundaries, useMapMetric, useMapMetrics } from "@/lib/api/hooks";
 import type { MetricInfo } from "@/lib/api/types";
 import { useMediaQuery } from "@/lib/hooks";
-import { classLabelsFor, DEFAULT_METRIC, legendCounts } from "@/lib/metrics";
+import { classLabelsFor, DEFAULT_METRIC, legendCounts, rangeLabelsFor } from "@/lib/metrics";
 import { ApiErrorState } from "./api-state";
 import { LguPanel, LguSheet } from "./lgu-panel";
 import { LguSearchBox } from "./lgu-search-box";
@@ -120,7 +120,7 @@ export function MapExplorer() {
             <MapLegend
               title={shown?.year ? `${metric.label}, ${shown.year}` : metric.label}
               counts={shown ? legendCounts(shown.class_counts) : {}}
-              classLabels={classLabelsFor(metric)}
+              classLabels={classLabelsFor(metric) ?? rangeLabelsFor(metric, shown?.class_ranges)}
               note={legendNote(metric)}
             >
               <SourceCaption sources={metric.sources.map(toSourceCaption)} />

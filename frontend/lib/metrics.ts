@@ -23,6 +23,55 @@ export function classLabelsFor(metric: Pick<MetricInfo, "key">): Partial<Record<
   return metric.key === "compliance" ? COMPLIANCE_CLASS_LABELS : undefined;
 }
 
+/*
+ * Metrics where a LOW value is the concern (disaster-fund share, 70% fund spent): class 1 holds the highest
+ * values. "1 Very low … 5 Very high" would read as the value's level, so these name the fifth and the concern.
+ */
+const FIFTHS_LOW_IS_CONCERN: Record<ScaleClass, string> = {
+  1: "Highest fifth · least concern",
+  2: "Second-highest fifth",
+  3: "Middle fifth",
+  4: "Second-lowest fifth",
+  5: "Lowest fifth · most concern",
+};
+
+/** Tooltip wording for the class of a low-is-concern metric, e.g. "Lowest fifth · most concern". */
+export function fifthLabelFor(metric: Pick<MetricInfo, "low_is_concern">, scoreClass: number | null | undefined) {
+  if (!metric.low_is_concern || scoreClass == null) return undefined;
+  return FIFTHS_LOW_IS_CONCERN[scoreClass as ScaleClass];
+}
+
+type ClassRanges = Record<string, { min: number; max: number }>;
+
+/** Enough decimals that neighbouring class bounds differ (shares bunch near 5%, so they need two). */
+function rangeDecimals(ranges: ClassRanges): number {
+  const spread = (ranges["2"]?.max ?? 0) - (ranges["4"]?.min ?? 0);
+  return spread < 1 ? 2 : spread < 10 ? 1 : 0;
+}
+
+/**
+ * Legend labels with each class's value range for low-is-concern metrics, from the year's class ranges:
+ * "≥ 5.15% · least concern", "5.02–5.14%", …, "< 4.82% · most concern". Undefined for other metrics.
+ */
+export function rangeLabelsFor(
+  metric: Pick<MetricInfo, "low_is_concern" | "unit">,
+  ranges: ClassRanges | undefined,
+): Partial<Record<ScaleClass, string>> | undefined {
+  if (!metric.low_is_concern || !ranges || !Object.keys(ranges).length) return undefined;
+  const decimals = rangeDecimals(ranges);
+  const suffix = metric.unit?.startsWith("%") ? "%" : "";
+  const fmt = (n: number) => `${n.toFixed(decimals)}${suffix}`;
+  const labels: Partial<Record<ScaleClass, string>> = {};
+  for (const c of [1, 2, 3, 4, 5] as const) {
+    const range = ranges[String(c)];
+    if (!range) continue;
+    if (c === 1) labels[c] = `≥ ${fmt(range.min)} · least concern`;
+    else if (c === 5) labels[c] = `< ${fmt(ranges["4"]?.min ?? range.max)} · most concern`;
+    else labels[c] = `${fmt(range.min)}–${fmt(range.max)}`;
+  }
+  return labels;
+}
+
 /** Human-readable value with its unit, e.g. "4.6% of regular income", "₱12.3M", "At the floor (4.75–5.25%)". */
 export function formatMetricValue(metric: Pick<MetricInfo, "key" | "unit">, value: number | null): string {
   if (value == null || Number.isNaN(value)) return "No data";
