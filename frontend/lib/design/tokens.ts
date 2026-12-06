@@ -80,12 +80,16 @@ export const PHP = new Intl.NumberFormat("en-PH", {
 });
 
 /** ₱1.2M / ₱340K style for tight spaces. */
+// Each threshold is where the next unit down would round up to 1,000, so ₱999.96M reads "₱1.0B", not "₱1000.0M".
+const PHP_UNITS = [
+  { threshold: 999.95e6, divisor: 1e9, suffix: "B", decimals: 1 },
+  { threshold: 999.5e3, divisor: 1e6, suffix: "M", decimals: 1 },
+  { threshold: 999.5, divisor: 1e3, suffix: "K", decimals: 0 },
+];
+
 export function compactPHP(n: number): string {
-  const abs = Math.abs(n);
-  if (abs >= 1e9) return `₱${(n / 1e9).toFixed(1)}B`;
-  if (abs >= 1e6) return `₱${(n / 1e6).toFixed(1)}M`;
-  if (abs >= 1e3) return `₱${(n / 1e3).toFixed(0)}K`;
-  return `₱${n.toFixed(0)}`;
+  const unit = PHP_UNITS.find((u) => Math.abs(n) >= u.threshold);
+  return unit ? `₱${(n / unit.divisor).toFixed(unit.decimals)}${unit.suffix}` : `₱${n.toFixed(0)}`;
 }
 
 export const pct = (n: number, digits = 1) => `${n.toFixed(digits)}%`;
