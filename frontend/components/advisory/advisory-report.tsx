@@ -203,6 +203,10 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
   const fits = [...new Set(advice.interventions.map((o) => o.fit))];
   return (
     <Section n={4} title={interventionHeading(hazards)} className={styles.pageBreak}>
+      <p className={styles.prose}>
+        These are eligible prevention and mitigation works under the 70% fund (RA 10121, Sec. 21; NDRRMC-DBM-DILG JMC 2013-1), with
+        typical DPWH costs to size them. They are not a recommendation of any one project.
+      </p>
       {planHazardFacts(advice.risk_basis).length ? (
         <p className={styles.prose}>
           <strong>Hazard here:</strong> {planHazardFacts(advice.risk_basis).join("; ")} (NOAH).

@@ -24,10 +24,10 @@ function joinHazards(hazards: string[]): string {
   return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}` : (labels[0] ?? "");
 }
 
-/** Section 4 heading, e.g. "Flood intervention options". */
+/** Section 4 heading, e.g. "What the 70% fund can go into: structural works for flood". */
 export function interventionHeading(hazards: string[]): string {
   const text = joinHazards(hazards);
-  return text ? `${text[0].toUpperCase()}${text.slice(1)} intervention options` : "Intervention options";
+  return text ? `What the 70% fund can go into: structural works for ${text}` : "What the 70% fund can go into: structural works";
 }
 
 /** Hazards an option also covers beyond those in the section heading, e.g. "storm surge" for a revetment. */
