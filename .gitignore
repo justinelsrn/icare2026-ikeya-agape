@@ -12,6 +12,7 @@ data/**/raw/
 
 # Exclude data files
 hazard/
+backend/data/
 
 # Python virtual environment and caches
 .venv/
