@@ -145,7 +145,18 @@ Sub-tabs: Hazard / Exposure / Vulnerability / Evidence. The method is in `backen
 **Recommended allocation:**
 - **Total:** the larger of the proposed amount and 5% of the estimate.
 - **QRF:** 30% of the recommended total.
-- **70% fund:** split by a rule-based thematic template.
+- **70% fund:** split by rule table A7, not a formula. Rehabilitation and recovery is fixed at 20%; the row and column set prevention/mitigation vs preparedness (shares of the 70% fund):
+
+  | Row: hazard band | Vulnerability 1-3 | Vulnerability 4-5 |
+  |---|---|---|
+  | Low (class 1-2) | 30 / 50 / 20 | 25 / 55 / 20 |
+  | Medium (class 3) | 40 / 40 / 20 | 35 / 45 / 20 |
+  | High (class 4-5) | 50 / 30 / 20 | 45 / 35 / 20 |
+
+  - **Row:** the worst hazard in the plan. Metro Manila flood uses the exposure class (residents in medium or high 100-year flood zones); other hazards and LGUs use the hazard class (share of land in medium or high NOAH zones). Classes: <10 / 10-20 / 20-35 / 35-50 / >50% → 1-5. No map for the plan's hazards → medium row.
+  - **Column:** vulnerability class; for NCR, `vulnerability_class_within_region` (every NCR LGU is class 1 nationally).
+  - **Hazards:** pre-ticked when their class is 2 or more (flood if none); the user can change them. The response's `risk_basis` gives the readings, the rule cell and a reason sentence, shown in Learn and in section 3 of the advisory.
+  - **Peso total:** risk never scales it; the recommended LDRRMF stays the higher of the proposal and the 5% floor.
 - **QRF note:** if the proposal is below the floor and its QRF is exactly 30%, a note says to raise the QRF along with the total.
 
 **Actions.** The backend pads them to 3–5. Every action has a citation, including the intervention action (JMC 2013-1, eligible uses).
@@ -383,7 +394,7 @@ Each item is marked by where it currently stands:
 
 ### 9.3 Interventions and evidence
 
-19. **National cost data (open).** Costs come from DPWH national contracts, not LGU-procured works. Non-structural options have no peso costs. The 70% thematic split is a rule-based template.
+19. **National cost data (open).** Costs come from DPWH national contracts, not LGU-procured works. Non-structural options have no peso costs. The 70% thematic split comes from rule table A7 (hazard or exposure band × vulnerability), not a benchmark.
 20. **Evidence limits (app).** Evidence carries the limits in §3.3, and every type shows "no clear change".
 21. **"Other flood works" has no evidence row (open).** The evidence regex types and the cost-table types are separate lists.
 22. **No y-axis scale on the event-study chart (open).**
@@ -445,7 +456,7 @@ Each item is marked by where it currently stands:
 | A4 | ARI values are in pesos |
 | A5 | A user's revenue estimate overrides the projection |
 | A6 | Revenue growth default: 3-year mean, clamped −10%/+25% |
-| A7 | 70% thematic split template |
+| A7 | 70% thematic split: rule table, hazard/exposure band × vulnerability (§2.5) |
 | A8 | No costs for non-structural options |
 | A10 | Fixed effects instead of a population control |
 | A11 | No LGU casualty outcome |
