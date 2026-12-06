@@ -35,4 +35,7 @@ The MIT license above covers the source code only. Data keeps its own license:
 | sakuna (DSWD DROMIC, cleaned) | CC BY 4.0 |
 | Solar icon set by 480 Design (https://www.figma.com/community/file/1166831539721848736), used in `frontend/lib/design/icons.ts` | CC BY 4.0 |
 | shadcn/ui components (https://github.com/shadcn-ui/ui), copied into `frontend/components/shadcn` | MIT, Copyright (c) 2023 shadcn |
+| Basemap tiles and "positron" style from OpenFreeMap (https://openfreemap.org), built on OpenMapTiles (https://openmaptiles.org) | OpenMapTiles schema and style: BSD-3-Clause / CC BY 4.0; credited on the map |
+| Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), served in the OpenFreeMap basemap | Open Database License (ODbL) 1.0; credited on the map |
+| MapLibre GL JS (https://github.com/maplibre/maplibre-gl-js), npm dependency of `frontend` | BSD-3-Clause |
 | ICARE 2026 starter data (BLGF, BetterGov) | Per the hackathon data repository terms |
