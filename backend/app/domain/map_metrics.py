@@ -13,7 +13,7 @@ import pandas as pd
 
 from app.domain import sources
 from app.schemas.common import Source
-from app.schemas.map import MetricInfo, MetricValue
+from app.schemas.map import ClassRange, MetricInfo, MetricValue
 
 Coverage = Literal["all", "ncr"]
 
@@ -37,6 +37,7 @@ class Metric:
         return MetricInfo(
             key=self.key, label=self.label, unit=self.unit, description=self.description,
             coverage=self.coverage, years=finance_years if self.yearly else [], sources=list(self.sources),
+            low_is_concern=self.low_is_concern,
         )
 
 
@@ -133,3 +134,14 @@ def class_counts(values: list[MetricValue], total_lgus: int) -> dict[str, int]:
             counts[str(item.score_class)] += 1
     counts["not_assessed"] = total_lgus - sum(counts.values())
     return counts
+
+
+def class_ranges(metric: Metric, values: list[MetricValue]) -> dict[str, ClassRange]:
+    """Value range of each class, so the legend can say what a class means (e.g. "4.9-5.2%"). Empty for categories."""
+    if metric.class_map:
+        return {}
+    by_class: dict[int, list[float]] = {}
+    for item in values:
+        if item.score_class is not None and item.value is not None:
+            by_class.setdefault(item.score_class, []).append(item.value)
+    return {str(c): ClassRange(min=min(v), max=max(v)) for c, v in sorted(by_class.items())}

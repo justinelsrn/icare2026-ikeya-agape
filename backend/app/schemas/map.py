@@ -13,6 +13,12 @@ class MetricInfo(BaseModel):
     coverage: Literal["all", "ncr"] = Field(description="'ncr' metrics exist only for the 17 NCR LGUs (pilot)")
     years: list[int] = Field(description="Selectable fiscal years; empty for metrics that do not change by year")
     sources: list[Source]
+    low_is_concern: bool = Field(description="True when a LOW value is the concern (class 5 = lowest values)")
+
+
+class ClassRange(BaseModel):
+    min: float
+    max: float
 
 
 class MetricValue(BaseModel):
@@ -25,4 +31,7 @@ class MapMetricResponse(BaseModel):
     metric: MetricInfo
     year: int | None
     class_counts: dict[str, int] = Field(description="LGUs per class '1'..'5' plus 'not_assessed', for the legend")
+    class_ranges: dict[str, ClassRange] = Field(
+        description="Lowest and highest value in each class '1'..'5' (numeric metrics only), for legend labels"
+    )
     values: list[MetricValue]

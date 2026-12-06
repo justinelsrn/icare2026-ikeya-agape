@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 
 from app.core import policy
-from app.domain.map_metrics import METRICS, class_counts, metric_values
+from app.domain.map_metrics import METRICS, class_counts, class_ranges, metric_values
 from app.schemas.map import MapMetricResponse, MetricInfo
 from app.services.errors import NotFoundError
 from app.services.repository import LguRepository, get_repository
@@ -41,6 +41,7 @@ def map_metric(
         metric=spec.info(repo.finance_years),
         year=used_year,
         class_counts=class_counts(values, len(repo.lgus)),
+        class_ranges=class_ranges(spec, values),
         values=values,
     )
 
