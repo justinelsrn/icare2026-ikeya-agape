@@ -1,0 +1,39 @@
+"""Paths and policy constants shared by every pipeline step."""
+
+from pathlib import Path
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = BACKEND_ROOT.parent
+
+# Inputs
+RAW_DATA_DIR = REPO_ROOT / "data"            # organizers' starter data (committed)
+HAZARD_DIR = REPO_ROOT / "hazard"            # large outside layers (gitignored)
+REFERENCE_DIR = BACKEND_ROOT / "data" / "reference"  # vulnerability, hazard and exposure tables built earlier
+
+LDRRMF_PATH = RAW_DATA_DIR / "LGF" / "LDRRMF" / "lgu_ldrrmf_2018_2025.parquet"
+ARI_PATH = RAW_DATA_DIR / "LGF" / "ARI" / "lgu_ari_2009_2025.parquet"
+FLOOD_CONTROL_PATH = RAW_DATA_DIR / "BetterGov" / "Flood_Control" / "bettergov_flood_control_projects.parquet"
+DPWH_PATH = RAW_DATA_DIR / "BetterGov" / "DPWH_Projects" / "dpwh_contracts_2016_2026.parquet"
+ADM3_SHAPEFILE = HAZARD_DIR / "Boundaries" / "phl_admin3.shp"
+VULNERABILITY_PATH = REFERENCE_DIR / "vulnerability_by_lgu.parquet"
+HAZARD_NCR_PATH = REFERENCE_DIR / "hazard_by_lgu_ncr.csv"
+EXPOSURE_NCR_PATH = REFERENCE_DIR / "exposure_ncr.csv"
+
+# Outputs (committed, loaded by the API at startup)
+OUTPUT_DIR = BACKEND_ROOT / "data" / "processed"
+
+# Analysis window
+FIRST_YEAR = 2018
+LATEST_YEAR = 2025
+EFFORT_WINDOW_YEARS = 3  # effort = average of the last 3 fiscal years
+
+# RA 10121 Sec. 21 rules and DSS thresholds (see design doc §2.2)
+LDRRMF_FLOOR_PCT = 5.0          # LDRRMF >= 5% of estimated regular revenue
+NEAR_FLOOR_PCT = 4.75           # 4.75-5% shows as "near"
+QRF_SHARE_PCT = 30.0            # QRF = 30% of LDRRMF
+QRF_TOLERANCE_PP = 0.5          # rounding tolerance for the 30% check
+IDLE_UTILIZATION_PCT = 50.0     # 70% fund spent below this share = idle-funds flag
+FLOOR_BUDGETING_BAND_PP = 0.25  # within +-0.25 pp of 5% ...
+FLOOR_BUDGETING_MIN_YEARS = 3   # ... for 3+ consecutive years
+HIGH_GAP_THRESHOLD = 25         # gap > 25 = "high risk relative to spending effort among peers"
+ARI_QUINTILES = 5
