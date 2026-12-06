@@ -45,6 +45,6 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
   same-province not-yet-treated controls, window −3..+2 years, town and province-year fixed effects,
   province-clustered standard errors. Verdict "not enough data" if fewer than 30 treated towns or the
   pre-trend test has p < 0.05. Average effect of a project type, never an audit of a project or LGU.
-- **Cost prices:** contracts are restated to `PRICE_TARGET_YEAR` (2025) prices by award year (`infra_year`): cost × index(2025) ÷ index(year), using `reference/price_index.csv` (World Bank Philippines CPI, FP.CPI.TOTL, CC BY 4.0; source and access date in its header). To use another index (e.g. PSA's construction materials index), replace that file with the same `year,index` columns and header keys. `lgu_projects` keeps nominal costs.
+- **Cost prices:** contracts are restated to `PRICE_TARGET_YEAR` (2025) prices by award year (`infra_year`): cost × index(2025) ÷ index(year), using `reference/price_index.csv` (PSA Construction Materials Wholesale Price Index in NCR, All Items, 2018 = 100, annual averages; source and access date in its header). To use another index, replace that file with the same `year,index` columns and header keys. `lgu_projects` keeps nominal costs.
 - **Scope:** cities and municipalities only. Provincial governments' own LDRRMF is excluded, so national
   unspent totals here (₱21–28B a year since 2022) are lower than all-LGU totals (₱27–35B).
