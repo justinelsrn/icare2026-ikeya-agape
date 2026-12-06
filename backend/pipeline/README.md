@@ -31,8 +31,11 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
 - **5% rule base:** same-year ARI as defined in the RA 11964 IRR (realized regular-source revenue incl. the NTA,
   from the SRE submitted to BLGF). RA 10121 uses the *estimated* regular revenue, which no open dataset publishes
   per LGU; LDRRMF appropriations bunch at 5% of same-year ARI (25% of LGU-years within ±0.05 pp, vs 2% for prior-year
-  ARI), so `check_floor` and `floor_gap_pesos` use it. The 4.75–5% "near" band covers the estimate-vs-actual timing
-  gap; see the root README §5.
+  ARI), so `check_floor` and `floor_gap_pesos` use it.
+- **M1 `check_floor`:** `below` (< 4.75% of ARI), `at_floor` (4.75–5.25%, `AT_FLOOR_BAND_PP`), `above` (> 5.25%)
+  or `no_data`. The band shows budgeting at the legal minimum and absorbs the estimate-vs-actual timing gap;
+  M5 flags 3+ consecutive at-floor years. Benchmarks report `share_meeting_floor_pct` (>= 5%) and
+  `share_at_floor_pct`. See the root README §5.
 - **Peer group:** LGU type × quintile of latest ARI (income class is blank from 2023).
 - **Gap:** need (risk in NCR, vulnerability elsewhere) minus effort (LDRRMF share of income and 70%-fund
   use, 2023–2025 averages), both as percentile ranks in the comparison set. Exploratory indicator only.
