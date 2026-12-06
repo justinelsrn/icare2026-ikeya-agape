@@ -21,10 +21,10 @@ async function AdvisoryRoute({ params, searchParams }: PageProps<"/lgu/[psgc]/pl
   );
 }
 
-/** Printable advisory: paper theme, fits one A4 or Letter page. */
+/** Printable advisory: paper theme, a multi-page plan document on A4 or Letter. */
 export default function PlanAdvisoryPage(props: PageProps<"/lgu/[psgc]/plan">) {
   return (
-    <div className="theme-paper min-h-dvh bg-bg text-text print:min-h-0">
+    <div className="theme-paper text-text">
       <Suspense fallback={<p className="p-8 text-sm text-text-muted">Loading advisory…</p>}>
         <AdvisoryRoute {...props} />
       </Suspense>

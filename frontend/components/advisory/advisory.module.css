@@ -1,0 +1,376 @@
+/* Printable LDRRMF plan advisory: a formal, single-column plan document.
+   Sizes are in points so screen and print match the paper. Page margins and the footer are set by the
+   @page rule in advisory-report.tsx (it carries the generated date). */
+
+/* ---------- Screen: a white page on a subdued desk ---------- */
+
+.desk {
+  min-height: 100dvh;
+  background: #e3e5dc;
+  padding: 24px 16px 48px;
+}
+
+.toolbar {
+  max-width: 210mm;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page {
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 16mm 15mm 18mm;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(34 51 0 / 0.18), 0 6px 20px rgb(34 51 0 / 0.08);
+}
+
+@media print {
+  .desk {
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .page {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+/* ---------- Document type ---------- */
+
+.doc {
+  --ink: #1a1f14;          /* body text, 16.9:1 on white */
+  --heading: #223300;      /* Blind Forest */
+  --muted: #4a5040;        /* notes, 8.4:1 on white */
+  --rule: #4b5d16;         /* Kyuri Green: heading and table rules */
+  --hairline: #c4c9b6;
+  --meets: #22662a;        /* 7.0:1 */
+  --floor: #7a5200;        /* amber, 6.9:1 */
+  --below: #a3181b;        /* red, 7.4:1 */
+  --none: #55595f;
+
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+  font-size: 9pt;
+  line-height: 1.38;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.doc a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Controlled header ---------- */
+
+.header {
+  border-bottom: 1.5pt solid var(--heading);
+  padding-bottom: 6pt;
+  margin-bottom: 4pt;
+}
+
+.brand {
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rule);
+}
+
+.title {
+  margin-top: 2pt;
+  font-size: 17pt;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--heading);
+}
+
+.lgu {
+  margin-top: 4pt;
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+.disclaimer {
+  margin-top: 2pt;
+  font-weight: 700;
+}
+
+/* ---------- Sections ---------- */
+
+.section {
+  margin-top: 13pt;
+}
+
+.pageBreak {
+  break-before: page;
+}
+
+.keepTogether {
+  break-inside: avoid;
+}
+
+.heading {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 5pt;
+  break-after: avoid;
+}
+
+.headingNumber {
+  display: inline-block;
+  min-width: 1.6em;
+}
+
+.prose {
+  margin-top: 5pt;
+}
+
+.note {
+  margin-top: 4pt;
+  font-size: 8pt;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* ---------- Tables: thin rules, no fills ---------- */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 3pt 6pt 3pt 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+
+.table thead th {
+  font-weight: 700;
+  color: var(--heading);
+  border-top: 0.75pt solid var(--rule);
+  border-bottom: 0.75pt solid var(--rule);
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.table tbody tr {
+  border-bottom: 0.5pt solid var(--hairline);
+  break-inside: avoid;
+}
+
+.table tbody tr:last-child {
+  border-bottom: 0.75pt solid var(--rule);
+}
+
+.table .total td {
+  font-weight: 700;
+  border-top: 0.75pt solid var(--rule);
+}
+
+.num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.secondary {
+  display: block;
+  font-size: 8pt;
+  color: var(--muted);
+}
+
+/* Section 1: a narrow two-column figure table */
+.figures {
+  width: auto;
+  min-width: 55%;
+}
+
+/* ---------- Status ---------- */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 3pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.statusIcon {
+  flex: none;
+}
+
+.status[data-tone="meets"] { color: var(--meets); }
+.status[data-tone="floor"],
+.status[data-tone="review"] { color: var(--floor); }
+.status[data-tone="below"] { color: var(--below); }
+.status[data-tone="none"] { color: var(--none); }
+
+.callout {
+  margin-top: 6pt;
+  padding: 4pt 0 4pt 8pt;
+  border-left: 2pt solid var(--rule);
+}
+
+/* ---------- Allocation bar ---------- */
+
+.bar {
+  display: flex;
+  width: 100%;
+  margin: 2pt 0 8pt;
+}
+
+.barSegment {
+  min-width: 0;
+}
+
+.barFill {
+  display: block;
+  width: 100%;
+  height: 14pt;
+  border: 0.75pt solid var(--heading);
+  border-right-width: 0;
+}
+
+.barSegment:last-child .barFill {
+  border-right-width: 0.75pt;
+}
+
+.barLabel {
+  display: block;
+  padding: 2pt 4pt 0 0;
+  font-size: 8pt;
+  line-height: 1.25;
+}
+
+.barShare {
+  display: block;
+  font-weight: 700;
+}
+
+.swatch {
+  display: inline-block;
+  width: 9pt;
+  height: 7pt;
+  margin-right: 4pt;
+  vertical-align: -0.5pt;
+  border: 0.5pt solid var(--heading);
+}
+
+/* ---------- Lists, columns, sign-off ---------- */
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18pt;
+}
+
+.columnHeading {
+  font-weight: 700;
+  color: var(--heading);
+  border-bottom: 0.75pt solid var(--rule);
+  padding-bottom: 2pt;
+  margin-bottom: 3pt;
+}
+
+.bullets {
+  list-style: disc;
+  padding-left: 12pt;
+}
+
+.bullets li + li {
+  margin-top: 1.5pt;
+}
+
+.numbered {
+  list-style: decimal;
+  padding-left: 16pt;
+}
+
+.numbered > li {
+  break-inside: avoid;
+}
+
+.numbered > li + li {
+  margin-top: 5pt;
+}
+
+.actionText {
+  font-weight: 700;
+}
+
+.notes {
+  list-style: decimal;
+  padding-left: 14pt;
+  font-size: 8pt;
+  color: var(--muted);
+}
+
+.notes li + li {
+  margin-top: 1.5pt;
+}
+
+.signoff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24pt;
+  margin-top: 6pt;
+}
+
+.signRole {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.signLine {
+  height: 30pt;
+  border-bottom: 0.75pt solid var(--ink);
+}
+
+.signCaption {
+  font-size: 8pt;
+  color: var(--muted);
+  margin-top: 1pt;
+}
+
+.signFields {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 0 10pt;
+  margin-top: 12pt;
+}
+
+.field {
+  display: flex;
+  align-items: flex-end;
+  gap: 4pt;
+  white-space: nowrap;
+}
+
+.field::after {
+  content: "";
+  flex: 1;
+  border-bottom: 0.75pt solid var(--ink);
+  height: 11pt;
+}

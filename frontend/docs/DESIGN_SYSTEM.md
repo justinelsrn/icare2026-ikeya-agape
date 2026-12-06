@@ -167,7 +167,7 @@ shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-ro
      - Vulnerability: Sensitivity and Adaptive Capacity, each with a radar and an indicator table.
      - Evidence: `EvidenceCard` per intervention type, then the LGU's completed flood-control projects by year.
    - **Improve:** plan inputs, `AllocationBar`, `InterventionCard`s, `ActionItem`s, and an "Open advisory report" button.
-3. **Advisory report** (`/lgu/[psgc]/plan?fy=&rev=&total=&qrf=&tf=&hz=`, `.theme-paper`, printable on one A4 or Letter page via the browser's Print / Save as PDF): LGU, checks with legal basis, allocation, interventions, actions, sources, signature lines. Plan inputs live in the URL, so a saved link reopens the same advisory.
+3. **Advisory report** (`/lgu/[psgc]/plan?fy=&rev=&total=&qrf=&tf=&hz=`, `.theme-paper`, a formal plan document on A4 or Letter via the browser's Print / Save as PDF, with "Page X of Y" footers): header, eight numbered sections (revenue basis, checks with legal basis, patterned allocation bar and table, intervention options, non-structural options, actions, notes and sources, sign-off), section 4 on a new page. Plan inputs live in the URL, so a saved link reopens the same advisory.
 4. **Methodology & sources** (`.theme-paper`): formulas, assumptions, data sources and licenses, ethics statement.
 
 **Removed from the reference:** Home button, bird search, Province/Region toggle, 3D / cloud / terrain buttons, Bird guide.

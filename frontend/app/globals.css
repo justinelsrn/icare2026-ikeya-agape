@@ -242,29 +242,6 @@
   }
 }
 
-/* Printable advisory (/lgu/[psgc]/plan): one page on A4 or Letter. Margins fit both sizes; the type scale is
-   rem-based, so shrinking the root font size shrinks the whole report evenly. */
-@page {
-  margin: 10mm 11mm;
-}
-@media print {
-  html:has(.advisory) {
-    font-size: 10.5px;
-    background: #ffffff;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  html:has(.advisory) body {
-    background: #ffffff;
-  }
-  .advisory .advisory-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .advisory a {
-    text-decoration: none;
-  }
-}
-
 /* Glass surface. Usage: className="glass". Falls back to a solid panel when blur is unsupported,
    when the user asks for less transparency, and in print. */
 @utility glass {
