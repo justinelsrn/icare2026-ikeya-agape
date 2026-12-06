@@ -27,6 +27,11 @@ FIRST_YEAR = 2018
 LATEST_YEAR = 2025
 EFFORT_WINDOW_YEARS = 3  # effort = average of the last 3 fiscal years
 
+# Intervention costs are restated to PRICE_TARGET_YEAR prices with the annual index in reference/price_index.csv.
+# Same-year ratios (5% floor, 70/30, utilization) and the revenue projection stay in nominal pesos by design.
+PRICE_INDEX_PATH = Path(__file__).resolve().parent / "reference" / "price_index.csv"
+PRICE_TARGET_YEAR = LATEST_YEAR
+
 # RA 10121 Sec. 21 rules and DSS thresholds (see design doc §2.2)
 LDRRMF_FLOOR_PCT = 5.0          # LDRRMF >= 5% of estimated regular revenue
 AT_FLOOR_BAND_PP = 0.25         # 4.75-5.25% shows as "at the floor"

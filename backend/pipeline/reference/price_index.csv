@@ -1,0 +1,20 @@
+# name: World Bank Philippines consumer price index, 2010=100 (general prices)
+# label: general CPI, World Bank
+# indicator: FP.CPI.TOTL (World Development Indicators; underlying data from PSA via IMF IFS)
+# source_url: https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=PH
+# api_url: https://api.worldbank.org/v2/country/PHL/indicator/FP.CPI.TOTL?format=json&date=2015:2025
+# license: CC BY 4.0
+# accessed: 2026-12-07 (API last updated 2026-11-11)
+# note: fallback for PSA's Construction Materials Wholesale Price Index, whose pages were behind a bot check
+year,index
+2015,115.429504132996
+2016,116.876642442093
+2017,120.211352458705
+2018,126.593789832853
+2019,129.621996007384
+2020,132.724060869099
+2021,137.936373936063
+2022,145.965868357033
+2023,154.691744685735
+2024,159.661379209096
+2025,162.309740706682
