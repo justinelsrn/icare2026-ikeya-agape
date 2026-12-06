@@ -60,6 +60,11 @@ LBM_ANNUAL = Citation(
 
 CITATIONS = (RA10121_SEC21, JMC_2013_1, JMC_2013_1_MITIGATION, LBM_ANNUAL, RA11964_IRR_ARI)
 
+ZERO_SPENDING_NOTE = (
+    "₱0 reported to BLGF. An exact zero can be a reporting gap; check the LGU's own statements before drawing "
+    "conclusions."
+)
+
 ADVISORY_NOTE = (
     "Advisory only, with legal citations. It is not a legal ruling; COA, DBM, DILG and the courts rule on compliance."
 )

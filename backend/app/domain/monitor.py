@@ -1,5 +1,6 @@
 """MONITOR: compliance with RA 10121 and fund use over time (design doc §2.2, checks M1-M5)."""
 
+from collections.abc import Mapping
 from typing import Any
 
 import pandas as pd
@@ -41,10 +42,21 @@ def _qrf_check(year: dict[str, Any]) -> Check:
     )
 
 
+def reported_zero_spending(year: Mapping[str, Any]) -> bool:
+    """70% fund spending reported as exactly ₱0 against a positive appropriation: possibly a reporting gap."""
+    return year.get("fund70_spent") == 0 and (year.get("fund70_approp") or 0) > 0
+
+
 def _utilization_check(year: dict[str, Any]) -> Check:
     used = year["fund70_utilization_pct"]
     idle = bool(year["flag_idle_funds"])
     unspent = year["unspent"]
+    if reported_zero_spending(year):
+        return Check(
+            id="M3", rule="Use of the 70% fund", status="info",
+            detail=f"₱0 of the {peso(year['fund70_approp'])} 70% fund was reported spent in {year['fiscal_year']}.",
+            next_step=policy.ZERO_SPENDING_NOTE, citation=RA10121,
+        )
     detail = f"{pct(used, 0)} of the 70% fund was spent in {year['fiscal_year']}; {peso(unspent)} was left unspent."
     return Check(
         id="M3", rule="Use of the 70% fund", status="flag" if idle else "pass",
@@ -59,27 +71,35 @@ def _utilization_check(year: dict[str, Any]) -> Check:
 
 def _idle_funds_check(history: pd.DataFrame) -> Check:
     recent = history.tail(3)
-    idle_years = int(recent["flag_idle_funds"].sum())
-    total_unspent = float(recent["unspent"].sum())
-    status = "flag" if idle_years >= 2 else "pass"
+    # Years reported as exactly ₱0 are "for review", not counted as idle: they may be reporting gaps.
+    zero = recent.apply(lambda row: reported_zero_spending(row), axis=1).astype(bool)
+    idle_years = int((recent["flag_idle_funds"].astype(bool) & ~zero).sum())
+    zero_years = int(zero.sum())
+    total_unspent = float(recent.loc[~zero, "unspent"].sum())
     first, last = int(recent["fiscal_year"].iloc[0]), int(recent["fiscal_year"].iloc[-1])
     span = str(last) if first == last else f"{first}–{last}"
+    status = "flag" if idle_years >= 2 else "info" if zero_years else "pass"
+
     if idle_years:
         detail = (
             f"The 70% fund was under half spent in {idle_years} of {len(recent)} years ({span}); "
-            f"{peso(total_unspent)} went unspent in that period."
+            f"{peso(total_unspent)} went unspent in those years."
         )
-    else:
+    elif not zero_years:
         detail = f"At least half of the 70% fund was spent in each year ({span})."
-    return Check(
-        id="M4", rule="Idle funds", status=status,
-        detail=detail,
-        next_step=(
-            f"Review the special trust fund: unexpended LDRRMF reverts after {policy.TRUST_FUND_REVERSION_YEARS} years."
-            if status == "flag" else None
-        ),
-        citation=RA10121,
-    )
+    else:
+        detail = ""
+    if zero_years:
+        zero_list = ", ".join(str(int(y)) for y in recent.loc[zero, "fiscal_year"])
+        detail = f"{detail} ₱0 spending reported for {zero_list}.".strip()
+
+    if status == "flag":
+        next_step = f"Review the special trust fund: unexpended LDRRMF reverts after {policy.TRUST_FUND_REVERSION_YEARS} years."
+    elif status == "info":
+        next_step = policy.ZERO_SPENDING_NOTE
+    else:
+        next_step = None
+    return Check(id="M4", rule="Idle funds", status=status, detail=detail, next_step=next_step, citation=RA10121)
 
 
 def _floor_budgeting_check(year: dict[str, Any]) -> Check:

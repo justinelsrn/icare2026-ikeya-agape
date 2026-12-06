@@ -11,6 +11,7 @@ import pandas as pd
 from app.core import policy
 from app.domain.floor import floor_reading, floor_status
 from app.domain.formatting import pct, peso
+from app.domain.monitor import reported_zero_spending
 from app.schemas.advise import (
     Action,
     AdviseRequest,
@@ -168,7 +169,17 @@ def actions(
     """3-5 short sentences, each with its legal basis: the checks, flags and best-fitting intervention first,
     then standing good-practice steps until there are at least three."""
     result = [Action(text=f"{c.detail} {c.next_step}", citation=c.citation) for c in checks if c.next_step]
-    if latest and latest.get("flag_idle_funds"):
+    if latest and reported_zero_spending(latest):
+        result.append(
+            Action(
+                text=(
+                    f"Confirm the {latest['fiscal_year']} spending of the 70% fund: BLGF shows ₱0 against "
+                    f"{peso(latest['fund70_approp'])}, which can be a reporting gap."
+                ),
+                citation=RA10121,
+            )
+        )
+    elif latest and latest.get("flag_idle_funds"):
         result.append(
             Action(
                 text=(
