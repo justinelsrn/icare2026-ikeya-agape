@@ -3,11 +3,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.core import policy
 from app.domain.map_metrics import METRICS, class_counts, class_ranges, listed_metrics, metric_values
 from app.schemas.map import MapMetricResponse, MetricInfo
+from app.domain.project_points import project_feature_collection
 from app.services.errors import NotFoundError
 from app.services.repository import LguRepository, get_repository
 
@@ -52,5 +53,18 @@ def boundaries(repo: Repo) -> FileResponse:
     return FileResponse(
         repo.store.file(BOUNDARIES_FILE),
         media_type="application/json",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
+@router.get("/projects")
+def projects(repo: Repo) -> JSONResponse:
+    """Located flood-control projects as GeoJSON points (type, program year, cost, completion date, PSGC).
+
+    No contractor names and no per-project delay (ethics rule: structural findings only). The client filters by
+    the map year. Static between pipeline runs, so cache for a day.
+    """
+    return JSONResponse(
+        project_feature_collection(repo.all_projects()),
         headers={"Cache-Control": "public, max-age=86400"},
     )

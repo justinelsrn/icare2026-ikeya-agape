@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
 from app.api.router import api_router
@@ -34,6 +35,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+    # Boundaries and project points are a few MB of JSON; gzip cuts them to about a fifth.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.include_router(api_router)
 
     @app.exception_handler(NotFoundError)
