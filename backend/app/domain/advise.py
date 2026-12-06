@@ -9,6 +9,7 @@ from typing import Any
 import pandas as pd
 
 from app.core import policy
+from app.domain import risk_basis
 from app.domain.floor import floor_reading, floor_status
 from app.domain.formatting import pct, peso
 from app.domain.monitor import reported_zero_spending
@@ -16,8 +17,10 @@ from app.schemas.advise import (
     Action,
     AdviseRequest,
     AllocationLine,
+    HazardReadingOut,
     InterventionOption,
     NonStructuralOption,
+    RiskBasisOut,
 )
 from app.schemas.common import Check, CitationOut
 
@@ -25,11 +28,7 @@ RA10121 = CitationOut(**vars(policy.RA10121_SEC21))
 JMC = CitationOut(**vars(policy.JMC_2013_1))
 JMC_MITIGATION = CitationOut(**vars(policy.JMC_2013_1_MITIGATION))
 
-# Split of the 70% fund across DRRM thematic areas. BLGF has no thematic breakdown, so this is a rule-based
-# template (design doc A7): high hazard -> more prevention and mitigation; otherwise more preparedness.
-HIGH_HAZARD_TEMPLATE = {"Prevention and mitigation": 45.0, "Preparedness": 35.0, "Rehabilitation and recovery": 20.0}
-STANDARD_TEMPLATE = {"Prevention and mitigation": 35.0, "Preparedness": 45.0, "Rehabilitation and recovery": 20.0}
-MITIGATION_AREA = "Prevention and mitigation"
+MITIGATION_AREA = risk_basis.PREVENTION
 
 FIT_LABELS = {
     "fits_ldrrmf": "Fits the LDRRMF",
@@ -113,15 +112,14 @@ def _qrf_step(total: float, floor: float, qrf_ok: bool) -> str | None:
     return f"Set the QRF at {target}, 30% of the recommended {peso(recommended)} LDRRMF."
 
 
-def allocation(total: float, high_hazard: bool) -> tuple[list[AllocationLine], str]:
+def allocation(total: float, shares_of_70: dict[str, float]) -> list[AllocationLine]:
+    """QRF at 30%, then the 70% fund split by thematic area (shares from the risk basis rule table)."""
     qrf = total * policy.QRF_SHARE_PCT / 100
     fund70 = total - qrf
-    template = HIGH_HAZARD_TEMPLATE if high_hazard else STANDARD_TEMPLATE
     lines = [AllocationLine(area="Quick Response Fund (30%)", share_pct=policy.QRF_SHARE_PCT, amount=qrf)]
-    for area, share in template.items():
+    for area, share in shares_of_70.items():
         lines.append(AllocationLine(area=area, share_pct=round(share * 0.7, 1), amount=fund70 * share / 100))
-    name = "high-hazard template" if high_hazard else "standard template"
-    return lines, name
+    return lines
 
 
 def _fit(cost_p25: float, mitigation_budget: float) -> str:
@@ -247,12 +245,25 @@ def _standing_actions(checks: list[Check], has_trust_fund_action: bool) -> list[
     return steps
 
 
-def is_high_hazard(lgu: dict[str, Any], hazards: list[str]) -> bool:
-    """NCR: NOAH hazard class 4-5. Elsewhere hazard is not assessed, so more than one hazard counts as high."""
-    hazard_class = lgu.get("hazard_class")
-    if hazard_class is not None:
-        return hazard_class >= 4
-    return len(hazards) > 1
+def _reading_out(reading: risk_basis.HazardReading) -> HazardReadingOut:
+    return HazardReadingOut(**vars(reading), fact=reading.fact)
+
+
+def risk_basis_out(basis: risk_basis.RiskBasis) -> RiskBasisOut:
+    return RiskBasisOut(
+        hazards=[_reading_out(r) for r in basis.readings],
+        hazards_suggested=basis.hazards_suggested,
+        hazards_used=basis.hazards_used,
+        hazards_source=basis.hazards_source,
+        driver=_reading_out(basis.driver) if basis.driver else None,
+        vulnerability_class=basis.vulnerability_class,
+        vulnerability_scope=basis.vulnerability_scope,
+        sensitivity_class=basis.sensitivity_class,
+        adaptive_capacity_class=basis.adaptive_capacity_class,
+        risk_class=basis.risk_class,
+        split_rule=basis.split.rule,
+        split_reason=basis.split.reason,
+    )
 
 
 def resolve_inputs(request: AdviseRequest, history: pd.DataFrame) -> tuple[RevenueEstimate | None, float | None]:

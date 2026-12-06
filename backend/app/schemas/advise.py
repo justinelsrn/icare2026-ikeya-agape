@@ -14,7 +14,9 @@ class AdviseRequest(BaseModel):
     est_regular_revenue: float | None = Field(None, gt=0, description="Defaults to a projection of actual ARI")
     proposed_total: float | None = Field(None, ge=0, description="Proposed LDRRMF; defaults to the 5% floor")
     proposed_qrf: float | None = Field(None, ge=0)
-    hazards: list[Hazard] = Field(default_factory=lambda: ["flood"])
+    hazards: list[Hazard] | None = Field(
+        None, description="Hazards the plan covers; omit to use every hazard the NOAH maps show (class 2 or more)"
+    )
     trust_fund_balance: float | None = Field(None, ge=0, description="Unexpended LDRRMF carried in the trust fund")
 
 
@@ -42,6 +44,32 @@ class NonStructuralOption(BaseModel):
     citation: CitationOut
 
 
+class HazardReadingOut(BaseModel):
+    hazard: Hazard
+    hazard_class: int = Field(description="1-5 from the share in medium or high zones: <10/10-20/20-35/35-50/>50%")
+    medhigh_pct: float
+    measure: Literal["people", "land"] = Field(description="people = residents in zones (Metro Manila flood), else land")
+    layer: str
+    fact: str
+
+
+class RiskBasisOut(BaseModel):
+    """What the 70% split and hazard selection are based on (rule table A7)."""
+
+    hazards: list[HazardReadingOut] = Field(description="Every hazard with map data for this LGU")
+    hazards_suggested: list[Hazard] = Field(description="Hazards the maps show at class 2 or more (flood if none)")
+    hazards_used: list[Hazard]
+    hazards_source: Literal["user", "data", "default"]
+    driver: HazardReadingOut | None = Field(description="The hazard reading that sets the split's row")
+    vulnerability_class: int | None
+    vulnerability_scope: Literal["national", "metro_manila"]
+    sensitivity_class: int | None
+    adaptive_capacity_class: int | None = Field(description="1-5, higher = more capacity")
+    risk_class: int | None
+    split_rule: str
+    split_reason: str
+
+
 class Action(BaseModel):
     text: str
     citation: CitationOut
@@ -58,7 +86,8 @@ class AdviseResponse(BaseModel):
     checks: list[Check]
     recommended_total: float
     allocation: list[AllocationLine]
-    allocation_template: str
+    allocation_template: str = Field(description="The rule table cell used, e.g. 'Rule table A7: exposure class 4-5 x vulnerability 4-5'")
+    risk_basis: RiskBasisOut
     interventions: list[InterventionOption]
     cost_price_basis: str = Field(description="Price basis of intervention costs, e.g. '2025 prices (PSA ...)'")
     cost_price_source_url: str | None = Field(description="Source of the price index used to restate costs")

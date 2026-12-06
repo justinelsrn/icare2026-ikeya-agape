@@ -84,6 +84,14 @@ class LguRepository:
     def all_projects(self) -> pd.DataFrame:
         return self.store.table("lgu_projects")
 
+    def national_hazard(self, boundary_pcode: str | None) -> dict[str, Any] | None:
+        """NOAH hazard shares for one LGU from hazard_by_lgu (every city/municipality); None if not built or not covered."""
+        table = self.store.tables.get("hazard_by_lgu")
+        if table is None or not boundary_pcode:
+            return None
+        indexed = self.store.indexed("hazard_by_lgu", "adm3_pcode")
+        return row_to_dict(indexed.loc[boundary_pcode]) if boundary_pcode in indexed.index else None
+
     def intervention_costs(self) -> pd.DataFrame:
         return self.store.table("intervention_costs")
 

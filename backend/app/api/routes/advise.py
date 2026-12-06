@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from app.core import policy
 from app.domain import advise as adv
+from app.domain.risk_basis import build_risk_basis
 from app.schemas.advise import AdviseRequest, AdviseResponse
 from app.services.repository import LguRepository, get_repository, row_to_dict
 
@@ -23,17 +24,20 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
     checks = adv.plan_checks(estimate.amount, total, request.proposed_qrf)
     floor = estimate.amount * policy.LDRRMF_FLOOR_PCT / 100
     recommended = max(total, floor)
-    lines, template = adv.allocation(recommended, adv.is_high_hazard(lgu, request.hazards))
+    basis = build_risk_basis(lgu, repo.national_hazard(lgu.get("boundary_pcode")), request.hazards)
+    lines = adv.allocation(recommended, basis.split.shares)
     mitigation_budget = next(line.amount for line in lines if line.area == adv.MITIGATION_AREA)
 
     peers = set(repo.lgus.loc[repo.lgus["comparison_set"] == lgu.get("comparison_set"), "psgc"])
     peer_projects = adv.peer_projects(repo.all_projects(), peers, request.fiscal_year)
     costs = repo.intervention_costs()
-    options = adv.interventions(costs, request.hazards, mitigation_budget, peer_projects)
+    options = adv.interventions(costs, basis.hazards_used, mitigation_budget, peer_projects)
     price_basis, price_url = adv.cost_price_basis(costs)
     latest = row_to_dict(history.iloc[-1]) if not history.empty else None
 
     notes = [policy.ADVISORY_NOTE, f"Intervention costs are DPWH national contracts in {price_basis}, not LGU-funded items."]
+    if basis.hazards_source == "default":
+        notes.append("No NOAH hazard map shows medium or high hazard for this LGU, so flood is assumed. Tick the hazards that apply.")
     if estimate.is_projection:
         notes.insert(0, "Estimated revenue is projected from Annual Regular Income (RA 11964 IRR); replace it with the Local Finance Committee's estimate.")
     return AdviseResponse(
@@ -47,7 +51,8 @@ def advise(request: AdviseRequest, repo: Annotated[LguRepository, Depends(get_re
         checks=checks,
         recommended_total=recommended,
         allocation=lines,
-        allocation_template=template,
+        allocation_template=basis.split.rule,
+        risk_basis=adv.risk_basis_out(basis),
         interventions=options,
         cost_price_basis=price_basis,
         cost_price_source_url=price_url,
