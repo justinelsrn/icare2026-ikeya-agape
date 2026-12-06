@@ -16,6 +16,8 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
 | `finance_benchmarks.parquet` | level × area × year | medians and totals by province, region, peer group and nation, for comparison |
 | `intervention_costs.parquet` | intervention type | DPWH flood-control cost quartiles (P25 / median / P75) |
 | `lgu_projects.parquet` | project | flood-control projects placed in towns by DPWH coordinates (no contractor names) |
+| `impact_estimates.parquet` | intervention type (+ all pooled) | stacked DiD effect on affected families, 95% CI, n towns, pre-trend p, verdict, event study |
+| `lgu_impacts.parquet` | LGU × year, 2017–2025 | affected families, damaged houses and completed DPWH flood-control contracts (descriptive) |
 | `lgu_crosswalk.parquet/.csv` | BLGF spelling | BLGF province + LGU name → PSGC, with the match method |
 | `boundaries.topojson` | shape | simplified municipal boundaries keyed by PSGC (~2.5 MB) |
 
@@ -33,5 +35,11 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
 - **Peer group:** LGU type × quintile of latest ARI (income class is blank from 2023).
 - **Gap:** need (risk in NCR, vulnerability elsewhere) minus effort (LDRRMF share of income and 70%-fund
   use, 2023–2025 averages), both as percentile ranks in the comparison set. Exploratory indicator only.
+- **Impact evidence:** outcome = log(1 + affected families) per town-year from sakuna (DSWD DROMIC,
+  CC BY 4.0, auto-downloaded to `data/reference` on first run). Treatment = first completed DPWH "Flood
+  Control & Drainage" contract in the town, 2016–2025, typed from its description. Stacked DiD with
+  same-province not-yet-treated controls, window −3..+2 years, town and province-year fixed effects,
+  province-clustered standard errors. Verdict "not enough data" if fewer than 30 treated towns or the
+  pre-trend test has p < 0.05. Average effect of a project type, never an audit of a project or LGU.
 - **Scope:** cities and municipalities only. Provincial governments' own LDRRMF is excluded, so national
   unspent totals here (₱21–28B a year since 2022) are lower than all-LGU totals (₱27–35B).
