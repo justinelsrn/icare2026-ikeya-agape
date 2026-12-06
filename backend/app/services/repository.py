@@ -1,0 +1,100 @@
+"""Typed access to the processed tables. Routes and domain code never touch DataStore keys directly."""
+
+import math
+from dataclasses import dataclass
+from typing import Annotated, Any
+
+import pandas as pd
+from fastapi import Depends
+
+from app.services.data_store import DataStore, get_data_store
+from app.services.errors import NotFoundError
+
+
+class LguNotFoundError(NotFoundError):
+    def __init__(self, psgc: str) -> None:
+        super().__init__(f"No city or municipality with PSGC {psgc}.")
+
+
+def clean(value: Any) -> Any:
+    """pandas NA/NaN -> None and numpy scalars -> Python, so values serialize as JSON."""
+    if value is None or value is pd.NA:
+        return None
+    if hasattr(value, "item"):
+        value = value.item()
+    if isinstance(value, float) and math.isnan(value):
+        return None
+    return value
+
+
+def row_to_dict(row: pd.Series) -> dict[str, Any]:
+    return {key: clean(value) for key, value in row.items()}
+
+
+@dataclass
+class LguRepository:
+    store: DataStore
+
+    @property
+    def lgus(self) -> pd.DataFrame:
+        return self.store.table("lgus")
+
+    @property
+    def finance(self) -> pd.DataFrame:
+        return self.store.table("lgu_finance")
+
+    def get(self, psgc: str) -> dict[str, Any]:
+        lgus = self.store.indexed("lgus", "psgc")
+        if psgc not in lgus.index:
+            raise LguNotFoundError(psgc)
+        return row_to_dict(lgus.loc[psgc])
+
+    def search(self, query: str | None, province: str | None, limit: int) -> pd.DataFrame:
+        """Rank matches: PSGC prefix, then name prefix, then name contains, then province contains."""
+        df = self.lgus
+        if province:
+            df = df[df["province"].str.casefold() == province.casefold()]
+        q = (query or "").strip().casefold()
+        if not q:
+            return df.sort_values(["province", "name"]).head(limit)
+        names, provinces = df["name"].str.casefold(), df["province"].str.casefold()
+        rank = pd.Series(pd.NA, index=df.index, dtype="Int64")
+        rank = rank.mask(provinces.str.contains(q, regex=False), 3)
+        rank = rank.mask(names.str.contains(q, regex=False), 2)
+        rank = rank.mask(names.str.startswith(q), 1)
+        rank = rank.mask(df["psgc"].str.startswith(q), 0)
+        hits = df.assign(_rank=rank).dropna(subset=["_rank"])
+        return hits.sort_values(["_rank", "name", "province"]).head(limit)
+
+    def finance_history(self, psgc: str) -> pd.DataFrame:
+        return self.finance[self.finance["psgc"] == psgc].sort_values("fiscal_year")
+
+    def finance_year(self, year: int) -> pd.DataFrame:
+        return self.finance[self.finance["fiscal_year"] == year]
+
+    def benchmarks(self, level: str, area: str | None) -> pd.DataFrame:
+        df = self.store.table("finance_benchmarks")
+        df = df[df["level"] == level]
+        return df if area is None else df[df["area"] == area]
+
+    def projects(self, psgc: str) -> pd.DataFrame:
+        df = self.store.table("lgu_projects")
+        return df[df["psgc"] == psgc]
+
+    def all_projects(self) -> pd.DataFrame:
+        return self.store.table("lgu_projects")
+
+    def intervention_costs(self) -> pd.DataFrame:
+        return self.store.table("intervention_costs")
+
+    @property
+    def finance_years(self) -> list[int]:
+        return sorted(int(y) for y in self.finance["fiscal_year"].unique())
+
+    @property
+    def latest_year(self) -> int:
+        return int(self.finance["fiscal_year"].max())
+
+
+def get_repository(store: Annotated[DataStore, Depends(get_data_store)]) -> LguRepository:
+    return LguRepository(store)
