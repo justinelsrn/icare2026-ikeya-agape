@@ -34,6 +34,16 @@ _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capac
 - **5% rule base is actual income, not estimated revenue.** RA 10121 Sec. 21 sets the LDRRMF at no less than 5% of *estimated* revenue from regular sources. No open dataset publishes each LGU's estimated revenue (it appears only in each LGU's budget documents), so the DSS compares the LDRRMF with the **same-year actual Annual Regular Income (ARI)** from BLGF. Where actual income differs from the estimate used when the budget was adopted, an LGU can show "below" or "pass" when its own budget documents say otherwise; for example, the Mandanas increase raised 2022 income above many earlier estimates. Results are therefore labeled indicators, and the Improve tab lets an LGU enter its own estimate.
 - **Cities and municipalities only.** Provincial governments' own LDRRMF is excluded; province, region and national figures are aggregates of their cities and municipalities, for comparison.
 
+#### To address after P5
+
+- **Amounts are nominal pesos; no inflation adjustment.** Comparisons across years (trends, 3-year averages in the gap score, the revenue projection) mix price levels. Deflating to real pesos needs the official PSA CPI series, which is not bundled with the starter data.
+- **Revenue projection in Advise is simple.** When an LGU does not enter its own estimate, next year's revenue is the latest reported ARI grown at the average nominal growth of the last 3 years, clipped to -10%..+25% a year. It is a placeholder for the LGU's budget estimate, not a forecast.
+- **Source unit labels are wrong.** BLGF title blocks say "In Php Million", but the values are raw pesos (e.g. Makati 2025 ARI ≈ ₱18.6B). The pipeline reads them as pesos and never scales by 1e6. If a future BLGF release fixes the label *and* rescales the values, `pipeline/finance.py` must change too; before using a new release, check that median ARI is in the 1e5–1e8 range (raw pesos), not 0.1–100 (millions).
+- **An ARI of 0 is treated as missing.** 27 city/municipality-years report an ARI of exactly 0 (not reported, not true zero income). They show as "no data" in the 5% check, and peer groups use the latest year with a reported ARI. Whether these are reporting gaps or data errors has not been checked with BLGF.
+- **Processed data is not versioned.** `backend/data/processed` is gitignored; every clone must run `python -m pipeline.run`, and results depend on the local copy of `data/` and `hazard/Boundaries`.
+- **The API imports the pipeline.** `app/core/policy.py` re-uses thresholds from `pipeline/config.py`, so `backend/pipeline` must ship with the API (e.g. on Render).
+- **No automated tests yet.** Endpoints were checked with a TestClient sweep over all 1,634 LGUs (all 200 after the ARI fix); this should become a pytest suite.
+
 ## 6. Insights and Analyses
 
 _TODO: charts with sources._
