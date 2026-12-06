@@ -159,14 +159,20 @@ Sub-tabs: Hazard / Exposure / Vulnerability / Evidence. The method is in `backen
   - **Peso total:** risk never scales it; the recommended LDRRMF stays the higher of the proposal and the 5% floor.
 - **QRF note:** if the proposal is below the floor and its QRF is exactly 30%, a note says to raise the QRF along with the total.
 
-**Actions.** The backend pads them to 3–5. Every action has a citation, including the intervention action (JMC 2013-1, eligible uses).
+**Actions.** The backend pads them to 3–5. Every action has a citation, including the intervention action (JMC 2013-1, eligible uses). When the hazard band is high and no intervention fits the mitigation budget, an action states the driving hazard fact and says to request co-financing from the province, DPWH or the NDRRM Fund.
 
 **Interventions.**
 - **Cost ranges:** from DPWH "Flood Control & Drainage" contracts awarded 2018–2025, in 2025 prices (PSA construction materials wholesale price index, NCR; nominal kept in `/interventions`) **[A24]**.
 - **Fit labels:** fits LDRRMF / needs co-financing / national-scale.
 - **Peer context:** counts of similar projects in peer LGUs over the last 5 years.
 - **Evidence chip:** each intervention shows one.
-- **Non-structural options:** listed with citations but no peso costs.
+- **Ranking:** fit first (fits LDRRMF, then co-financing, then national-scale), then this LGU's worst hazard class among the hazards the option addresses (highest first), then median cost. Each option carries that hazard's fact, shown as a "Here:" line on the Learn card and under the option in section 4 of the advisory. Shares between 0 and 1% read "under 1%".
+- **Non-structural options:** listed with citations but no peso costs **[A8]**. Rule-based priorities **[A8b]** (`app/domain/priorities.py`): items whose trigger fires are marked Priority, listed first and given the reason; the rest stay eligible.
+  - **Early warning system:** driving hazard class 3 or more, and vulnerability class 4-5 or adaptive capacity class 1-2 nationally.
+  - **Evacuation centres and relief goods:** top national quintile for homes with light roofs or walls, mobility difficulty or poverty incidence; else sensitivity class 4-5 nationally; else flood exposure (residents in zones) class 4 or more.
+  - **Contingency plans and drills; BDRRMC and responder training:** vulnerability class 4-5 or adaptive capacity class 1-2 nationally.
+  - **Local hazard and risk mapping:** a ticked hazard with no NOAH map for the LGU, or no count of people in hazard zones.
+  - **Risk transfer:** driving hazard class 4 or more and own-source revenue share in the bottom two national quintiles.
 
 **Policy constants** (5%, 30%, the at-the-floor band, the share bands and the citations) are served from `GET /policy`, so the frontend has no hard-coded copies.
 
@@ -458,6 +464,7 @@ Each item is marked by where it currently stands:
 | A6 | Revenue growth default: 3-year mean, clamped −10%/+25% |
 | A7 | 70% thematic split: rule table, hazard/exposure band × vulnerability (§2.5) |
 | A8 | No costs for non-structural options |
+| A8b | Non-structural priorities: one rule per item on the risk basis or vulnerability indicators (§2.5) |
 | A10 | Fixed effects instead of a population control |
 | A11 | No LGU casualty outcome |
 | A12 | Absent from DROMIC = 0 |
