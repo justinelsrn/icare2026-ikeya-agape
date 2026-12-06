@@ -9,7 +9,7 @@ import {
   type LineSeries,
 } from "@/components/ui";
 import { useMonitor } from "@/lib/api/hooks";
-import type { ComparisonLevel, FinanceYear, MonitorResponse, PeerComparison } from "@/lib/api/types";
+import type { ComparisonLevel, MonitorResponse, PeerComparison } from "@/lib/api/types";
 import { checkDisplay } from "@/lib/checks";
 import { formatPct, formatPHP } from "@/lib/format";
 import { toSourceCaption } from "./sources";
@@ -44,9 +44,6 @@ function trendSeries(data: MonitorResponse, years: number[], lguField: YearlyFie
   return [lgu, ...medians];
 }
 
-function floorStatus(year: FinanceYear) {
-  return checkDisplay(year.check_floor).status;
-}
 
 /** MONITOR: latest-year figures, rule checks M1–M5 and 2018–2025 trends against comparison medians. */
 export function MonitorTab({ psgc }: { psgc: string }) {
@@ -75,7 +72,8 @@ export function MonitorTab({ psgc }: { psgc: string }) {
               label="LDRRMF"
               value={formatPHP(latest.ldrrmf_approp)}
               hint={`${formatPct(latest.ldrrmf_share_ari_pct)} of regular income. Rule: ${FLOOR_PCT}%`}
-              status={floorStatus(latest)}
+              status={checkDisplay(latest.check_floor).status}
+              statusLabel={checkDisplay(latest.check_floor).label}
             />
             <StatTile label="Unspent LDRRMF" value={formatPHP(latest.unspent)} hint="Carried to the special trust fund" />
             <StatTile

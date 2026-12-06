@@ -7,8 +7,10 @@ import type { Status } from "@/lib/design/tokens";
  */
 const CHECK_DISPLAY: Record<CheckStatus, { status: Status; label?: string }> = {
   pass: { status: "pass" },
-  near: { status: "near" },
-  below: { status: "below" },
+  // 5% floor check: "at the floor" (4.75–5.25%) is neutral, since meeting the minimum is not a finding either way.
+  below: { status: "below", label: "Below the floor" },
+  at_floor: { status: "info", label: "At the floor" },
+  above: { status: "pass", label: "Above the floor" },
   check: { status: "near", label: "Check split" },
   flag: { status: "near", label: "Needs attention" },
   info: { status: "info" },

@@ -10,7 +10,7 @@ import { Icon, IconButton, ScoreBadge, cn } from "./primitives";
 /* ---------- Map legend with class counts ---------- */
 const LEGEND_CLASSES: ScaleClass[] = [1, 2, 3, 4, 5];
 
-/** `classLabels` renames classes for metrics with their own meaning (e.g. pass / near / below) and shows only those. */
+/** `classLabels` renames classes for metrics with their own meaning (e.g. above / at the floor / below) and shows only those. */
 export function MapLegend({
   title,
   counts,

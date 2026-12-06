@@ -5,7 +5,8 @@ import type { Topology } from "topojson-specification";
 /* ---------- common.py ---------- */
 
 /** Rule-check outcome. `check` = split needs a look, `flag` = idle funds, `info` = for review. */
-export type CheckStatus = "pass" | "near" | "below" | "check" | "flag" | "info" | "no_data";
+/** The 5% check uses below / at_floor / above; the other checks use pass / check / flag / info. */
+export type CheckStatus = "pass" | "below" | "at_floor" | "above" | "check" | "flag" | "info" | "no_data";
 
 export interface Citation {
   code: string;
@@ -98,6 +99,7 @@ export interface PeerComparison {
   median_qrf_utilization_pct: number | null;
   median_ldrrmf_approp: number | null;
   share_meeting_floor_pct: number | null;
+  share_at_floor_pct: number | null;
   share_idle_funds_pct: number | null;
 }
 

@@ -10,6 +10,7 @@ export function StatTile({
   delta,
   hint,
   status,
+  statusLabel,
 }: {
   label: string;
   value: string;
@@ -17,12 +18,13 @@ export function StatTile({
   delta?: { text: string; direction: "up" | "down" | "flat"; good?: boolean };
   hint?: string;
   status?: Status;
+  statusLabel?: string;
 }) {
   return (
     <div className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wide text-text-muted">{label}</p>
-        {status ? <StatusPill status={status} /> : null}
+        {status ? <StatusPill status={status}>{statusLabel}</StatusPill> : null}
       </div>
       <p className="mt-2 text-2xl font-semibold text-text">
         <span className="num">{value}</span>

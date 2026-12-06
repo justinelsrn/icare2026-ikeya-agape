@@ -47,7 +47,7 @@ function fillColorExpression(values: MetricValue[] | undefined): ExpressionSpeci
   return ["match", ["get", "psgc"], ...branches, SCALE_COLORS.na] as unknown as ExpressionSpecification;
 }
 
-/** Tooltip wording: renamed classes (pass / near / below) stand alone; other metrics add the value with its unit. */
+/** Tooltip wording: renamed classes (above / at the floor / below) stand alone; other metrics add the value with its unit. */
 function tooltipText(metric: MetricInfo, value: MetricValue | undefined) {
   const classLabels = classLabelsFor(metric);
   if (classLabels) return { classText: value?.score_class ? classLabels[value.score_class as ScaleClass] : undefined };
