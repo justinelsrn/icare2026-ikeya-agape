@@ -1,10 +1,10 @@
-# [Project name]: LGU disaster budget decision support
+# AGAPe: LGU disaster budget decision support
 
 > Working draft. Sections marked _TODO_ are filled in during phases P6–P8.
 
 ## 1. Project Title and Overview
 
-**[Project name]** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, compares disaster risk with spending effort, and suggests an allocation and interventions grounded in historical costs and before-after impact evidence. Outputs are advisory, with legal citations; they are not legal rulings.
+**AGAPe** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, compares disaster risk with spending effort, and suggests an allocation and interventions grounded in historical costs and before-after impact evidence. Outputs are advisory, with legal citations; they are not legal rulings.
 
 Deliverables: a Policy Decision Support System (this repository) and a policy brief (sections 3, 5 and 6 below).
 
