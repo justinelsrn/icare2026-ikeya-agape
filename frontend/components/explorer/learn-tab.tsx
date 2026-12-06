@@ -112,11 +112,11 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
 }
 
 /**
- * IMPROVE: a draft LDRRMF checked by POST /advise. Results show the defaults first and change only when
+ * LEARN: a draft LDRRMF checked by POST /advise. Results show the defaults first and change only when
  * "Check plan" is pressed; "Open advisory" opens the printable report for the inputs in the form.
  * The form state lives in the LGU panel (`plan`), so it survives switching tabs.
  */
-export function ImproveTab({ psgc, plan, onPlanChange }: { psgc: string; plan: PlanState; onPlanChange: (plan: PlanState) => void }) {
+export function LearnTab({ psgc, plan, onPlanChange }: { psgc: string; plan: PlanState; onPlanChange: (plan: PlanState) => void }) {
   const { draft, checked } = plan;
   const { inputs, errors } = draftToInputs(draft);
 

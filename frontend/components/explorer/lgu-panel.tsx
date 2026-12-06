@@ -9,15 +9,15 @@ import { formatInteger } from "@/lib/format";
 import { EMPTY_PLAN_STATE, type PlanState } from "@/lib/plan";
 import { ApiErrorState } from "./api-state";
 import { EvaluateTab } from "./evaluate-tab";
-import { ImproveTab } from "./improve-tab";
+import { LearnTab } from "./learn-tab";
 import { MonitorTab } from "./monitor-tab";
 
-type PanelTab = "monitor" | "evaluate" | "improve";
+type PanelTab = "monitor" | "evaluate" | "learn";
 
 const TABS: Array<{ value: PanelTab; label: string }> = [
   { value: "monitor", label: "Monitor" },
   { value: "evaluate", label: "Evaluate" },
-  { value: "improve", label: "Improve" },
+  { value: "learn", label: "Learn" },
 ];
 
 function metaLine(lgu: LguHeaderData): string {
@@ -59,7 +59,7 @@ function PanelBody({ psgc, year, children }: { psgc: string; year: number | null
       <div className="min-h-0 flex-1 overflow-y-auto p-5">
         {tab === "monitor" && <MonitorTab psgc={psgc} year={year} />}
         {tab === "evaluate" && <EvaluateTab psgc={psgc} />}
-        {tab === "improve" && <ImproveTab psgc={psgc} plan={plan} onPlanChange={setPlan} />}
+        {tab === "learn" && <LearnTab psgc={psgc} plan={plan} onPlanChange={setPlan} />}
       </div>
     </>
   );

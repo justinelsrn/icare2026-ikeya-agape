@@ -40,7 +40,7 @@ import {
 } from "@/components/ui";
 import { HAZARD_COLORS, SCALE_COLORS } from "@/lib/design/tokens";
 
-type MainTab = "monitor" | "evaluate" | "improve";
+type MainTab = "monitor" | "evaluate" | "learn";
 type EvalTab = "hazard" | "exposure" | "vulnerability" | "evidence";
 
 /** Local stand-in for GET /lgus?q= so the search demo works without the API. */
@@ -137,7 +137,7 @@ export default function DesignSystemPage() {
               items={[
                 { value: "monitor", label: "Monitor" },
                 { value: "evaluate", label: "Evaluate" },
-                { value: "improve", label: "Improve" },
+                { value: "learn", label: "Learn" },
               ]}
             />
           </div>
@@ -252,7 +252,7 @@ export default function DesignSystemPage() {
               </>
             ) : null}
 
-            {tab === "improve" ? (
+            {tab === "learn" ? (
               <>
                 <Card>
                   <SectionHeader title="Recommended allocation" description="Rule-based template; adjust to your local DRRM plan." />
