@@ -102,20 +102,19 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   size?: "sm" | "md";
 };
 
-export function Button({ variant = "secondary", size = "md", className, ...rest }: ButtonProps) {
-  return (
-    <button
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-[var(--duration-fast)] disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm",
-        variant === "primary" && "bg-accent text-text-inverse hover:bg-accent-hover",
-        variant === "secondary" && "border border-border-strong bg-surface-2 text-text hover:bg-surface-3",
-        variant === "ghost" && "text-text-muted hover:bg-surface-3 hover:text-text",
-        className,
-      )}
-      {...rest}
-    />
+/** Button look, shared with links that should read as buttons (e.g. "Open advisory"). */
+export function buttonClasses({ variant = "secondary", size = "md" }: Pick<ButtonProps, "variant" | "size"> = {}) {
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-[var(--duration-fast)] disabled:cursor-not-allowed disabled:opacity-50",
+    size === "sm" ? "h-8 px-3 text-xs" : "h-10 px-4 text-sm",
+    variant === "primary" && "bg-accent text-text-inverse hover:bg-accent-hover",
+    variant === "secondary" && "border border-border-strong bg-surface-2 text-text hover:bg-surface-3",
+    variant === "ghost" && "text-text-muted hover:bg-surface-3 hover:text-text",
   );
+}
+
+export function Button({ variant = "secondary", size = "md", className, ...rest }: ButtonProps) {
+  return <button className={cn(buttonClasses({ variant, size }), className)} {...rest} />;
 }
 
 export function IconButton({

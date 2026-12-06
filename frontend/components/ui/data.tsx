@@ -194,15 +194,24 @@ export function RankedBarList({
 export function AllocationBar({
   total,
   parts,
+  format = compactPHP,
+  ariaLabel = "Allocation split",
 }: {
   total: number;
   parts: Array<{ label: string; amount: number; color: string; note?: string }>;
+  /** Peso format: compact in panels (default), in full on the printed advisory. */
+  format?: (amount: number) => string;
+  ariaLabel?: string;
 }) {
   return (
     <div>
-      <div className="flex h-6 w-full overflow-hidden rounded-[var(--radius-sm)]" role="img" aria-label="Allocation split">
+      <div className="flex h-6 w-full overflow-hidden rounded-[var(--radius-sm)]" role="img" aria-label={ariaLabel}>
         {parts.map((p) => (
-          <div key={p.label} style={{ width: `${(p.amount / total) * 100}%`, background: p.color }} title={p.label} />
+          <div
+            key={p.label}
+            style={{ width: `${(p.amount / total) * 100}%`, background: p.color, boxShadow: "inset 0 0 0 1px var(--scale-outline)" }}
+            title={p.label}
+          />
         ))}
       </div>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -212,7 +221,7 @@ export function AllocationBar({
             <span>
               <span className="text-text">{p.label}</span>{" "}
               <span className="num text-text-muted">
-                {compactPHP(p.amount)} · {((p.amount / total) * 100).toFixed(0)}%
+                {format(p.amount)} · {((p.amount / total) * 100).toFixed(1).replace(/\.0$/, "")}%
               </span>
               {p.note ? <span className="block text-2xs text-text-faint">{p.note}</span> : null}
             </span>
@@ -229,11 +238,14 @@ export function ActionItem({
   action,
   why,
   citation,
+  citationText,
 }: {
-  priority: 1 | 2 | 3;
+  priority: number;
   action: string;
-  why: string;
+  why?: string;
+  /** Short legal basis; `citationText` (the provision) is shown on hover. */
   citation?: string;
+  citationText?: string;
 }) {
   return (
     <li className="flex gap-3 rounded-[var(--radius-md)] border border-border bg-surface-2 p-3">
@@ -242,8 +254,15 @@ export function ActionItem({
       </span>
       <div>
         <p className="text-sm font-semibold text-text">{action}</p>
-        <p className="mt-0.5 text-sm text-text-muted">{why}</p>
-        {citation ? <p className="mt-1 text-2xs text-text-faint">Basis: {citation}</p> : null}
+        {why ? <p className="mt-0.5 text-sm text-text-muted">{why}</p> : null}
+        {citation ? (
+          <p className="mt-1 text-2xs text-text-faint">
+            Basis:{" "}
+            <span title={citationText} className={citationText ? "cursor-help underline decoration-dotted" : undefined}>
+              {citation}
+            </span>
+          </p>
+        ) : null}
       </div>
     </li>
   );

@@ -6,7 +6,7 @@ export type Fit = "fits" | "cofinance" | "national";
 export type Verdict = "reduction" | "no-change" | "insufficient";
 
 const FIT: Record<Fit, { label: string; className: string }> = {
-  fits: { label: "Fits disaster fund", className: "border-pass text-pass" },
+  fits: { label: "Fits the LDRRMF", className: "border-pass text-pass" },
   cofinance: { label: "Needs co-financing", className: "border-near text-near" },
   national: { label: "National-scale: coordinate with DPWH", className: "border-info text-info" },
 };
@@ -38,6 +38,7 @@ export function InterventionCard({
   costP75,
   projects,
   fit,
+  peerProjects,
   verdict,
   onEvidence,
 }: {
@@ -48,7 +49,10 @@ export function InterventionCard({
   costP75: number;
   projects: number;
   fit: Fit;
-  verdict: Verdict;
+  /** Projects of this type completed in peer LGUs in the last 5 years. */
+  peerProjects?: number;
+  /** Evidence chip; omitted where no estimate is available. */
+  verdict?: Verdict;
   onEvidence?: () => void;
 }) {
   return (
@@ -75,8 +79,14 @@ export function InterventionCard({
       <div className="mt-3 flex items-center justify-between gap-2">
         <p className="text-2xs text-text-faint">
           Based on <span className="num">{projects.toLocaleString()}</span> DPWH contracts, 2016–2025
+          {peerProjects != null ? (
+            <>
+              {" · "}
+              <span className="num">{peerProjects.toLocaleString()}</span> in peer LGUs, last 5 years
+            </>
+          ) : null}
         </p>
-        <EvidenceChip verdict={verdict} onClick={onEvidence} />
+        {verdict ? <EvidenceChip verdict={verdict} onClick={onEvidence} /> : null}
       </div>
     </article>
   );
