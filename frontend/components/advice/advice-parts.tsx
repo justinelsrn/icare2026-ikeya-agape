@@ -25,6 +25,12 @@ export const ADVICE_SOURCES = [
   { label: "NDRRMC-DBM-DILG JMC No. 2013-1" },
 ];
 
+/** ADVICE_SOURCES plus the price index used to restate intervention costs, when the API used one. */
+export function adviceSources(advice: AdviseResponse) {
+  if (!advice.cost_price_source_url) return ADVICE_SOURCES;
+  return [...ADVICE_SOURCES, { label: `Intervention costs in ${advice.cost_price_basis}`, href: advice.cost_price_source_url }];
+}
+
 /* ---------- Revenue basis ---------- */
 
 export function revenueBasisText(advice: Pick<AdviseResponse, "revenue_is_projection" | "fiscal_year">): string {

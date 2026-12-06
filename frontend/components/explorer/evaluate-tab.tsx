@@ -105,7 +105,7 @@ function VulnerabilityView({ data }: { data: EvaluateResponse }) {
 function ProjectsSection({ data }: { data: EvaluateResponse }) {
   const projects = data.projects_by_year;
   return (
-    <PanelSection title="Completed flood-control projects" description="DPWH projects in this LGU by completion year: contract cost, with project count.">
+    <PanelSection title="Completed flood-control projects" description="DPWH projects in this LGU by completion year: contract cost in nominal pesos (as contracted), with project count.">
       {projects.length ? (
         <YearBarChart
           data={projects.map((p) => ({ year: p.completion_year, value: p.total_cost, note: `${p.n_projects} project${p.n_projects === 1 ? "" : "s"}` }))}

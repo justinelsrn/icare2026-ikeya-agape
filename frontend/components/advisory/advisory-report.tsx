@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import {
   ActionList,
-  ADVICE_SOURCES,
+  adviceSources,
   ADVISORY_LABEL,
   AllocationSummary,
   allocationTemplateNote,
@@ -183,7 +183,7 @@ function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; 
           <ReportSection title={`Intervention options · ${inputs.hazards.map(hazardLabel).join(", ")}`}>
             <InterventionTable advice={advice} evidence={evidence} />
             <p className="mt-1 text-2xs text-text-faint">
-              Cost per project from DPWH contracts. Fit compares the P25 cost with the prevention and mitigation share.
+              Cost per project from DPWH contracts, in {advice.cost_price_basis}. Fit compares the P25 cost with the prevention and mitigation share.
               {evidence.size
                 ? " Evidence: average change in families affected by typhoons and floods after towns completed a project of the type, vs same-province towns without one yet (DSWD DROMIC via sakuna, CC BY 4.0). Exploratory, not an audit."
                 : null}
@@ -212,7 +212,7 @@ function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; 
             <li key={note}>{note}</li>
           ))}
         </ul>
-        <SourceCaption sources={evidence.size ? [...ADVICE_SOURCES, SAKUNA_SOURCE] : ADVICE_SOURCES} />
+        <SourceCaption sources={evidence.size ? [...adviceSources(advice), SAKUNA_SOURCE] : adviceSources(advice)} />
       </ReportSection>
 
       <Signatures />

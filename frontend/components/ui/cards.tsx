@@ -86,7 +86,7 @@ export function InterventionCard({
       </dl>
       <div className="mt-3 flex items-center justify-between gap-2">
         <p className="text-2xs text-text-faint">
-          Based on <span className="num">{projects.toLocaleString()}</span> DPWH contracts, 2016–2025
+          Based on <span className="num">{projects.toLocaleString()}</span> DPWH contracts awarded 2018–2025
           {peerProjects != null ? (
             <>
               {" · "}

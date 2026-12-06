@@ -12,7 +12,7 @@ import {
   KEY_LIMITATIONS,
   PlanChecks,
   revenueBasisText,
-  ADVICE_SOURCES,
+  adviceSources,
 } from "@/components/advice/advice-parts";
 import { EVIDENCE_DISCLAIMER, EvidenceDialog, evidenceByType } from "@/components/advice/evidence";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
@@ -86,7 +86,7 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
 
       <PanelSection
         title="Intervention options"
-        description="Cost per project from DPWH contracts (P25 to P75), compared with the prevention and mitigation share."
+        description={`Cost per project from DPWH contracts (P25 to P75), compared with the prevention and mitigation share. Amounts in ${advice.cost_price_basis}.`}
       >
         <InterventionList advice={advice} />
       </PanelSection>
@@ -106,7 +106,7 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
       </PanelSection>
 
       <PanelNotes notes={[...advice.notes, ...KEY_LIMITATIONS]} />
-      <SourceCaption sources={ADVICE_SOURCES} />
+      <SourceCaption sources={adviceSources(advice)} />
     </div>
   );
 }

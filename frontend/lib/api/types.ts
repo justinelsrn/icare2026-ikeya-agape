@@ -248,6 +248,9 @@ export interface AdviseResponse {
   allocation: AllocationLine[];
   allocation_template: string;
   interventions: InterventionOption[];
+  /** How intervention costs are priced, e.g. "2025 prices (PSA ...)" or "nominal pesos". */
+  cost_price_basis: string;
+  cost_price_source_url: string | null;
   non_structural: NonStructuralOption[];
   actions: Action[];
   notes: string[];
