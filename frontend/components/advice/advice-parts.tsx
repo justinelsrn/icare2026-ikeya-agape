@@ -119,36 +119,7 @@ export function hazardList(hazards: string[]): string {
   return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}` : (labels[0] ?? "");
 }
 
-/* ---------- Actions ---------- */
-
-const MIN_ACTIONS = 3;
-const MAX_ACTIONS = 5;
-
-/**
- * The API's actions (from the checks, flags and intervention menu) topped up with standing good-practice steps
- * to at least three, each with a legal basis. Citation texts are taken from the response so they stay in one place.
- */
-export function planActions(advice: Pick<AdviseResponse, "actions" | "checks" | "non_structural">): Action[] {
-  const ra10121 = advice.checks.find((c) => c.id === "P1")?.citation ?? null;
-  const jmc = advice.non_structural[0]?.citation ?? null;
-  const qrfNeedsChange = advice.checks.some((c) => c.id === "P2" && c.next_step);
-  const mentionsTrustFund = advice.actions.some((a) => a.text.includes("trust-fund"));
-
-  const standing: Action[] = [
-    ...(qrfNeedsChange ? [] : [{ text: "Keep the Quick Response Fund at 30% of the LDRRMF for relief and recovery.", citation: jmc }]),
-    {
-      text: "List the 70% fund's activities in the LDRRM plan and the Annual Investment Program so they can be procured early in the year.",
-      citation: jmc,
-    },
-    ...(mentionsTrustFund
-      ? []
-      : [{ text: "Move unspent LDRRMF to the special trust fund and program it within 5 years, before it reverts.", citation: ra10121 }]),
-  ];
-  // Intervention suggestions come without a citation: prevention and mitigation is an eligible use under the JMC.
-  const fromApi = advice.actions.map((a) => ({ ...a, citation: a.citation ?? jmc }));
-  const topUp = standing.slice(0, Math.max(0, MIN_ACTIONS - fromApi.length));
-  return [...fromApi, ...topUp].slice(0, MAX_ACTIONS);
-}
+/* ---------- Actions (3–5 from the API, each with its legal basis) ---------- */
 
 export function ActionList({ actions }: { actions: Action[] }) {
   return (
@@ -158,8 +129,8 @@ export function ActionList({ actions }: { actions: Action[] }) {
           key={action.text}
           priority={index + 1}
           action={action.text}
-          citation={action.citation?.code}
-          citationText={action.citation?.text}
+          citation={action.citation.code}
+          citationText={action.citation.text}
         />
       ))}
     </ol>

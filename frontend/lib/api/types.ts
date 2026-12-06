@@ -229,9 +229,10 @@ export interface NonStructuralOption {
   citation: Citation;
 }
 
+/** The API returns 3–5 actions, each with its legal basis. */
 export interface Action {
   text: string;
-  citation: Citation | null;
+  citation: Citation;
 }
 
 export interface AdviseResponse {

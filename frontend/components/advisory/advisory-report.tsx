@@ -14,7 +14,6 @@ import {
   INCOME_BASE_CAVEAT,
   KEY_LIMITATIONS,
   PlanChecks,
-  planActions,
   revenueBasisText,
 } from "@/components/advice/advice-parts";
 import { evidenceByType, evidenceSummary, SAKUNA_SOURCE } from "@/components/advice/evidence";
@@ -204,7 +203,7 @@ function Report({ advice, lgu, inputs, generatedOn }: { advice: AdviseResponse; 
       </div>
 
       <ReportSection title="Recommended actions">
-        <ActionList actions={planActions(advice)} />
+        <ActionList actions={advice.actions} />
       </ReportSection>
 
       <ReportSection title="Notes, sources and limitations">

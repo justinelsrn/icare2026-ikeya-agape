@@ -11,7 +11,6 @@ import {
   hazardList,
   KEY_LIMITATIONS,
   PlanChecks,
-  planActions,
   revenueBasisText,
   ADVICE_SOURCES,
 } from "@/components/advice/advice-parts";
@@ -103,7 +102,7 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
       </PanelSection>
 
       <PanelSection title="Next steps">
-        <ActionList actions={planActions(advice)} />
+        <ActionList actions={advice.actions} />
       </PanelSection>
 
       <PanelNotes notes={[...advice.notes, ...KEY_LIMITATIONS]} />
