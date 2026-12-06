@@ -70,6 +70,7 @@ class PeerComparison(BaseModel):
 class MonitorResponse(BaseModel):
     lgu: LguSummary
     latest_year: int
+    year: int = Field(description="Year the checks describe; checks are empty when the LGU has no data that year")
     history: list[FinanceYear]
     checks: list[Check]
     comparisons: list[PeerComparison]

@@ -60,10 +60,18 @@ def get_lgu(psgc: str, repo: Repo) -> LguHeader:
 
 
 @router.get("/{psgc}/monitor", response_model=MonitorResponse)
-def monitor(psgc: str, repo: Repo) -> MonitorResponse:
+def monitor(
+    psgc: str,
+    repo: Repo,
+    year: Annotated[int | None, Query(description="Fiscal year for the cards and checks; defaults to the latest")] = None,
+) -> MonitorResponse:
     lgu = repo.get(psgc)
     history = repo.finance_history(psgc)
     latest_year = int(history["fiscal_year"].max()) if not history.empty else repo.latest_year
+    year = year or latest_year
+    # Checks describe the selected year; multi-year checks look back from it. No row that year -> no checks.
+    up_to_year = history[history["fiscal_year"] <= year]
+    has_year = bool((history["fiscal_year"] == year).any())
     comparisons = []
     for level, area in (
         ("peer_group", lgu.get("peer_group")),
@@ -78,8 +86,9 @@ def monitor(psgc: str, repo: Repo) -> MonitorResponse:
     return MonitorResponse(
         lgu=_summary(lgu),
         latest_year=latest_year,
+        year=year,
         history=[FinanceYear(**row_to_dict(r)) for _, r in history.iterrows()],
-        checks=build_checks(history),
+        checks=build_checks(up_to_year) if has_year else [],
         comparisons=comparisons,
         notes=[policy.INCOME_BASE_NOTE, policy.ADVISORY_NOTE],
         sources=[sources.BLGF],

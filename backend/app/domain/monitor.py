@@ -94,7 +94,7 @@ def _floor_budgeting_check(year: dict[str, Any]) -> Check:
 
 
 def build_checks(history: pd.DataFrame) -> list[Check]:
-    """Checks for the latest year with data, plus the multi-year idle-funds check."""
+    """Checks for the last year in `history`, plus the multi-year idle-funds check ending in that year."""
     if history.empty:
         return []
     latest = {k: (None if pd.isna(v) else v) for k, v in history.iloc[-1].items()}
