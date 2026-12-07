@@ -86,7 +86,7 @@ function Section({
 }) {
   return (
     <section className={[styles.section, className].filter(Boolean).join(" ")} aria-labelledby={`s${n}`}>
-      <div className={styles.keepTogether}>
+      <div className={styles.lead}>
         <h2 id={`s${n}`} className={styles.heading}>
           <span className={styles.headingNumber}>{n}.</span>
           {title}
@@ -282,7 +282,7 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
   const fits = [...new Set(advice.interventions.map((o) => o.fit))].filter((fit) => fit !== "fits_ldrrmf");
   const timelinessArea = timelinessScope(advice);
   return (
-    <Section n={4} title={interventionHeading(hazards)} intro={interventionsIntro(advice)} className={styles.pageBreak}>
+    <Section n={4} title={interventionHeading(hazards)} intro={interventionsIntro(advice)}>
       {advice.interventions.length ? (
         <table className={styles.table}>
           <thead>

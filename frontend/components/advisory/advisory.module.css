@@ -110,12 +110,17 @@
   margin-top: 10pt;
 }
 
-.pageBreak {
-  break-before: page;
-}
+
 
 .keepTogether {
   break-inside: avoid;
+}
+
+/* A section's heading and opening paragraph: never split, and never left at the foot of a page
+   without the table or list that follows. */
+.lead {
+  break-inside: avoid;
+  break-after: avoid;
 }
 
 .heading {
