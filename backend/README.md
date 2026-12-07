@@ -10,8 +10,9 @@ app/
   core/policy.py     legal rules, thresholds and citations (single source)
   domain/            business logic: monitor checks, evaluate, advise, map metrics (no FastAPI imports)
   services/          data access: DataStore (tables in memory) and LguRepository (typed queries)
-data/processed/      tables built by the pipeline, loaded at startup (gitignored; run the pipeline)
-data/reference/      vulnerability, NCR hazard and exposure inputs built earlier (NOAH-derived: ODbL); sakuna DROMIC tables (CC BY 4.0, downloaded by the pipeline)
+data/processed/      tables built by the pipeline, loaded at startup (gitignored, except the committed per-LGU hazard, NCR exposure
+                     tables and hazard overlays from pipeline.build_hazard: NOAH-derived, ODbL)
+data/reference/      vulnerability table built earlier; sakuna DROMIC tables (CC BY 4.0, downloaded by the pipeline)
 pipeline/            offline ETL: python -m pipeline.run (see pipeline/README.md)
 ```
 

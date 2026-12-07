@@ -28,7 +28,7 @@ The MIT license above covers the source code only. Data keeps its own license:
 
 | Data | License |
 |---|---|
-| Tables derived from UPRI Project NOAH hazard maps (`hazard_by_lgu_ncr`, `exposure_ncr`) | Open Database License (ODbL) 1.0; derived tables are shared under ODbL |
+| Tables and map overlays derived from UPRI Project NOAH hazard maps (`hazard_by_lgu`, `hazard_by_lgu_ncr`, `exposure_ncr`, `hazard_overlay_*`) | Open Database License (ODbL) 1.0; derived tables are shared under ODbL |
 | Meta High Resolution Population Density Maps (via HDX) | CC BY 4.0 |
 | PSA 2020 Census tables (via OCHA / HDX) and HDX COD-AB boundaries | CC BY (see each HDX dataset page) |
 | PSA poverty statistics (Small Area Estimates, official estimates) | PSA public statistics; cite PSA |

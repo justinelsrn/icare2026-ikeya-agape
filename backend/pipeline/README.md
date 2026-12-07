@@ -22,6 +22,72 @@ python -m pipeline.run        # ~1 minute; needs ../data (starter data) and ../h
 | `lgu_crosswalk.parquet/.csv` | BLGF spelling | BLGF province + LGU name → PSGC, with the match method |
 | `boundaries.topojson` | shape | simplified municipal boundaries keyed by PSGC (~2.5 MB) |
 
+## Hazard and exposure (`build_hazard.py`)
+
+The raw NOAH hazard maps in `hazard/` (~24 GB of province zips, gitignored) are reduced to small files in
+`data/processed/` that **are committed**, so `pipeline.run` and the API work from a fresh clone without them.
+Rebuild only when the source maps change:
+
+```
+cd backend
+python -m pipeline.build_hazard --layers flood5 flood25 flood100 --region PH13   # NCR floods, exposure, flood overlay
+python -m pipeline.build_hazard --layers landslide ssa1 ssa2 ssa3 ssa4 --region PH13 --skip-exposure  # NCR only
+python -m pipeline.build_hazard --layers flood5 flood25 --skip-exposure  # nationwide (~1.5 h first run)
+python -m pipeline.run                                                  # then refresh lgus.parquet etc.
+```
+
+Those commands built the committed files: **flood 5- and 25-year are nationwide; flood 100-year, landslide and
+storm surge are NCR only for now** (blank elsewhere). Add 100-year nationwide with `--layers flood100 --skip-exposure`.
+Running `python -m pipeline.build_hazard` with no options builds every layer nationwide (several hours on first
+run, mostly the 12 GB of landslide maps). Each run updates only the layers and LGUs it built and keeps the rest of
+`hazard_by_lgu.csv`; `--workers N` sets the number of processes.
+
+**Inputs in `hazard/`.** One folder per layer; every shapefile inside it, zipped (read in place, no unzipping)
+or loose, is one province map. A loose `.shp` that is also inside a zip is read once. Levels: 1 low, 2 medium, 3 high;
+other values are ignored and logged.
+
+| Layer key | Folder | Level field |
+|---|---|---|
+| `flood5`, `flood25`, `flood100` | `Flood/5yr`, `Flood/25yr`, `Flood/100yr` | `Var` |
+| `landslide` | `Landslide/LandslideHazards` | `LH` |
+| `ssa1`–`ssa4` | `Storm Surge/StormSurgeAdvisory1`–`4` | `HAZ` |
+
+Also `Boundaries/phl_admin3.shp` (HDX COD-AB, the same boundaries as the web map) and, for exposure,
+`Population/phl_{general,elderly_60_plus,children_under_five}_2020_csv.zip` (Meta, HDX).
+Not used: `Landslide/DebrisFlowAlluvialFan` (national debris-flow / alluvial-fan susceptibility, a different scale).
+
+| Output | Grain | What it holds |
+|---|---|---|
+| `hazard_by_lgu.csv` | 1,642 cities and municipalities | `adm3_pcode` (map code), names, `area_sqkm`, then `{layer}_c{1-3}_pct` (share of land, 0–100) and `{layer}_c{1-3}_sqkm` per layer |
+| `hazard_by_lgu_ncr.csv` | 17 NCR LGUs | the NCR rows of the above, read by `pipeline.run`; written once every layer is built for NCR |
+| `exposure_ncr.csv` | 17 NCR LGUs | Meta 2020 `pop`, `eld` (60+), `kid` (under 5); `f{5,25,100}_pop_c{1-3}`, `_eld_exposed`, `_kid_exposed` (any level), `_exposed_pct` |
+| `hazard_overlay_{flood100,landslide,storm_surge}.geojson` | hazard level, NCR | polygons per level (`hazard`, `level`, `label`) for a map overlay; storm surge = SSA 4 (worst advisory) |
+
+**Method.** (1) Per province map, in parallel: polygons are split into parts and repaired one by one
+(`make_valid`; repairing a 100k-part multipolygon whole takes minutes), 3D coordinates are dropped, and parts are
+cut by municipal boundaries pre-cut into a 4 km grid (cheap intersections against detailed coastlines). The pieces
+are cached as GeoParquet in `hazard/.build_cache/`, keyed by zip path, size and date. (2) Per LGU: the pieces of
+every map that covers it are unioned per level, so duplicate or overlapping province maps (e.g. `Samar.zip` also
+holds Eastern and Northern Samar) are not double-counted; where maps disagree, the higher level wins. Areas are
+measured in UTM 51N (EPSG:32651; western Palawan lies outside the zone, area distortion there is < 0.5%, shares
+are ratios and barely move). Exposure: a population grid point counts in the level its LGU's polygons place it.
+Column names match the earlier one-off `haz2.py` / `expo.py` tables.
+
+**Reading the table.** A blank cell means that layer has not been built for that LGU (today: landslide and storm
+surge outside NCR). A 0 means no mapped hazard area: either none, or no NOAH map for that place
+(e.g. inland provinces have no storm-surge map; the `Flood/100yr/TawiTawi.zip` received was empty). Check coverage
+before reading 0 as "safe".
+
+**Overlays** (NCR only; national ones would be tens of MB; flood 4.4 MB, storm surge 0.4 MB, landslide 0.06 MB) are simplified for the web: 25 m tolerance
+(Douglas–Peucker, topology preserved within each level), parts under 2,500 m² dropped, reprojected to EPSG:4326,
+coordinates rounded to 5 decimals (~1 m). Levels are simplified separately, so shared edges can show hairline gaps
+at high zoom.
+
+**Source and license.** Flood, landslide and storm-surge maps: Project NOAH, UP NOAH Center / UP Resilience
+Institute (https://noah.up.edu.ph). The metadata shipped with the data (`hazard/*/metadata_*.txt`) states they are
+licensed under the Open Data Commons Open Database License (ODbL); the derived tables and overlays are shared under
+the same license. Population: Meta High Resolution Population Density Maps 2020 (HDX), CC BY 4.0.
+
 ## Key decisions
 
 - **Join:** BLGF has no PSGC, so names are normalized (`names.py`) and matched by province, then by alias
