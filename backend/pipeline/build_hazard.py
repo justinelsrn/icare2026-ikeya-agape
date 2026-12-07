@@ -398,10 +398,17 @@ def population_exposure(ncr: gpd.GeoDataFrame, flood_levels: dict[str, gpd.GeoDa
     print(f"  {len(points):,} population grid points in NCR")
 
     out = points.groupby(["adm3_pcode", "adm3_name"])[["pop", "eld", "kid"]].sum().reset_index()
+    x, y = points.geometry.x.to_numpy(), points.geometry.y.to_numpy()
     for key, short in EXPOSURE_LAYERS.items():
-        # Levels were resolved per LGU, so match each point only against its own LGU's polygons.
-        hit = gpd.sjoin(points[["adm3_pcode", "pop", "eld", "kid", "geometry"]], flood_levels[key], predicate="within")
-        hit = hit[hit["adm3_pcode_left"] == hit["adm3_pcode_right"]].rename(columns={"adm3_pcode_left": "adm3_pcode"})
+        # Levels were resolved per LGU, so test each point only against its own LGU's polygons; a prepared
+        # polygon with vectorized contains_xy is orders of magnitude faster than a spatial join here.
+        hits = []
+        for adm3, level, polygon in flood_levels[key][["adm3_pcode", "level", "geometry"]].itertuples(index=False):
+            in_lgu = np.flatnonzero(points["adm3_pcode"].to_numpy() == adm3)
+            shapely.prepare(polygon)
+            inside = in_lgu[shapely.contains_xy(polygon, x[in_lgu], y[in_lgu])]
+            hits.append(points.iloc[inside][["adm3_pcode", "pop", "eld", "kid"]].assign(level=level))
+        hit = pd.concat(hits)
         by_level = hit.pivot_table(index="adm3_pcode", columns="level", values="pop", aggfunc="sum")
         by_level = by_level.reindex(columns=list(LEVELS), fill_value=0)
         by_level.columns = [f"{short}_pop_c{level}" for level in by_level.columns]
@@ -417,10 +424,12 @@ def population_exposure(ncr: gpd.GeoDataFrame, flood_levels: dict[str, gpd.GeoDa
 
 def write_overlay(levels: gpd.GeoDataFrame, hazard: str, output: Path) -> int:
     """Simplified, web-ready overlay of one hazard layer; returns the file size in bytes."""
-    overlay = levels.dissolve(by="level").reset_index()
+    # Simplify per LGU first: unioning the full-resolution polygons (millions of vertices) takes far longer.
+    overlay = levels.copy()
     overlay["geometry"] = overlay.simplify(SIMPLIFY_TOLERANCE_M, preserve_topology=True)
     overlay = overlay.explode(index_parts=False)
     overlay = overlay[overlay.area >= MIN_PART_AREA_M2]
+    overlay["geometry"] = overlay.make_valid()
     overlay = overlay.dissolve(by="level").reset_index()
     overlay["label"] = overlay["level"].map(LEVEL_LABELS)
     overlay["hazard"] = hazard
