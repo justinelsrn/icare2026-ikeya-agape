@@ -272,7 +272,7 @@ How to read the findings:
 
 ![LDRRMF spent and unspent, NCR](docs/figures/ncr-ldrrmf-spent-unspent.png)
 
-**6. National flood works dwarf local budgets and are planned separately.** From 2022 to 2024, DPWH flood-control contracts in NCR totalled ₱48.0B, 2.1 times the LGUs' combined LDRRMF of ₱23.1B. These contracts track exposed residents (ρ = 0.77), but no public identifier links them to local DRRM plans. A national impact test (386 towns with works vs 1,035 without) was inconclusive: −14%, 95% CI −34% to +11% (**R4**, **R5**).
+**6. National flood works dwarf local budgets and are planned separately.** From 2022 to 2024, DPWH flood-control contracts in NCR totalled ₱48.0B, 2.1 times the LGUs' combined LDRRMF of ₱23.1B. These contracts track exposed residents (ρ = 0.77), but no public identifier links them to local DRRM plans. We also tested nationally whether these works reduce harm. We compared families affected by typhoons and floods (DSWD DROMIC) in 386 towns, from 3 years before to 2 years after their first completed DPWH flood-control project, with 1,035 same-province towns that had none yet (difference-in-differences). Affected families fell by an estimated 14% relative to the comparison towns, but the 95% confidence interval runs from a 34% fall to an 11% rise, so the data cannot tell a real reduction from no effect. This is likely because follow-up is short, works go to towns that already flood, and works upstream also protect comparison towns (see [Impact evidence](#impact-evidence-tested-not-shown-in-the-app)) (**R4**, **R5**).
 
 ![DPWH flood-control contracts vs LDRRMF, NCR](docs/figures/dpwh-vs-ldrrmf.png)
 
