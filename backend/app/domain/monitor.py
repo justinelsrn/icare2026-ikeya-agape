@@ -17,7 +17,7 @@ JMC = CitationOut(**vars(policy.JMC_2013_1))
 def _floor_check(year: dict[str, Any]) -> Check:
     share, status = year["ldrrmf_share_ari_pct"], year["check_floor"]
     detail = (
-        f"{year['fiscal_year']} LDRRMF of {peso(year['ldrrmf_approp'])} is {pct(share, 2)} "
+        f"{peso(year['ldrrmf_approp'])} is {pct(share, 2)} "
         f"of actual regular income ({peso(year['ari'])})"
     )
     next_step = None
@@ -57,7 +57,7 @@ def _utilization_check(year: dict[str, Any]) -> Check:
             detail=f"₱0 of the {peso(year['fund70_approp'])} 70% fund was reported spent in {year['fiscal_year']}.",
             next_step=policy.ZERO_SPENDING_NOTE, citation=RA10121,
         )
-    detail = f"{pct(used, 0)} of the 70% fund was spent in {year['fiscal_year']}; {peso(unspent)} was left unspent."
+    detail = f"{peso(unspent)} ({pct(used, 0)}) was left unspent in {year['fiscal_year']}."
     return Check(
         id="M3", rule="Use of the 70% fund", status="flag" if idle else "pass",
         detail=detail,
@@ -82,8 +82,7 @@ def _idle_funds_check(history: pd.DataFrame) -> Check:
 
     if idle_years:
         detail = (
-            f"The 70% fund was under half spent in {idle_years} of {len(recent)} years ({span}); "
-            f"{peso(total_unspent)} went unspent in those years."
+            f"{peso(total_unspent)} went unspent in {idle_years} of {len(recent)} years ({span})."
         )
     elif not zero_years:
         detail = f"At least half of the 70% fund was spent in each year ({span})."

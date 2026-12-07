@@ -9,7 +9,7 @@ from app.core import policy
 from app.domain.formatting import peso
 
 FLOOR_NOT_TARGET_STEP = (
-    "RA 10121 sets 5% as a floor, not a target: size the fund to the needs in the LDRRM plan."
+    "RA 10121 sets 5% as a floor. Size the fund to the needs in the LDRRM plan."
 )
 
 
