@@ -10,36 +10,26 @@ Deliverables: a Policy Decision Support System (this repository) and a policy br
 
 ### Decision Support System (DSS) overview
 
-**Who it is for.** The Local Budget Office and the Local DRRM Office of a city or municipality, when they prepare and review the Local DRRM Fund (LDRRMF), plus the DILG, OCD and BLGF staff who oversee it. Citizens and journalists can use the same views to follow how disaster money is budgeted and spent.
-
-**What it answers.** AGAPe turns public BLGF, DPWH, PSA and UPRI Project NOAH data into three questions an LGU can act on, one tab each in the LGU panel:
+**Users.** The DSS is for Local Budget Offices and Local DRRM Offices of cities and municipalities when they prepare the Local DRRM Fund (LDRRMF), and for DILG, OCD and BLGF staff who review it. AGAPe joins public BLGF, DPWH, PSA and UPRI Project NOAH data, and each LGU panel answers three questions:
 
 | Tab | Question | What it shows |
 |---|---|---|
-| **Monitor** | Did we follow the rules last year? | Regular income (ARI), LDRRMF and its share of ARI, unspent funds and use of the 70% fund for the year on the map's slider (2018–2025). Five checks with legal citations: M1 at least 5% of regular income (RA 10121 Sec. 21, ARI per the RA 11964 IRR); M2 a 30% Quick Response Fund (NDRRMC-DBM-DILG JMC 2013-1); M3 use of the 70% fund; M4 idle funds (under half spent in any of the last 3 years); M5 budgeting at the floor for 3 or more straight years. |
-| **Evaluate** | What are we budgeting for? | Hazard (share of land in NOAH flood, landslide and storm-surge zones), exposure (residents in 100-year flood zones), vulnerability (sensitivity and adaptive capacity from PSA census and poverty data) and risk classes 1–5, plus the DPWH flood-control projects completed in the LGU by year. |
-| **Learn** | What should next year's plan look like? | The LGU enters its estimated revenue (or uses a labeled projection), proposed LDRRMF and QRF, and the hazards it plans for. AGAPe checks the plan, recommends the higher of the proposal and the 5% floor, splits the 70% fund across prevention and mitigation, preparedness, and rehabilitation by a published rule table driven by hazard and vulnerability, and lists eligible works with typical costs (DPWH contracts, 2025 prices), typical build times, and how many residents they could potentially protect. Non-structural items (early warning, evacuation centres, drills, risk mapping, risk transfer) are marked "Priority" when the LGU's own hazard or vulnerability data triggers them, with the reason. |
+| **Monitor** | Did the LGU follow the rules? | Five checks for any year from 2018 to 2025, each with its legal basis: at least 5% of regular income (RA 10121 Sec. 21; ARI per the RA 11964 IRR), a 30% Quick Response Fund (JMC 2013-1), use of the 70% fund, idle funds, and budgeting at the floor for 3 or more years. |
+| **Evaluate** | What is the LGU budgeting for? | Hazard, exposure, vulnerability and risk classes (1–5), and the DPWH flood-control works completed in the LGU. |
+| **Learn** | What should next year's plan be? | Checks a draft budget, recommends the higher of the proposal and the 5% floor, and splits the 70% fund using a published rule table based on hazard and vulnerability. It lists eligible works with typical costs, build times and the number of residents they could protect, and marks the non-structural measures that the LGU's own data make a priority. |
 
-**The map.** The home page is a map of all 1,634 cities and municipalities. Users switch between the 5% floor check, disaster-fund share, 70% fund spent, unspent LDRRMF, vulnerability, and, for Metro Manila, hazard, exposure and risk. A toggle overlays DPWH flood-control project locations. The selected LGU, metric and year stay in the URL, so a view can be shared as a link.
+**Map.** The home map covers all 1,634 cities and municipalities. It shows the 5% check, the fund's share of income, use of the 70% fund, unspent funds, vulnerability, and, for Metro Manila, hazard, exposure and risk. DPWH project locations can be shown as an overlay.
 
-**The printable advisory.** From Learn, "Open advisory" produces a one-page plan advisory (`/lgu/[psgc]/plan`, A4 or Letter) that a budget officer can attach to the Local Budget Call or bring to the Local DRRM Council. It holds the checks, the recommended allocation, the risk basis, the intervention options and next steps, each with its legal citation and data source.
-
-**How the pieces fit.**
+**Advisory.** Learn exports a one-page printable advisory for the Local Budget Call or the Local DRRM Council. It holds the checks, the allocation, the risk basis and the options, each with its citation and data source.
 
 ```mermaid
 flowchart LR
-  A[BLGF LDRRMF + ARI<br/>DPWH / BetterGov contracts<br/>PSA census + poverty<br/>NOAH hazard + Meta population] --> B[Pipeline<br/>python -m pipeline.run]
-  B --> C[(Processed tables<br/>backend/data/processed)]
-  C --> D[FastAPI<br/>/lgus, /map, /advise, /policy]
-  D --> E[Map + LGU panel<br/>Monitor / Evaluate / Learn]
-  E --> F[Printable advisory]
+  A[BLGF · DPWH · PSA · NOAH · Meta] --> B[Pipeline] --> C[(Processed tables)] --> D[FastAPI] --> E[Map + Monitor / Evaluate / Learn] --> F[Printable advisory]
 ```
 
-Policy constants (5%, 30%, the at-the-floor band, citations) live in one place on the backend and are served by `GET /policy`, so a rule change is a one-line edit.
+**Coverage.** Budget checks and vulnerability cover every city and municipality. Hazard, exposure and risk cover the 17-LGU Metro Manila pilot. Provinces are not assessed.
 
-**Coverage.** Budget checks, vulnerability and the plan advisory cover every city and municipality, 2018–2025. Hazard, exposure and risk classes cover the 17 Metro Manila LGUs (the pilot, see [Key empirical findings](#key-empirical-findings-from-the-metro-manila-pilot)); elsewhere, Learn sizes the split from NOAH land-area shares and vulnerability. Provinces are not assessed.
-
-**What it is not.** Every result is an advisory indicator with its citation, not a legal ruling or an audit finding. An exact ₱0 is shown "for review" because it may be a reporting gap. AGAPe recommends no work over another, because our impact test found no reliable effect to rank them by (see [Impact evidence](#impact-evidence-tested-not-shown-in-the-app)).
+**Safeguards.** Results are advisory indicators with citations, not legal rulings or audit findings. Exact ₱0 values are marked "for review" because they may be reporting gaps. AGAPe ranks no work above another, because the impact test found no reliable effect to rank them by. Policy thresholds sit in one backend file and are served by `GET /policy`, so a rule change is a single edit.
 
 ## 2. Team Members
 
@@ -107,31 +97,25 @@ _TODO: national charts with sources._
 
 ### Key empirical findings from the Metro Manila pilot
 
-Metro Manila's 16 cities and 1 municipality are the pilot where AGAPe has all three risk layers: UPRI Project NOAH flood hazard, Meta 2020 population exposure and PSA-based vulnerability. The findings below are aggregates across the 17 LGUs or across groups of them. They are exploratory indicators about how the system works, not findings about any LGU, official or contractor. Per-LGU profiles are in the app.
+Metro Manila's 17 LGUs are the pilot with full hazard, exposure and vulnerability data. In this region, 4.05M of 13.13M residents live in medium or high 100-year flood zones. The figures below are aggregates. They are exploratory, systemic indicators, not findings about any LGU.
 
-| Indicator (NCR, cities and municipality) | Value | Source |
-|---|---|---|
-| Residents in medium or high 100-year flood zones | 4.05M of 13.13M (30.8%) | NOAH × Meta 2020 |
-| LGUs with ≥ 35% of residents in those zones (exposure class 4–5) | 6 of 17 | NOAH × Meta 2020 |
-| LDRRMF appropriated, 2025 | ₱9.15B (20% of the national total) | BLGF |
-| LDRRMF unspent, 2025 | ₱4.53B (49%) | BLGF |
-| Unspent each year, 2022–2025 | ₱3.76B–₱4.57B | BLGF |
-| Median LDRRMF share of regular income (ARI), 2025 | 5.33% (national 4.99%) | BLGF |
-| LGUs with an exact 70/30 split | 65% in 2025; 82–94% in 2021–2024 | BLGF |
-| 70% fund less than half spent, 2025 | 6 of 17 (35%; national 27%) | BLGF |
-| DPWH flood-control contracts in NCR, 2022–2024 | ₱48.0B, about 2× the LGUs' combined LDRRMF | BetterGov / DPWH |
+**1. Allocation follows the legal floor, not risk.** In 2025, 70% of LGUs outside NCR budgeted within 4.75–5.25% of regular income. NCR budgets a little more (median 5.33%), but its share hardly changes with flood exposure (Spearman ρ = −0.14). In 2021–2024, 82–94% of NCR LGUs set the Quick Response Fund at exactly 30%. The 5% rule works as a target, so the budget is not sized to local risk (**R2**).
 
-**1. Metro Manila budgets above the floor, but the budget does not follow flood risk.** In 2025, 9 LGUs were above 5% of regular income, 4 at the floor and 4 below. The NCR median share (5.33%) is higher than the national median (4.99%), and only 24% of NCR LGUs sit at the floor versus 69% nationally. But the share hardly moves with exposure: over 2023–2025, the 6 most exposed LGUs averaged 5.15% of income against 5.33% for the other 11 (Spearman ρ = −0.14 between exposure and share). Median LDRRMF per resident in 2025 was ₱424 in risk class 3 LGUs and ₱845 in class 2. *What it means:* the 5% rule sets a floor, not a size. Budget offices need a risk basis at preparation time (**R2**).
+![LDRRMF share of income, 2025](docs/figures/share-of-income-2025.png)
 
-**2. The most exposed LGUs spend the smallest share of their mitigation fund.** Over 2023–2025, the median LGU in exposure class 4–5 spent 41% of its 70% fund, against 72% in classes 2–3 (Spearman ρ = −0.31). Two of the three years with an exact ₱0 reported spending fall in the high-exposure group; these may be reporting gaps and are shown "for review". *What it means:* where the need is highest, money waits longest. A mid-year utilization flag with technical assistance targets this (**R3**). With 6 LGUs in the group, this is a pattern to watch, not a measured effect.
+**2. About half the fund goes unspent.** NCR LGUs left ₱3.8–4.6B unspent each year from 2022 to 2025, 49% of the ₱9.15B budgeted in 2025. Unspent balances move to a trust fund, but BLGF publishes only totals, so no one can tell whether the money is reserved for a purpose or idle (**R1**, **R3**).
 
-**3. About half the disaster fund goes unspent every year.** NCR LGUs left ₱3.76B–₱4.57B of the LDRRMF unspent in each year from 2022 to 2025, 49% of the ₱9.15B appropriated in 2025. NCR holds 20% of the national LDRRMF and 20% of the ₱22.2B unspent nationally. Unspent balances move to a trust fund for five years, so this is not lost money, but BLGF reports only totals, so no one can tell from public data whether it is saved for a purpose or idle (**R1**).
+![LDRRMF spent and unspent, NCR](docs/figures/ncr-ldrrmf-spent-unspent.png)
 
-**4. The split is set by template, not by local risk.** In 2021–2024, 82–94% of NCR LGUs reported a Quick Response Fund of exactly 30%, the legal minimum, whatever their flood exposure. BLGF publishes no breakdown of the 70% fund by thematic area, so whether flood-exposed LGUs put more into prevention and mitigation cannot be checked. *What it means:* publish LDRRMF use by thematic area and item, PSGC-coded (**R1**).
+**3. The most exposed LGUs use the least.** From 2023 to 2025, the six LGUs with 35% or more of residents in flood zones spent a median 41% of their 70% mitigation fund, against 72% for the other eleven. With six LGUs, this is a signal for technical assistance, not a measured effect (**R3**).
 
-**5. National flood works dwarf local DRRM budgets and are planned separately.** DPWH awarded ₱16.5B, ₱16.7B and ₱14.9B of flood-control contracts in NCR in 2022, 2023 and 2024, about twice the 17 LGUs' combined LDRRMF in those years (₱7.1B, ₱7.7B, ₱8.3B). The median NCR contract is ₱47.4M, about a sixth of the median LGU's 70% fund (₱287M in 2025), and NCR works take a median 204–260 days to build, 81–98% on time. Nothing in public data links a DPWH contract to the LGU's DRRM plan. *What it means:* a joint LGU–DPWH pipeline would let the LDRRMF cover drainage, maintenance and non-structural measures while co-financing large works (**R4**). Our test of whether these works reduced affected families was inconclusive (−14%, 95% CI −34% to +11%; see [Impact evidence](#impact-evidence-tested-not-shown-in-the-app)), so outcome tracking is needed first (**R5**).
+![Flood exposure vs 70% fund use](docs/figures/exposure-vs-fund-use.png)
 
-**Limits of the pilot.** 17 LGUs is a small group, so differences between classes are descriptive. All 17 are vulnerability class 1 nationally, so the pilot ranks vulnerability within Metro Manila. Hazard and exposure both come from the NOAH 100-year flood map (correlation 0.94). BLGF covers only 11–13 NCR LGUs before 2022, so trends use 2022–2025. Pesos are nominal. DPWH contracts are national projects, not LGU-procured works, and the BetterGov data concentrate in 2022–2024. See [Known limitations](#known-limitations).
+**4. National flood works dwarf local budgets and are planned separately.** From 2022 to 2024, DPWH flood-control contracts in NCR totalled ₱48.0B, twice the LGUs' combined LDRRMF. No public identifier links these works to local DRRM plans, and our impact test was inconclusive (−14%, 95% CI −34% to +11%) (**R4**, **R5**).
+
+![DPWH flood-control contracts vs LDRRMF, NCR](docs/figures/dpwh-vs-ldrrmf.png)
+
+Limits: there are only 17 LGUs, BLGF coverage is thin before 2022, amounts are nominal pesos, and hazard and exposure come from one flood map. See [Known limitations](#known-limitations).
 
 ## 7. Setup and Installation Guide
 
