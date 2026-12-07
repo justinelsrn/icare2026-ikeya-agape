@@ -276,3 +276,31 @@
 .map-canvas {
   background: #dfedff;
 }
+
+/* First-visit logo splash (components/system/splash-loader.tsx). Cream canvas, fades out when the app is ready. */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: opacity 400ms ease, visibility 400ms;
+}
+.splash[data-state="fading"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash__logo {
+  /* The GIF is 16:9 with wide margins, so the wordmark itself lands at roughly 60% of this width. */
+  width: min(560px, 90vw);
+  height: auto;
+  user-select: none;
+}
+html[data-splash="seen"] .splash {
+  display: none;
+}
+@media print {
+  .splash { display: none; }
+}

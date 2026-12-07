@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Public_Sans } from "next/font/google";
+import { SPLASH_SEEN_KEY } from "@/components/system/splash-key";
+import { SplashLoader } from "@/components/system/splash-loader";
+
 import "./globals.css";
 
 // Public Sans: open-source typeface built for government interfaces, clear at small sizes.
@@ -22,10 +25,24 @@ export const metadata: Metadata = {
   applicationName: "AGAPe",
 };
 
+// Runs before first paint: on repeat loads in the same session, mark <html> so CSS hides the
+// server-rendered splash immediately instead of flashing it.
+const splashScript = `try{if(sessionStorage.getItem(${JSON.stringify(SPLASH_SEEN_KEY)}))document.documentElement.dataset.splash="seen"}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${plexMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-bg text-text">{children}</body>
+    <html
+      lang="en"
+      className={`${publicSans.variable} ${plexMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: splashScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg text-text">
+        <SplashLoader />
+        {children}
+      </body>
     </html>
   );
 }
