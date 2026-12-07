@@ -12,7 +12,14 @@ data/**/raw/
 
 # Exclude data files
 hazard/
-backend/data/
+backend/data/*
+!backend/data/processed/
+backend/data/processed/*
+# ...except the small hazard outputs derived from hazard/ (pipeline/build_hazard.py), so a clone needs no raw shapefiles
+!backend/data/processed/hazard_by_lgu.csv
+!backend/data/processed/hazard_by_lgu_ncr.csv
+!backend/data/processed/exposure_ncr.csv
+!backend/data/processed/hazard_overlay_*.geojson
 
 # Python virtual environment and caches
 .venv/
