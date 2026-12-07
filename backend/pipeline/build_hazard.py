@@ -56,7 +56,7 @@ MEMORY_BUDGET_ZIPPED_BYTES = 2_000_000_000
 
 SIMPLIFY_TOLERANCE_M = 25  # overlay only; tables use the full-resolution polygons
 TILE_SIZE_M = 4_000       # grid used to cut municipal boundaries into cheap-to-intersect tiles
-SNAP_GRID_M = 0.01         # precision grid for the rare set operation GEOS cannot do at full precision
+SNAP_GRIDS_M = (0.01, 0.1, 1.0)  # precision grids, tried in turn, for the rare set operation GEOS cannot do at full precision
 MIN_PART_AREA_M2 = 2_500   # overlay only: drop slivers smaller than ~50 m x 50 m
 COORDINATE_DECIMALS = 5    # ~1 m
 
@@ -278,13 +278,18 @@ def build_piece_cache(key: str, sources: list[MapSource], workers: int, tiles: P
 
 def _robust(operation, *geometries):
     """Run a shapely set operation; on a GEOS robustness error (near-coincident vertices from different maps),
-    retry on a 1 cm precision grid, which changes areas by far less than they are rounded to."""
+    retry on a 1 cm precision grid, then 10 cm and 1 m, which change areas by far less than they are rounded to."""
     try:
         return operation(*geometries)
     except shapely.errors.GEOSException:
         # Precision overlay refuses mixed inputs, so drop any stray lines/points from cutting first.
         cleaned = [_polygonal(g) for g in geometries]
-        return operation(*cleaned, grid_size=SNAP_GRID_M)
+        for grid in SNAP_GRIDS_M[:-1]:
+            try:
+                return operation(*cleaned, grid_size=grid)
+            except shapely.errors.GEOSException:
+                pass
+        return operation(*cleaned, grid_size=SNAP_GRIDS_M[-1])
 
 
 def _polygonal(geometry):
