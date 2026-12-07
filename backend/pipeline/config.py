@@ -8,7 +8,7 @@ REPO_ROOT = BACKEND_ROOT.parent
 # Inputs
 RAW_DATA_DIR = REPO_ROOT / "data"            # organizers' starter data (committed)
 HAZARD_DIR = REPO_ROOT / "hazard"            # large outside layers (gitignored)
-REFERENCE_DIR = BACKEND_ROOT / "data" / "reference"  # vulnerability, hazard and exposure tables built earlier
+REFERENCE_DIR = BACKEND_ROOT / "data" / "reference"  # vulnerability table built earlier (legacy/)
 
 LDRRMF_PATH = RAW_DATA_DIR / "LGF" / "LDRRMF" / "lgu_ldrrmf_2018_2025.parquet"
 ARI_PATH = RAW_DATA_DIR / "LGF" / "ARI" / "lgu_ari_2009_2025.parquet"
@@ -16,11 +16,14 @@ FLOOD_CONTROL_PATH = RAW_DATA_DIR / "BetterGov" / "Flood_Control" / "bettergov_f
 DPWH_PATH = RAW_DATA_DIR / "BetterGov" / "DPWH_Projects" / "dpwh_contracts_2016_2026.parquet"
 ADM3_SHAPEFILE = HAZARD_DIR / "Boundaries" / "phl_admin3.shp"
 VULNERABILITY_PATH = REFERENCE_DIR / "vulnerability_by_lgu.parquet"
-HAZARD_NCR_PATH = REFERENCE_DIR / "hazard_by_lgu_ncr.csv"
-EXPOSURE_NCR_PATH = REFERENCE_DIR / "exposure_ncr.csv"
 
 # Outputs (committed, loaded by the API at startup)
 OUTPUT_DIR = BACKEND_ROOT / "data" / "processed"
+# Hazard and exposure tables: built from hazard/ by `python -m pipeline.build_hazard`, committed,
+# and read by `pipeline.run`, so a fresh clone needs no raw hazard shapefiles.
+HAZARD_LGU_PATH = OUTPUT_DIR / "hazard_by_lgu.csv"  # every city/municipality
+HAZARD_NCR_PATH = OUTPUT_DIR / "hazard_by_lgu_ncr.csv"
+EXPOSURE_NCR_PATH = OUTPUT_DIR / "exposure_ncr.csv"
 
 # Analysis window
 FIRST_YEAR = 2018
