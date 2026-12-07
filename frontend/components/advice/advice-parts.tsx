@@ -77,11 +77,11 @@ export function PlanChecks({ checks }: { checks: Check[] }) {
 
 // Same colours as the /design reference. The QRF is darkest because its share is fixed by law.
 const AREA_COLORS: Record<string, string> = {
-  "Prevention and mitigation": "#a8bf5c",
-  Preparedness: "#f2b635",
-  "Rehabilitation and recovery": "#ece2ce",
+  "Prevention and mitigation": "#a35139",
+  Preparedness: "#ffb162",
+  "Rehabilitation and recovery": "#c9c1b1",
 };
-const QRF_COLOR = "#6e7a4a";
+const QRF_COLOR = "#2c3b4d";
 
 function allocationParts(lines: AllocationLine[]) {
   return lines.map((line) => {

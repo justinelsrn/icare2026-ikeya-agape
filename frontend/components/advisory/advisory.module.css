@@ -6,7 +6,7 @@
 
 .desk {
   min-height: 100dvh;
-  background: #e3e5dc;
+  background: #e6dfd2;
   padding: 24px 16px 48px;
 }
 
@@ -25,7 +25,7 @@
   margin: 0 auto;
   padding: 16mm 15mm 18mm;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgb(34 51 0 / 0.18), 0 6px 20px rgb(34 51 0 / 0.08);
+  box-shadow: 0 1px 3px rgb(27 38 50 / 0.18), 0 6px 20px rgb(27 38 50 / 0.08);
 }
 
 @media print {
@@ -44,11 +44,11 @@
 /* ---------- Document type ---------- */
 
 .doc {
-  --ink: #1a1f14;          /* body text, 16.9:1 on white */
-  --heading: #223300;      /* Blind Forest */
-  --muted: #4a5040;        /* notes, 8.4:1 on white */
-  --rule: #4b5d16;         /* Kyuri Green: heading and table rules */
-  --hairline: #c4c9b6;
+  --ink: #1b2632;          /* Ink: body text, 15.6:1 on white */
+  --heading: #1b2632;      /* Ink */
+  --muted: #4a525c;        /* notes, 8.0:1 on white */
+  --rule: #2c3b4d;         /* Slate: heading and table rules */
+  --hairline: #c9c1b1;
   --meets: #22662a;        /* 7.0:1 */
   --floor: #7a5200;        /* amber, 6.9:1 */
   --below: #a3181b;        /* red, 7.4:1 */

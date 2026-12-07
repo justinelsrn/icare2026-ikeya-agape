@@ -50,17 +50,17 @@ export function StatusMark({ tone }: { tone: StatusTone }) {
   );
 }
 
-/* ---------- Allocation patterns: distinguishable in greyscale, AGAPe greens only ---------- */
+/* ---------- Allocation patterns: distinguishable in greyscale, AGAPe slate and sand only ---------- */
 
 type Fill = { kind: "solid" | "hatch" | "dots" | "lines" | "cross"; ink: string; paper: string };
 
 const FILLS: Record<string, Fill> = {
-  qrf: { kind: "solid", ink: "#223300", paper: "#223300" },
-  "Prevention and mitigation": { kind: "hatch", ink: "#4b5d16", paper: "#e7ecd9" },
-  Preparedness: { kind: "dots", ink: "#4b5d16", paper: "#f4f6ee" },
-  "Rehabilitation and recovery": { kind: "lines", ink: "#7d8a5c", paper: "#ffffff" },
+  qrf: { kind: "solid", ink: "#1b2632", paper: "#1b2632" },
+  "Prevention and mitigation": { kind: "hatch", ink: "#2c3b4d", paper: "#e6dfd2" },
+  Preparedness: { kind: "dots", ink: "#2c3b4d", paper: "#f6f2eb" },
+  "Rehabilitation and recovery": { kind: "lines", ink: "#7a8594", paper: "#ffffff" },
 };
-const OTHER_FILL: Fill = { kind: "cross", ink: "#7d8a5c", paper: "#ffffff" };
+const OTHER_FILL: Fill = { kind: "cross", ink: "#7a8594", paper: "#ffffff" };
 
 function fillFor(area: string): Fill {
   return isQrf(area) ? FILLS.qrf : (FILLS[area] ?? OTHER_FILL);

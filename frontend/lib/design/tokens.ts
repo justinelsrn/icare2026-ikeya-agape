@@ -4,12 +4,12 @@
 export type ScaleClass = 1 | 2 | 3 | 4 | 5;
 
 export const SCALE_COLORS: Record<ScaleClass | "na", string> = {
-  1: "#e3d3ad",
-  2: "#f2b635",
-  3: "#eb8a23",
-  4: "#e45c10",
-  5: "#9e3f09",
-  na: "#c9cdbd",
+  1: "#f5d29c",
+  2: "#ffb162",
+  3: "#e07f45",
+  4: "#a35139",
+  5: "#6b2e1f",
+  na: "#c9c1b1",
 };
 
 export const SCALE_LABELS: Record<ScaleClass, string> = {
@@ -22,12 +22,12 @@ export const SCALE_LABELS: Record<ScaleClass, string> = {
 
 /** Text colour that stays readable on each scale fill (WCAG AA checked). */
 export const SCALE_TEXT: Record<ScaleClass | "na", string> = {
-  1: "#223300",
-  2: "#223300",
-  3: "#f6f4f1",
-  4: "#f6f4f1",
-  5: "#f6f4f1",
-  na: "#223300",
+  1: "#1b2632",
+  2: "#1b2632",
+  3: "#1b2632",
+  4: "#eee9df",
+  5: "#eee9df",
+  na: "#1b2632",
 };
 
 export const HAZARD_COLORS = {
@@ -47,7 +47,7 @@ export const PROJECT_TYPE_COLORS: Record<string, string> = {
   "Drainage rehab/repair": "#8cc08f",
   "Slope protection": "#7a4a1a",
 };
-export const PROJECT_OTHER_COLOR = "#5b6150";
+export const PROJECT_OTHER_COLOR = "#5a6470";
 
 export type Status = "pass" | "near" | "below" | "info";
 

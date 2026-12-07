@@ -9,51 +9,50 @@
 @source "../app";
 
 /* ==========================================================================
-   Design tokens: LGU Disaster Budget Advisor (placeholder name)
-   Dark "situation room" UI for the map and panels; light "paper" for reports.
+   Design tokens: AGAPe
    Rule: neutrals everywhere, colour only where a value needs attention.
    ========================================================================== */
 
 :root {
-  /* Palette (source swatches): White Chalk #F6F4F1 · Radiant Dawn #ECE2CE · Sneezeweeds #F2B635
-     Tobiko Orange #E45C10 · Kyuri Green #4B5D16 · Blind Forest #223300.
-     Light mode is the default. Greens carry the interface; warm colours carry risk. */
+  /* Palette (source swatches): Cream #EEE9DF · Sand #C9C1B1 · Slate #2C3B4D
+     Apricot #FFB162 · Rust #A35139 · Ink #1B2632.
+     Light mode is the default. Slate and ink carry the interface; apricot and rust carry risk. */
 
-  /* Surfaces (light, default): green-tinted off-whites */
-  --bg: #eef2e6;            /* app canvas and map background */
-  --surface-1: #ffffff;     /* solid panels, popovers */
-  --surface-2: #f4f6ee;     /* cards inside panels */
-  --surface-3: #e5ecd7;     /* hover, selected rows, pill track */
-  --border: #dbe2cc;
-  --border-strong: #b5c296;
+  /* Surfaces (light, default): warm creams */
+  --bg: #eee9df;            /* Cream: app canvas and map background */
+  --surface-1: #fffdf9;     /* solid panels, popovers */
+  --surface-2: #f6f2eb;     /* cards inside panels */
+  --surface-3: #e6dfd2;     /* hover, selected rows, pill track */
+  --border: #ddd5c6;
+  --border-strong: #c9c1b1; /* Sand */
 
-  /* Text: Blind Forest family */
-  --text: #223300;          /* 12.4:1 on white, 11.1:1 on bg */
-  --text-muted: #4b5d16;    /* Kyuri Green, 6.7:1 on white */
-  --text-faint: #596049;    /* 6.5:1 on white, 5.0:1 on worst-case glass: captions, sources */
-  --text-inverse: #ffffff;
+  /* Text: Ink and Slate */
+  --text: #1b2632;          /* Ink, 15.1:1 on surface-1, 12.7:1 on bg */
+  --text-muted: #2c3b4d;    /* Slate, 11.2:1 on surface-1 */
+  --text-faint: #5a6470;    /* 5.9:1 on surface-1, 5.0:1 on bg: captions, sources */
+  --text-inverse: #fffdf9;
 
-  /* Interactive accent: Kyuri Green. Never used to encode data. */
-  --accent: #4b5d16;
-  --accent-hover: #3a4910;
-  --accent-soft: rgb(75 93 22 / 0.1);
-  --focus-ring: #223300;    /* 2px ring + 2px offset, visible on white, green and glass */
+  /* Interactive accent: Slate. Never used to encode data. */
+  --accent: #2c3b4d;
+  --accent-hover: #1b2632;
+  --accent-soft: rgb(44 59 77 / 0.1);
+  --focus-ring: #1b2632;    /* 2px ring + 2px offset, visible on cream, slate and glass */
 
-  /* Risk / hazard / exposure / vulnerability scale (1 to 5), filled shapes only.
-     Class 1 is darker than raw Radiant Dawn so it still shows on the light map (plus an outline). */
-  --scale-1: #e3d3ad;
-  --scale-2: #f2b635;       /* Sneezeweeds */
-  --scale-3: #eb8a23;
-  --scale-4: #e45c10;       /* Tobiko Orange */
-  --scale-5: #9e3f09;
-  --scale-na: #c9cdbd;
-  --scale-outline: rgb(34 51 0 / 0.28);
+  /* Risk / hazard / exposure / vulnerability scale (1 to 5), filled shapes only: apricot to rust.
+     Class 1 is deeper than Cream so it still shows on the map (plus an outline). */
+  --scale-1: #f5d29c;
+  --scale-2: #ffb162;       /* Apricot */
+  --scale-3: #e07f45;
+  --scale-4: #a35139;       /* Rust */
+  --scale-5: #6b2e1f;
+  --scale-na: #c9c1b1;      /* Sand */
+  --scale-outline: rgb(27 38 50 / 0.28);
 
-  /* Compliance status: outlined pills + icons (never filled). Pass uses a leaf green distinct from the olive accent. */
-  --status-pass: #22662a;
-  --status-near: #735300;
-  --status-below: #9a3c08;
-  --status-info: #44525f;
+  /* Compliance status: outlined pills + icons (never filled). Pass keeps a muted green so it reads as "ok". */
+  --status-pass: #2f6b3a;
+  --status-near: #7a5200;
+  --status-below: #9a3f26;
+  --status-info: #2c3b4d;
 
   /* Hazard overlays keep map conventions (water blue, earth brown, surge violet) */
   --flood-1: #bfe3ff;
@@ -67,51 +66,51 @@
   --surge-3: #6e2c99;
 
   /* Chart series */
-  --series-lgu: #4b5d16;
-  --series-peer: #4f7a9a;
-  --series-region: #d79a12;
-  --series-national: #8f9680;
-  --series-spent: #4b5d16;
-  --series-appropriated: #c9d3b2;
+  --series-lgu: #2c3b4d;
+  --series-peer: #6f8aa6;
+  --series-region: #e0943f;
+  --series-national: #9a9284;
+  --series-spent: #2c3b4d;
+  --series-appropriated: #c9c1b1;
 
   /* Glass: floating surfaces over the map only. Fill stays >= 88% opaque so text contrast holds
      over any map colour (see readability table in docs/DESIGN_SYSTEM.md). */
-  --glass-bg: rgb(255 255 255 / 0.88);
-  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-bg: rgb(255 253 249 / 0.88);
+  --glass-border: rgb(255 255 255 / 0.7);
   --glass-blur: 18px;
-  --glass-shadow: 0 10px 30px rgb(34 51 0 / 0.12), 0 1px 2px rgb(34 51 0 / 0.08);
+  --glass-shadow: 0 10px 30px rgb(27 38 50 / 0.12), 0 1px 2px rgb(27 38 50 / 0.08);
 }
 
-/* Optional dark theme (forest), e.g. for a projector in a dim room: add class="theme-dark" on <html>. */
+/* Optional dark theme (slate), e.g. for a projector in a dim room: add class="theme-dark" on <html>. */
 .theme-dark {
-  --bg: #161f04;
-  --surface-1: #223300;
-  --surface-2: #2b3e07;
-  --surface-3: #36500c;
-  --border: #3d4f14;
-  --border-strong: #4b5d16;
-  --text: #f6f4f1;
-  --text-muted: #cfc6b0;
-  --text-faint: #ada68d;
-  --text-inverse: #223300;
-  --accent: #a8bf5c;
-  --accent-hover: #bfd27a;
-  --accent-soft: rgb(168 191 92 / 0.16);
-  --focus-ring: #f2b635;
-  --scale-1: #ece2ce;
-  --scale-na: #5b6346;
+  --bg: #1b2632;
+  --surface-1: #2c3b4d;
+  --surface-2: #34465b;
+  --surface-3: #3e5269;
+  --border: #3a4b60;
+  --border-strong: #4f6580;
+  --text: #eee9df;
+  --text-muted: #c9c1b1;
+  --text-faint: #b3ab9e;
+  --text-inverse: #1b2632;
+  --accent: #ffb162;
+  --accent-hover: #ffc485;
+  --accent-soft: rgb(255 177 98 / 0.16);
+  --focus-ring: #ffb162;
+  --scale-1: #f5d29c;
+  --scale-na: #4f5a66;
   --scale-outline: transparent;
-  --status-pass: #c3d87f;
-  --status-near: #f2b635;
-  --status-below: #f47a3c;
-  --status-info: #ece2ce;
-  --series-lgu: #a8bf5c;
+  --status-pass: #9fd3a8;
+  --status-near: #ffb162;
+  --status-below: #f08a6c;
+  --status-info: #eee9df;
+  --series-lgu: #ffb162;
   --series-peer: #9cc3e0;
-  --series-region: #f2b635;
-  --series-national: #cfc6b0;
-  --series-spent: #a8bf5c;
-  --series-appropriated: #6e7a4a;
-  --glass-bg: rgb(34 51 0 / 0.84);
+  --series-region: #f5d29c;
+  --series-national: #c9c1b1;
+  --series-spent: #ffb162;
+  --series-appropriated: #4f6580;
+  --glass-bg: rgb(44 59 77 / 0.86);
   --glass-border: rgb(255 255 255 / 0.08);
   --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
 }
@@ -120,13 +119,13 @@
 .theme-paper {
   --bg: #ffffff;
   --surface-1: #ffffff;
-  --surface-2: #f6f4f1;     /* White Chalk */
-  --surface-3: #ece2ce;     /* Radiant Dawn */
-  --border: #d9cdb3;
-  --border-strong: #b9ac8e;
-  --text-faint: #596049;
+  --surface-2: #f6f2eb;
+  --surface-3: #eee9df;     /* Cream */
+  --border: #ddd5c6;
+  --border-strong: #c9c1b1; /* Sand */
+  --text-faint: #5a6470;
   --glass-bg: #ffffff;
-  --glass-border: #d9cdb3;
+  --glass-border: #ddd5c6;
   --glass-blur: 0px;
   --glass-shadow: none;
 }
@@ -159,7 +158,7 @@
 
   /* shadcn/ui token bridge: maps shadcn's names onto ours so copied components theme correctly.
      Note shadcn's "accent" (hover fill) is renamed to surface-3 inside components/shadcn,
-     because our --color-accent is the Kyuri brand green. */
+     because our --color-accent is the Slate brand colour. */
   --color-background: var(--bg);
   --color-foreground: var(--text);
   --color-popover: var(--surface-1);
@@ -193,8 +192,8 @@
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-xl: 24px;
-  --shadow-panel: 0 8px 24px rgb(34 51 0 / 0.10);
-  --shadow-float: 0 4px 12px rgb(34 51 0 / 0.10);
+  --shadow-panel: 0 8px 24px rgb(27 38 50 / 0.10);
+  --shadow-float: 0 4px 12px rgb(27 38 50 / 0.10);
 
   /* Motion: short, no flashing, no pulsing alarms */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -259,16 +258,21 @@
   .glass { --glass-bg: var(--surface-1); --glass-border: var(--border); --glass-blur: 0px; }
 }
 @media print {
-  .glass { --glass-bg: #ffffff; --glass-border: #d9cdb3; --glass-blur: 0px; --glass-shadow: none; }
+  .glass { --glass-bg: #ffffff; --glass-border: #ddd5c6; --glass-blur: 0px; --glass-shadow: none; }
 }
 
 
 /* /design only: stand-in for a busy light map, so glass surfaces are tested against real-looking contrast. */
 .map-demo {
   background:
-    radial-gradient(30% 40% at 72% 30%, rgb(228 92 16 / 0.55), transparent 70%),
-    radial-gradient(25% 30% at 40% 65%, rgb(242 182 53 / 0.6), transparent 70%),
-    radial-gradient(35% 35% at 20% 25%, rgb(90 169 240 / 0.45), transparent 70%),
-    repeating-linear-gradient(35deg, rgb(75 93 22 / 0.10) 0 2px, transparent 2px 14px),
-    linear-gradient(160deg, #dfe8cf, #c9d8ad 45%, #e9eedf);
+    radial-gradient(30% 40% at 72% 30%, rgb(163 81 57 / 0.5), transparent 70%),
+    radial-gradient(25% 30% at 40% 65%, rgb(255 177 98 / 0.6), transparent 70%),
+    radial-gradient(35% 35% at 20% 25%, rgb(90 169 240 / 0.4), transparent 70%),
+    repeating-linear-gradient(35deg, rgb(44 59 77 / 0.08) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, #eee9df, #ddd5c6 45%, #f3efe7);
+}
+
+/* Map canvas: shown through the basemap's transparent land. Plain Cream, so nothing behind the choropleth reads as data. */
+.map-canvas {
+  background: #dfedff;
 }

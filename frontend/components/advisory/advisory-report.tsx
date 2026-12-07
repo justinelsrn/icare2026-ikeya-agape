@@ -46,7 +46,7 @@ function pageCss(advice: AdviseResponse, generatedOn: string): string {
   const css = (text: string) => JSON.stringify(text);
   const running = css(`LDRRMF Plan Advisory · ${advice.name.trim()} · FY ${advice.fiscal_year}`);
   const footer = `"Page " counter(page) " of " counter(pages) ${css(` · Generated ${generatedOn}`)}`;
-  const font = "font: 8pt Arial, Helvetica, sans-serif; color: #4a5040;";
+  const font = "font: 8pt Arial, Helvetica, sans-serif; color: #4a525c;";
   return `
 @page {
   margin: 16mm 15mm 18mm;

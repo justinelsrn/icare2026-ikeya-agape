@@ -6,7 +6,7 @@ Live style guide: run `npm run dev` and open `/design`.
 
 ## 1. Principles
 
-1. **Calm by default, clear when it matters.** Light by default: green-tinted off-white canvas, white and glass panels, forest-green text. Greens carry the interface so it feels easy; warm colours appear only on values that need action. Strong colour appears only on values that need action.
+1. **Calm by default, clear when it matters.** Light by default: warm cream canvas, near-white and glass panels, ink text. Slate carries the interface so it feels steady; apricot and rust appear only on values that need action.
 2. **Every warning comes with a next step.** A "Below rule" pill is always followed by what to do and the legal basis.
 3. **Numbers before adjectives.** Show "4.6% of regular income (rule: 5%)" before saying "below".
 4. **Compare, don't accuse.** Peer comparisons carry the exploratory-indicator note. Contractor and official names never appear.
@@ -17,29 +17,33 @@ Live style guide: run `npm run dev` and open `/design`.
 
 ### Colour
 
-Source palette: White Chalk `#F6F4F1`, Radiant Dawn `#ECE2CE`, Sneezeweeds `#F2B635`, Tobiko Orange `#E45C10`, Kyuri Green `#4B5D16`, Blind Forest `#223300`. Other values are tints or shades of these, tuned for contrast.
+Source palette: Cream `#EEE9DF`, Sand `#C9C1B1`, Slate `#2C3B4D`, Apricot `#FFB162`, Rust `#A35139`, Ink `#1B2632`. Other values are tints or shades of these, tuned for contrast.
 
-**Themes:** light is the default (`:root`). `.theme-paper` is the flat print theme (no glass, no shadows). `.theme-dark` (forest) is optional, e.g. for a projector in a dim room.
+**Themes:** light is the default (`:root`). `.theme-paper` is the flat print theme (no glass, no shadows). `.theme-dark` (slate surfaces, apricot accent) is optional, e.g. for a projector in a dim room.
 
 | Role | Token | Light (default) | Use |
 |---|---|---|---|
-| Canvas | `--bg` | #eef2e6 | Page and map background |
-| Panel | `--surface-1` | #ffffff | Solid panels, popovers |
-| Card | `--surface-2` | #f4f6ee | Cards inside panels |
-| Hover / pill track | `--surface-3` | #e5ecd7 | |
-| Border | `--border` / `--border-strong` | #dbe2cc / #b5c296 | |
-| Text | `--text` / `--text-muted` / `--text-faint` | #223300 / #4b5d16 / #596049 | Blind Forest, Kyuri Green, olive grey |
-| Accent (interactive only) | `--accent` | #4b5d16 (Kyuri) | Primary buttons, selected tab/pill, selected LGU in charts. White text on it is 7.3:1. Never encodes data. |
-| Focus ring | `--focus-ring` | #223300, 2px + 2px offset | All focusable elements (`:focus-visible`) |
+| Canvas | `--bg` | #eee9df (Cream) | Page and map background |
+| Panel | `--surface-1` | #fffdf9 | Solid panels, popovers |
+| Card | `--surface-2` | #f6f2eb | Cards inside panels |
+| Hover / pill track | `--surface-3` | #e6dfd2 | |
+| Border | `--border` / `--border-strong` | #ddd5c6 / #c9c1b1 (Sand) | |
+| Text | `--text` / `--text-muted` / `--text-faint` | #1b2632 / #2c3b4d / #5a6470 | Ink, Slate, slate grey |
+| Accent (interactive only) | `--accent` | #2c3b4d (Slate) | Primary buttons, selected tab/pill, selected LGU in charts. Light text on it is 11.2:1. Never encodes data. |
+| Focus ring | `--focus-ring` | #1b2632, 2px + 2px offset | All focusable elements (`:focus-visible`) |
 
 **1–5 scale** (risk, hazard, exposure, vulnerability), filled with a thin dark inset outline (`--scale-outline`) so light classes stay visible on the light map:
-`#e3d3ad · #f2b635 · #eb8a23 · #e45c10 · #9e3f09`, not assessed `#c9cdbd` (hatched). Class 1 is a darker Radiant Dawn so it doesn't vanish on the canvas.
+`#f5d29c · #ffb162 · #e07f45 · #a35139 · #6b2e1f` (Apricot to Rust), not assessed `#c9c1b1` (Sand, hatched). Class 1 is a deeper apricot than Cream so it doesn't vanish on the canvas.
 
-**Status** (rule checks only, outlined pill + icon): pass `#22662a` (leaf green, distinct from the olive accent), near `#735300`, below `#9a3c08`, info `#44525f`.
+**Status** (rule checks only, outlined pill + icon): pass `#2f6b3a` (muted green, the only green in the UI, so a pass never reads as a risk colour), near `#7a5200`, below `#9a3f26`, info `#2c3b4d`.
 
 **Hazard overlays** keep map conventions: flood blues, landslide browns, storm-surge violets.
 
-**Chart series:** selected LGU = Kyuri (solid), peer group = slate blue `#4f7a9a` (dashed), region = amber `#d79a12` (dashed), national = olive grey `#8f9680` (dashed), appropriated bars = `#c9d3b2`.
+**Chart series:** selected LGU = Slate (solid), peer group = steel blue `#6f8aa6` (dashed), region = amber `#e0943f` (dashed), national = warm grey `#9a9284` (dashed), appropriated bars = Sand `#c9c1b1`.
+
+**Allocation colours** (Improve tab, `/design`): prevention and mitigation = Rust, preparedness = Apricot, rehabilitation and recovery = Sand, Quick Response Fund = Slate (darkest, because its share is fixed by law). The printed advisory uses slate and sand patterns so it reads in greyscale.
+
+**Map:** the Positron basemap is recoloured on load (`BASEMAP_COLORS` in `lgu-map.tsx`). Its land is transparent so the Cream `.map-canvas` shows through; the sea is a light Slate tint, labels are slate grey with a cream halo.
 
 ### Icons
 
@@ -48,37 +52,37 @@ Source palette: White Chalk `#F6F4F1`, Radiant Dawn `#ECE2CE`, Sneezeweeds `#F2B
 ### Glass
 
 - Use `className="glass"` (or `<Panel variant="glass">`) **only on surfaces floating over the map**: LGU panel, search bar, return-period pills, layer toggles, map controls, legend, tooltip. Cards inside a panel stay solid.
-- Recipe: white at 88% opacity, 18px backdrop blur with 140% saturation, 1px light border, soft green-tinted shadow.
+- Recipe: white at 88% opacity, 18px backdrop blur with 140% saturation, 1px light border, soft ink-tinted shadow.
 - Fallbacks to a solid panel: browsers without `backdrop-filter`, `prefers-reduced-transparency`, print, and `.theme-paper`.
 - At most about 6 glass surfaces on screen at once, to keep panning smooth on older office PCs.
 
 ### Readability check
 
-Contrast ratios (WCAG 2.x). "Worst-case glass" is the glass fill over the darkest map colour behind it (Blind Forest, deep flood blue, burnt orange or surge violet).
+Contrast ratios (WCAG 2.x). "Worst-case glass" is the glass fill over the darkest map colour behind it (Ink, deep flood blue, deep rust or surge violet).
 
 | Text | On white | On card | On worst-case glass | Result |
 |---|---|---|---|---|
-| Text #223300 | 13.6 | 12.5 | 10.9 | AA, AAA |
-| Muted #4b5d16 | 7.3 | 6.7 | 5.8 | AA |
-| Faint #596049 (captions) | 6.6 | 6.0 | 5.3 | AA |
-| Pass #22662a | 7.0 | 6.4 | 5.6 | AA |
-| Near #735300 | 7.1 | 6.5 | 5.7 | AA |
-| Below #9a3c08 | 6.9 | 6.4 | 5.5 | AA |
-| Info #44525f | 8.0 | 7.4 | 6.4 | AA |
-| White on accent button | 7.3 | | | AA |
+| Text #1b2632 | 15.3 | 13.7 | 12.0 | AA, AAA |
+| Muted #2c3b4d | 11.4 | 10.2 | 8.9 | AA, AAA |
+| Faint #5a6470 (captions) | 6.0 | 5.4 | 4.7 | AA |
+| Pass #2f6b3a | 6.4 | 5.7 | 5.0 | AA |
+| Near #7a5200 | 6.9 | 6.2 | 5.4 | AA |
+| Below #9a3f26 | 6.7 | 6.0 | 5.3 | AA |
+| Info #2c3b4d | 11.4 | 10.2 | 8.9 | AA, AAA |
+| Light text on accent button | 11.2 | | | AA, AAA |
 
 | Scale class | Badge text contrast | Note |
 |---|---|---|
-| 1–3 | 9.2 / 7.5 / 5.3 | AA |
-| 4 (Tobiko) | 3.8 | Below 4.5 for small text: badges are bold and always show number + label |
-| 5 | 6.0 (chalk text) | AA |
-| Fill vs canvas | 1.3–5.8 | Classes 1–3 are light by design; the inset outline separates them from the map |
+| 1–3 | 10.6 / 8.6 / 5.3 (ink text) | AA |
+| 4 (Rust) | 4.6 (cream text) | AA |
+| 5 | 8.5 (cream text) | AA |
+| Fill vs canvas | 1.2–8.5 | Classes 1–3 are light by design; the inset outline separates them from the map |
 
 Other checks:
-- **Changes made after the check:** the glass fill was raised from 82% to 88%, and the caption and status colours were darkened, after the first pass came in under 4.5:1 on worst-case glass.
-- **Focus:** a dark 2px ring with offset is visible on white, on glass and around green buttons.
+- **Changes made after the check:** the glass fill was raised from 82% to 88%, and the caption and status colours were darkened, after the first pass came in under 4.5:1 on worst-case glass. The Dec 7 palette switch was re-checked against the same targets.
+- **Focus:** a dark 2px ring with offset is visible on white, on glass and around slate buttons.
 - **Colour-blind view:** the scale runs light to dark as well as by hue, so classes still read in greyscale and in deuteranopia. Status pills never rely on colour alone, because they use an icon and a word.
-- **Accent vs pass:** both are green, but the accent is olive and filled, while pass is leaf green, outlined and has a check icon.
+- **Accent vs risk:** the accent is cool slate and the scale is warm apricot to rust, so interactive elements never look like data. Pass is the only green.
 - **Print:** paper theme removes glass, blur and shadows.
 - **Motion:** respects `prefers-reduced-motion`.
 
@@ -115,7 +119,7 @@ Tokens live in `app/globals.css` (CSS variables + Tailwind v4 `@theme`). Hex cop
 | `IconButton` | 40 px round, icon + label | hover, pressed | `aria-label`, `title` |
 | `ScoreBadge` | Filled 1–5 class, label + "4 · High" | not assessed | Text, not colour alone |
 | `StatusPill` | Outlined pass / near / below / info + icon | | Icon + text |
-| `Tabs` | Pill tabs: md (main) / sm (sub-tabs), optional badge | active (filled Kyuri), hover | `tablist`, arrow-key navigation |
+| `Tabs` | Pill tabs: md (main) / sm (sub-tabs), optional badge | active (filled Slate), hover | `tablist`, arrow-key navigation |
 | `SegmentedControl` | Flood return period 5 / 25 / 100-year | active | `radiogroup` |
 | `LguSearch` | Input + results (name, province, PSGC) | typing, results, empty | `combobox` / `listbox` |
 | `MapControls` | Zoom in/out, reset, hazard layers | layers open | Labelled buttons |
@@ -140,7 +144,7 @@ Tokens live in `app/globals.css` (CSS variables + Tailwind v4 `@theme`). Hex cop
 shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-roll: combobox search, select, slider, tooltip, dialog and sheet. Everything else stays in our own `components/ui`.
 
 - **Files:** copied from the shadcn v4 "new-york" registry into `components/shadcn/` (`components.json` points the CLI there). Edit them freely; they are our code now.
-- **Theme bridge:** `app/globals.css` maps shadcn names (`background`, `popover`, `primary`, `muted`, `ring`, …) onto our tokens. shadcn's `accent` (hover fill) is renamed to `surface-3` inside the copied files, because our `accent` is Kyuri green.
+- **Theme bridge:** `app/globals.css` maps shadcn names (`background`, `popover`, `primary`, `muted`, `ring`, …) onto our tokens. shadcn's `accent` (hover fill) is renamed to `surface-3` inside the copied files, because our `accent` is the Slate brand colour.
 - **Icons:** lucide is replaced with our Solar `Icon` (tick, chevron-down/up, search, close).
 - **Base fixes:** border colour defaults to `--color-border`; the global `:focus-visible` outline lives in `@layer base` so component utilities can override it; `tw-animate-css` provides enter/exit animations (disabled under reduced motion).
 - **Use the wrappers, not raw shadcn parts, on screens:**
@@ -154,7 +158,7 @@ shadcn/ui (MIT) is used **only** where accessible interaction is hard to hand-ro
 
 ## 4. Screens and tabs (only these)
 
-1. **Map home (dark).**
+1. **Map home (light).**
    - Top-left: `LguSearch`, a metric switcher (Risk, Hazard, Exposure, Vulnerability, Disaster-fund share, 70% fund spent) and a year slider.
    - Left edge: `MapControls`. Bottom-left: `MapLegend`.
    - Municipality level only.

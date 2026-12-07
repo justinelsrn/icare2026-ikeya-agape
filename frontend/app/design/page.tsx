@@ -252,10 +252,10 @@ export default function DesignSystemPage() {
                   <AllocationBar
                     total={25e6}
                     parts={[
-                      { label: "Prevention and mitigation", amount: 7.875e6, color: "#a8bf5c" },
-                      { label: "Preparedness", amount: 6.125e6, color: "#f2b635" },
-                      { label: "Rehabilitation and recovery", amount: 3.5e6, color: "#ece2ce" },
-                      { label: "Quick Response Fund (30%)", amount: 7.5e6, color: "#6e7a4a", note: "Fixed by law" },
+                      { label: "Prevention and mitigation", amount: 7.875e6, color: "#a35139" },
+                      { label: "Preparedness", amount: 6.125e6, color: "#ffb162" },
+                      { label: "Rehabilitation and recovery", amount: 3.5e6, color: "#c9c1b1" },
+                      { label: "Quick Response Fund (30%)", amount: 7.5e6, color: "#2c3b4d", note: "Fixed by law" },
                     ]}
                   />
                 </Card>
