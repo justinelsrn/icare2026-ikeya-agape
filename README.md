@@ -254,83 +254,33 @@ How to read the findings:
 
 ### Key empirical findings from the Metro Manila pilot
 
-In Metro Manila, 4.04M of 13.13M residents (31%) live in medium or high 100-year flood zones, and 2.06M of them are in such zones already on the 5-year map, so flooding is recurring rather than rare. Disaster budgets appear tied to the 5% legal floor and to income rather than to flood risk. In 2025, 4 of NCR's 17 LGUs budgeted at the floor (4.75–5.25% of regular income), 9 above and 4 below. Their 2023–2025 share shows no clear relationship with flood exposure (Spearman ρ = −0.14, n = 17), and 4 to 7 were below 5% each year from 2022 to 2025 (**R2**). The six LGUs with 35% or more of residents in flood zones hold 49% of NCR's exposed residents but receive 30% of its LDRRMF. They also spent a median 41% of their 70% fund in 2023–2025, against 72% for the other eleven (**R3**). Across NCR, ₱3.8–4.6B went unspent each year from 2022 to 2025, 49% of the ₱9.15B budgeted in 2025 (including the standby QRF), and BLGF's totals cannot show whether it is reserved or idle (**R1**). National works dominate. DPWH flood-control contracts in NCR totalled ₱48.0B in 2022–2024, 2.1 times the LGUs' LDRRMF, and they track exposed residents more closely (ρ = 0.77). Yet no public identifier links them to local plans, and a national impact test was inconclusive (−14%, 95% CI −34% to +11%; 386 vs 1,035 towns) (**R4**, **R5**). A national vulnerability index places all 17 LGUs in class 1, which caps the hazard × exposure × vulnerability risk score at class 3. Storm surge covers 15% of NCR land in 9 LGUs, which a flood-only risk class misses. With 17 LGUs, nominal pesos and modelled hazard maps, these are exploratory, systemic signals, not findings about any LGU (see [Known limitations](#known-limitations)).
+**1. Flood exposure is large and recurring.** 4.04M of 13.13M residents (31%) live in medium or high 100-year flood zones, and 2.06M of them are in such zones already on the 5-year map. About 343,000 people aged 60+ and 568,000 children under 5 live in a mapped flood zone. NOAH's return-period maps are separate model runs, and Meta counts people where they live, not where they work.
+
+**2. Budgets appear tied to the 5% floor and income, not to flood risk.** In 2025, 4 of the 17 LGUs budgeted at the floor (4.75–5.25% of regular income), 9 above and 4 below, and 4 to 7 were below 5% each year from 2022 to 2025. The 2023–2025 share shows no clear relationship with flood exposure (Spearman ρ = −0.14, n = 17). The check uses realized income, not the budget-time estimate (**R2**).
 
 ![LDRRMF share of income, 2025](docs/figures/share-of-income-2025.png)
 
+**3. The most exposed LGUs hold half the exposed residents but under a third of the fund.** The six LGUs with 35% or more of residents in flood zones hold 49% of NCR's exposed residents and 29% of its residents, but receive 30% of its LDRRMF (2023–2025). Because the fund is 5% of income, it tracks population (ρ = 0.77) more than exposure (ρ = 0.59). With 17 LGUs, this is a pattern, not a measured effect.
+
 ![Shares of residents, exposed residents, LDRRMF and DPWH contracts held by the most exposed LGUs](docs/figures/exposure-vs-funding-shares.png)
+
+**4. The most exposed LGUs also use the least.** From 2023 to 2025, those six LGUs spent a median 41% of their 70% mitigation fund, against 72% for the other eleven. Use is the share of the 70% fund spent in each year, averaged per LGU over the three years. With six LGUs, this signals a need for technical assistance, not a measured effect (**R3**).
 
 ![Flood exposure vs 70% fund use](docs/figures/exposure-vs-fund-use.png)
 
+**5. About half the fund goes unspent.** NCR LGUs left ₱3.8–4.6B unspent each year from 2022 to 2025, 49% of the ₱9.15B budgeted in 2025. Part of it is the 30% QRF, which is meant to stay on standby. BLGF publishes only totals, so no one can tell whether the rest is reserved or idle (**R1**, **R3**).
+
 ![LDRRMF spent and unspent, NCR](docs/figures/ncr-ldrrmf-spent-unspent.png)
+
+**6. National flood works dwarf local budgets and are planned separately.** From 2022 to 2024, DPWH flood-control contracts in NCR totalled ₱48.0B, 2.1 times the LGUs' combined LDRRMF of ₱23.1B. These contracts track exposed residents (ρ = 0.77), but no public identifier links them to local DRRM plans. A national impact test (386 towns with works vs 1,035 without) was inconclusive: −14%, 95% CI −34% to +11% (**R4**, **R5**).
 
 ![DPWH flood-control contracts vs LDRRMF, NCR](docs/figures/dpwh-vs-ldrrmf.png)
 
-<details>
-<summary>The eight findings in detail, with caveats</summary>
+**7. A national vulnerability index cannot tell Metro Manila LGUs apart.** All 17 are in national class 1, so the risk score $(H\cdot E\cdot 1)^{1/3}$ cannot exceed 2.92, and risk classes are only 2 or 3. Ranked within the region, vulnerability shows no clear relationship with exposure (ρ = 0.07). The Learn tab therefore uses the exposure class and the within-region vulnerability class separately.
 
-**1. Allocation follows the legal floor, not risk.**
-- *Outside NCR:* in 2025, 70% of the 1,611 cities and municipalities with data budgeted within 4.75–5.25% of regular income.
-- *In NCR:*
-  - the share is more spread (2025 median 5.33%, range 3.1–7.4%);
-  - its 2023–2025 average shows no clear relationship with flood exposure (Spearman ρ = −0.14, n = 17);
-  - 4 to 7 of the 17 LGUs were below 5% of same-year income in each year from 2022 to 2025.
-- *QRF:* in 2021–2024, 82–94% of NCR LGUs set the Quick Response Fund at exactly 30% (71% in 2025).
-- *Reading:* the 5% rule works as a target, not a minimum, so the budget is not sized to local risk (**R2**).
-- *Caveat:* the 5% check uses realized income, not the budget-time estimate (see [Known limitations](#known-limitations)).
+**8. Flood is not the only mapped hazard.** The worst storm-surge advisory (NOAH SSA 4) puts 15% of NCR land in medium or high hazard, across 9 LGUs, which a flood-only risk class misses. Landslide hazard is negligible (1.25 km²). SSA 4 is a worst-case scenario, not a return-period map.
 
-**2. About half the fund goes unspent.**
-- NCR LGUs left ₱3.8–4.6B unspent each year from 2022 to 2025, 49% of the ₱9.15B budgeted in 2025.
-- Unspent balances move to a trust fund, but BLGF publishes only totals, so no one can tell whether the money is reserved for a purpose or idle (**R1**, **R3**).
-- *Caveat:* the unspent amount includes the 30% QRF, which is meant to stay on standby until a disaster.
-
-**3. The most exposed LGUs use the least.**
-- From 2023 to 2025, the six LGUs with 35% or more of residents in flood zones spent a median 41% of their 70% mitigation fund, against 72% for the other eleven.
-- With six LGUs, this is a signal for technical assistance, not a measured effect (**R3**).
-
-**4. National flood works dwarf local budgets and are planned separately.**
-- From 2022 to 2024, DPWH flood-control contracts in NCR totalled ₱48.0B, 2.1 times the LGUs' combined LDRRMF of ₱23.1B.
-- No public identifier links these works to local DRRM plans, and our national impact test (386 towns with works vs 1,035 without) was inconclusive (−14%, 95% CI −34% to +11%) (**R4**, **R5**).
-
-**5. Half the flood-exposed residents live in six LGUs that get under a third of the disaster fund.**
-- The six LGUs with 35% or more of residents in medium or high flood zones hold:
-  - 29% of NCR's residents;
-  - 49% of its flood-exposed residents;
-  - 30% of its LDRRMF (2023–2025 average);
-  - 44% of DPWH flood-control contract value (2018–2025).
-- The LDRRMF is 5% of income, so it tracks how many people an LGU has more closely than how many are exposed:
-  - LDRRMF vs residents: ρ = 0.77;
-  - LDRRMF vs exposed residents: ρ = 0.59.
-- DPWH contract value tracks exposed residents (ρ = 0.77).
-- The LDRRMF per resident does not rise with the exposure share (ρ = −0.06). The 70% fund per exposed resident therefore ranges from ₱342 to ₱5,509 a year (median ₱1,287), and is lower where a larger share of residents is exposed (ρ = −0.55).
-- *Caveat:*
-  - the per-exposed-resident gap partly follows from the definition;
-  - richer LGUs may protect residents through other budget lines;
-  - n = 17.
-
-**6. Flood exposure is recurring, not rare.**
-- Of the 4.04M residents in medium or high zones on the 100-year map, 2.06M are in such zones already on the 5-year map, and 3.48M on the 25-year map.
-- 1.16M live in high-hazard zones.
-- Among residents in any 100-year flood zone are 343,000 people aged 60+ (46% of NCR's 60+) and 568,000 children under 5 (43%), groups that often need help to evacuate.
-- Where more land is flood-prone, more people are exposed (ρ = 0.90). In 10 of 17 LGUs, the share of residents exposed is higher than the share of land exposed.
-- *Reading:* a large part of the fund's purpose is yearly preparedness, not only rare-event recovery.
-- *Caveats:*
-  - NOAH's return-period maps are separate model runs;
-  - Meta counts people where they live, not where they work.
-
-**7. A national vulnerability index cannot tell Metro Manila LGUs apart, which compresses risk.**
-- All 17 NCR LGUs are in national vulnerability class 1, because their housing, water, sanitation and fiscal capacity are better than the national norm.
-- With $V=1$, risk $=(H\cdot E\cdot 1)^{1/3}$ cannot exceed 2.92, so NCR's risk classes are only 2 (12 LGUs) and 3 (5 LGUs), although hazard and exposure classes range from 2 to 5.
-- Ranked within the region, vulnerability shows no clear relationship with flood exposure (ρ = 0.07): the most exposed LGUs are not the most socially vulnerable ones.
-- *Reading:* one composite score hides two different targeting signals. That is why the Learn tab uses the exposure class and the within-region vulnerability class separately (rule table A7), not the risk class.
-
-**8. Flood is not Metro Manila's only mapped hazard.**
-- The worst storm-surge advisory (NOAH SSA 4) puts 15.3% of NCR land in medium or high surge hazard, across 9 coastal and bayside LGUs.
-- Landslide hazard is negligible (1.25 km² of medium or high).
-- Because the pilot's risk class is built from flood alone, plans in those 9 LGUs should also consider storm surge; the Learn tab pre-ticks it where 10% or more of the land is in medium or high zones.
-- *Caveat:* SSA 4 is a worst-case advisory scenario, not a return-period map.
-
-</details>
+These are aggregates over unnamed LGUs: exploratory, systemic signals, not findings about any LGU. See [Known limitations](#known-limitations).
 
 ## 7. Setup and Installation Guide
 
