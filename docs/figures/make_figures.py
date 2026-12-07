@@ -62,3 +62,18 @@ ax.set_xticks(x,yrs); ax.set_ylabel('₱ billion (nominal)'); ax.grid(axis='x',v
 finish(fig,ax,'National flood works in Metro Manila are about twice the local disaster budget','2022–2024: ₱48.0B of DPWH flood-control contracts vs ₱23.1B of LDRRMF, planned separately',
  'Sources: BetterGov flood-control projects joined to DPWH contracts by program year; BLGF LDRRMF (ICARE 2026 data repository). DPWH data concentrate in 2022–2024.','dpwh-vs-ldrrmf')
 print('ok', w3.fund70_utilization_pct[hi].median(), w3.fund70_utilization_pct[~hi].median(), w3.exposed_medhigh_pct.describe())
+# 5 where the flood-exposed live vs where the money goes
+nx=n.set_index('psgc'); hi5=nx.exposed_medhigh_pct>=35
+ap=f[f.fiscal_year.between(2023,2025)].groupby('psgc').ldrrmf_approp.mean()
+dp=P[P.psgc.isin(ncr)&P.infra_year.between(2018,2025)].groupby('psgc').cost.sum().reindex(nx.index).fillna(0)
+expo=nx.ex_f100_pop_c2+nx.ex_f100_pop_c3
+rows=[('Residents',nx.ex_pop),('Residents in medium or high\n100-year flood zones',expo),('LDRRMF appropriated\n(2023–2025 average)',ap.reindex(nx.index)),('DPWH flood-control contracts\n(2018–2025)',dp)]
+vals=[s[hi5].sum()/s.sum()*100 for _,s in rows]
+fig,ax=plt.subplots(figsize=(8,3.8)); fig.subplots_adjust(top=0.76,bottom=0.2,left=0.30,right=0.96)
+yy=np.arange(len(rows))[::-1]
+ax.barh(yy,vals,0.58,color=[GRAY,ORANGE,BLUE,BLUE])
+for yv,v in zip(yy,vals): ax.text(v+1,yv,f'{v:.0f}%',va='center',fontsize=9,color=INK)
+ax.set_yticks(yy,[r[0] for r in rows],fontsize=8.5); ax.set_xlim(0,60); ax.set_xlabel(f'Share of the Metro Manila total held by the {hi5.sum()} most flood-exposed LGUs (%)'); ax.grid(axis='y',visible=False)
+finish(fig,ax,'Half the flood-exposed residents, under a third of the disaster fund',f'The {hi5.sum()} NCR LGUs with 35% or more of residents in medium or high 100-year flood zones, unnamed',
+ 'Sources: UPRI Project NOAH 100-year flood hazard (ODbL); Meta High Resolution Population Density 2020 (CC BY 4.0); BLGF LDRRMF 2023–2025; BetterGov flood-control projects joined to DPWH contracts (nominal).','exposure-vs-funding-shares')
+print('shares',dict(zip([r[0] for r in rows],np.round(vals,1))))
