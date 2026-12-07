@@ -31,12 +31,44 @@ def load_master() -> pd.DataFrame:
 
 
 def attach_ncr_hazard(master: pd.DataFrame) -> pd.DataFrame:
-    """Add NOAH flood shares (100-yr, all classes) and exposed population for the NCR pilot."""
+    """Add NOAH hazard shares (all layers and classes) and exposed population for the NCR pilot, then the
+    national flood hazard map value (see `fill_national_flood_hazard`)."""
     hazard = pd.read_csv(cfg.HAZARD_NCR_PATH).drop(columns=["adm3_name", "adm2_name"])
     exposure = pd.read_csv(cfg.EXPOSURE_NCR_PATH).drop(columns=["adm3_name"])
     hazard = hazard.add_prefix("hz_").rename(columns={"hz_adm3_pcode": "boundary_pcode"})
     exposure = exposure.add_prefix("ex_").rename(columns={"ex_adm3_pcode": "boundary_pcode"})
-    return master.merge(hazard, on="boundary_pcode", how="left").merge(exposure, on="boundary_pcode", how="left")
+    master = master.merge(hazard, on="boundary_pcode", how="left").merge(exposure, on="boundary_pcode", how="left")
+    return fill_national_flood_hazard(master)
+
+
+# Same fixed bands as the NCR pilot's hazard_class (share of land in medium or high hazard, %).
+HAZARD_CLASS_EDGES = [-0.01, 10, 20, 35, 50, 100.01]
+
+
+def fill_national_flood_hazard(master: pd.DataFrame) -> pd.DataFrame:
+    """`hazard_medhigh_pct` / `hazard_class` for every LGU with a NOAH flood map, plus `hazard_return_period`.
+
+    Medium + high share of land in the 100-year flood map; where that layer is not built yet for an LGU, the
+    25-year map (`hazard_return_period` says which). LGUs with no mapped flood area in any return period stay
+    blank (no NOAH map), never 0. NCR keeps its pilot values, so risk and need are unchanged; outside NCR these
+    columns only feed the map and enter no score.
+    """
+    table = pd.read_csv(cfg.HAZARD_LGU_PATH).set_index("adm3_pcode")
+    medhigh = {rp: table[f"flood{rp}_c2_pct"] + table[f"flood{rp}_c3_pct"] for rp in (100, 25)}
+    share = medhigh[100].combine_first(medhigh[25])
+    return_period = pd.Series(np.where(medhigh[100].notna(), 100.0, 25.0), index=table.index)
+    mapped = table.filter(regex=r"^flood\d+_c\d_pct$").sum(axis=1) > 0
+    national = pd.DataFrame({
+        "hazard_medhigh_pct": share.where(mapped),
+        "hazard_class": pd.cut(share, HAZARD_CLASS_EDGES, labels=[1, 2, 3, 4, 5]).astype(float).where(mapped),
+        "hazard_return_period": return_period.where(mapped),
+    })
+    national = master[["boundary_pcode"]].join(national, on="boundary_pcode")
+    is_pilot = master["hazard_medhigh_pct"].notna()
+    master = master.assign(hazard_return_period=np.where(is_pilot, 100.0, np.nan))
+    for column in ("hazard_medhigh_pct", "hazard_class", "hazard_return_period"):
+        master[column] = master[column].where(is_pilot, national[column])
+    return master
 
 
 def assign_peer_groups(master: pd.DataFrame, profile: pd.DataFrame) -> pd.DataFrame:
