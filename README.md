@@ -1,12 +1,8 @@
 # AGAPe: LGU disaster budget decision support
 
-> Working draft. Sections marked _TODO_ are filled in during phases P6–P8.
-
 ## 1. Project Title and Overview
 
 **AGAPe** helps LGU Budget Offices and Local DRRM Offices **monitor, evaluate and improve** how they budget the Local DRRM Fund (LDRRMF). It checks budgets against RA 10121, profiles disaster hazard, exposure and vulnerability, and suggests an allocation and the structural works the 70% fund can pay for, sized with historical DPWH costs. Outputs are advisory, with legal citations; they are not legal rulings.
-
-Deliverables: a Policy Decision Support System (this repository) and a policy brief (sections 3, 5 and 6 below).
 
 ### Decision Support System (DSS) overview
 
@@ -33,7 +29,12 @@ flowchart LR
 
 ## 2. Team Members
 
-_TODO: [Team name], members and roles._
+iKEYa
+
+Cassandra Jenelle M. Bansale
+Enrique Andrei U. Fuerte
+John Erwin C. Larosa
+Justine Eusebio L. Soriano
 
 ## 3. Policy Overview
 
@@ -46,7 +47,6 @@ _TODO: governance gap and recommendations R1–R5._
 | Frontend (`frontend/`) | Next.js 16 (App Router, TypeScript), Tailwind CSS v4, MapLibre GL |
 | Backend (`backend/`) | Python, FastAPI, pandas, pyarrow |
 | Data processing | Python scripts (pandas, geopandas) producing parquet/CSV tables |
-| Hosting | Vercel (frontend), Render (backend) |
 
 ## 5. Methodology
 
@@ -66,14 +66,6 @@ _TODO: data joins, compliance rules, vulnerability (sensitivity + adaptive capac
 - **Pesos are nominal by design, except intervention costs (2025 prices).** The 5% floor, the 70/30 split and the use of the 70% fund compare amounts from the same year, so inflation cancels out. The revenue projection in Improve also stays nominal, because LGUs budget in current pesos and the 5% floor applies to that nominal estimate. Intervention cost ranges pool DPWH contracts awarded 2018–2025, so each contract is restated to 2025 prices: cost × index(2025) ÷ index(award year), with nominal values kept alongside. The index is PSA's Construction Materials Wholesale Price Index (CMWPI) in NCR, All Items, 2018 = 100, annual averages (2018: 100.0, 2022: 115.3, 2025: 122.1), from `backend/pipeline/reference/price_index.csv`. It measures NCR wholesale prices and is applied to contracts nationwide. Restating raised median costs by 2–9% (e.g. flood mitigation structure ₱49.0M → ₱51.0M, revetment ₱60.3M → ₱65.9M). Construction materials prices rose less than consumer prices over 2018–2025 (+22.1% vs +28.2% for the general CPI), so an earlier CPI-based restatement overstated costs by 2–5%. The per-LGU project chart in Evaluate shows nominal pesos, as contracted.
 - **The 70% fund split is a rule table, not a benchmark (A7).** BLGF has no thematic breakdown, so `/advise` keeps rehabilitation and recovery at 20% and picks prevention/mitigation vs preparedness from the worst hazard in the plan and vulnerability. Shares of the 70% fund: low hazard (class 1–2) 30/50/20, or 25/55/20 at vulnerability 4–5; medium (class 3) 40/40/20 or 35/45/20; high (class 4–5) 50/30/20 or 45/35/20. The hazard row is the exposure class (residents in medium or high 100-year flood zones) for Metro Manila flood, otherwise the share of land in medium or high NOAH zones (<10/10–20/20–35/35–50/>50% → class 1–5). For NCR, vulnerability is ranked within Metro Manila. Hazards at class 2 or more are pre-ticked in the plan form (flood if none). Risk never scales the peso total: the recommendation stays the higher of the proposal and the 5% floor.
 - **Cities and municipalities only.** Provincial governments' own LDRRMF is excluded; province, region and national figures are aggregates of their cities and municipalities, for comparison.
-
-#### To address after P5
-
-- **Revenue projection in Advise is simple.** When an LGU does not enter its own estimate, next year's revenue is the latest reported ARI grown at the average nominal growth of the last 3 years, clipped to -10%..+25% a year. It is a placeholder for the LGU's budget estimate, not a forecast.
-- **Source unit labels are wrong.** BLGF title blocks say "In Php Million", but the values are raw pesos (e.g. Makati 2025 ARI ≈ ₱18.6B). The pipeline reads them as pesos and never scales by 1e6. If a future BLGF release fixes the label *and* rescales the values, `pipeline/finance.py` must change too; before using a new release, check that median ARI is in the 1e5–1e8 range (raw pesos), not 0.1–100 (millions).
-- **An ARI of 0 is treated as missing.** 27 city/municipality-years report an ARI of exactly 0 (not reported, not true zero income). They show as "no data" in the 5% check, and peer groups use the latest year with a reported ARI. Whether these are reporting gaps or data errors has not been checked with BLGF.
-- **Processed data is not versioned.** `backend/data/processed` is gitignored; every clone must run `python -m pipeline.run`, and results depend on the local copy of `data/` and `hazard/Boundaries`.
-- **The API imports the pipeline.** `app/core/policy.py` re-uses thresholds from `pipeline/config.py`, so `backend/pipeline` must ship with the API (e.g. on Render).
 
 ### Impact evidence (tested, not shown in the app)
 
