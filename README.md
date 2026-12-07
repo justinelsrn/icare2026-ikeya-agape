@@ -137,7 +137,7 @@ $$S_i=\frac{1}{|J_S|}\sum_{j\in J_S} q_j(i),\qquad AC_i=\frac{1}{|J_{AC}|}\sum_{
 
 Averages use the indicators an LGU has, so a missing indicator never blanks the score. $6-AC$ turns capacity into *lack* of capacity on the same 1–5 scale, as in IPCC AR5 and INFORM.
 
-Equal weights and quintile scores are **own construction**. Ranks keep skewed indicators such as income per person from dominating, and quintiles give the 1–5 scale of the other classes. The cost is that small differences near a cut-off can move a class.
+Equal weights and quintile scores are **own construction**. No outcome data exist to calibrate weights, and equal weighting is the usual default in that case (OECD and JRC, *Handbook on Constructing Composite Indicators*, 2008). Ranks keep skewed indicators such as income per person from dominating, and quintiles give the 1–5 scale of the other classes. The cost is that small differences near a cut-off can move a class.
 
 All 17 Metro Manila LGUs fall in national class 1. The pilot therefore also ranks them within the region: $V^{\text{NCR}}_i=q(V^{\text{raw}}_i)$ over the 17 LGUs.
 
@@ -180,6 +180,8 @@ The table reports the 25th, 50th and 75th percentiles per type, with nominal val
 - "fits the LDRRMF" if $P_{25}\le M$
 - "needs co-financing" if $P_{25}\le 5M$
 - otherwise "national scale"
+
+The 5× multiple matches the 5 years an unspent LDRRMF balance can stay in the special trust fund before it reverts (RA 10121 Sec. 21). A work within 5× the yearly amount can be paid for by saving over that period or with co-financing.
 
 Build times are the medians of planned and actual days for contracts completed from July 2022 to May 2025. Late shares are a lower bound, because works still running late are not yet in the data.
 
