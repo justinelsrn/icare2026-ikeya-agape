@@ -277,7 +277,7 @@
   background: #dfedff;
 }
 
-/* First-visit logo splash (components/system/splash-loader.tsx). Cream canvas, fades out when the app is ready. */
+/* First-visit logo splash (components/system/splash-loader.tsx). Shown on every load; cream canvas, fades out when the app is ready. */
 .splash {
   position: fixed;
   inset: 0;
@@ -297,9 +297,6 @@
   width: min(560px, 90vw);
   height: auto;
   user-select: none;
-}
-html[data-splash="seen"] .splash {
-  display: none;
 }
 @media print {
   .splash { display: none; }

@@ -2,24 +2,18 @@
 
 import { useEffect, useState } from "react";
 
-import { SPLASH_SEEN_KEY } from "./splash-key";
-
 const MIN_VISIBLE_MS = 1200; // let the 1 s logo animation play through once
 const MAX_VISIBLE_MS = 2500; // never hold the app back longer than this, even on a slow load
 const FADE_MS = 400; // keep in sync with .splash transition in globals.css
 
 /**
- * Full-screen AGAPe logo splash, shown on the first page load of a session and faded out once the
- * page has loaded. It is server-rendered so it covers the first paint; the inline script in
- * layout.tsx hides it before paint on repeat loads (data-splash="seen" on <html>).
+ * Full-screen AGAPe logo splash, shown on every full page load and faded out once the page has
+ * loaded. It is server-rendered so it covers the first paint.
  */
 export function SplashLoader() {
   const [phase, setPhase] = useState<"visible" | "fading" | "gone">("visible");
 
   useEffect(() => {
-    // Repeat load: the html[data-splash="seen"] rule in globals.css already hides the splash.
-    if (document.documentElement.dataset.splash === "seen") return;
-
     const shownAt = performance.now();
     let fadeTimer: number | undefined;
     let removeTimer: number | undefined;
@@ -29,11 +23,6 @@ export function SplashLoader() {
       const wait = Math.max(0, MIN_VISIBLE_MS - (performance.now() - shownAt));
       fadeTimer = window.setTimeout(() => {
         setPhase("fading");
-        try {
-          sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
-        } catch {
-          // Storage blocked (private mode): the splash simply shows again next load.
-        }
         removeTimer = window.setTimeout(() => setPhase("gone"), FADE_MS);
       }, wait);
     };
