@@ -21,11 +21,8 @@ def _floor_check(year: dict[str, Any]) -> Check:
         f"of actual regular income ({peso(year['ari'])})"
     )
     next_step = None
-    if status == "no_data":
-        detail += "."
-    else:
-        reading, next_step = floor_reading(status, share, year["floor_gap_pesos"])
-        detail += f": {reading}."
+    if status != "no_data":
+        _, next_step = floor_reading(status, share, year["floor_gap_pesos"])
     return Check(
         id="M1", rule="At least 5% of regular revenue", status=status,
         detail=detail, next_step=next_step, citation=RA10121,
