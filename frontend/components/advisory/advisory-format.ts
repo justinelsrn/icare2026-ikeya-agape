@@ -19,7 +19,7 @@ export function sharePct(value: number): string {
 }
 
 /** "flood", "flood and landslide", "flood, landslide and storm surge". */
-function joinHazards(hazards: string[]): string {
+export function joinHazards(hazards: string[]): string {
   const labels = hazards.map(hazardLabel);
   return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}` : (labels[0] ?? "");
 }
@@ -81,14 +81,14 @@ export function checkTone(status: CheckStatus | string): StatusTone {
 
 export const FIT_LABEL: Record<FitLabel, { short: string; legend: string }> = {
   fits_ldrrmf: { short: "Fits", legend: "Fits within the LDRRMF allocation" },
-  needs_co_financing: { short: "Co-finance", legend: "needs co-financing beyond the LDRRMF" },
-  national_scale: { short: "National", legend: "national scale, coordinate with DPWH" },
+  needs_co_financing: { short: "Co-finance", legend: "the work needs co-financing beyond the LDRRMF" },
+  national_scale: { short: "National", legend: "the work is national in scale, so coordinate it with DPWH" },
 };
 
 /* ---------- Cross-referenced wording ---------- */
 
-// Section 2 prints this sentence once as a callout, so the actions drop it.
-const FLOOR_NOT_TARGET = /^RA 10121 sets 5% as a floor, not a target:\s*/;
+// Section 2 states that 5% is a floor once, so the actions drop the API's lead-in to it.
+const FLOOR_NOT_TARGET = /^RA 10121 sets 5% as a floor(, not a target:|\.)\s*/;
 const BEST_FIT_ACTION = /^(.+) \(median ₱[\d.,]+[KMB]?\) fits the mitigation budget\.$/;
 const QRF_STANDING_ACTION = "Keep the Quick Response Fund at 30% of the LDRRMF for relief and recovery.";
 
@@ -116,8 +116,9 @@ export function actionText(action: Action, checks: Check[]): string {
 /** Section 7 notes: the API's notes, with those stated in full elsewhere in the document cross-referenced. */
 export function noteLines(advice: Pick<AdviseResponse, "notes">): string[] {
   const notes = advice.notes.map((note) => {
+    // Section 1 says how the projection is made and to use the LFC estimate; the note keeps the definition.
     if (note.startsWith("Estimated revenue is projected")) {
-      return "See section 1 for the revenue projection basis and Local Finance Committee estimate.";
+      return "Annual Regular Income follows the RA 11964 IRR: realized regular-source revenue, including the NTA, from the Statement of Receipts and Expenditures submitted to BLGF.";
     }
     // The header already says "Advisory only, not a legal ruling."
     if (note.startsWith("Advisory only")) return "COA, DBM, DILG and the courts rule on compliance.";

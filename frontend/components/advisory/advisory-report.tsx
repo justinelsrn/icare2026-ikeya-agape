@@ -9,10 +9,7 @@ import {
   BENEFICIARY_SOURCES,
   beneficiaryRows,
   durationText,
-  INCOME_BASE_CAVEAT,
   optionHazardFact,
-  planHazardFacts,
-  revenueBasisText,
   TIMELINESS_NOTE,
 } from "@/components/advice/advice-parts";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
@@ -35,6 +32,16 @@ import {
   placeLine,
   sharePct,
 } from "./advisory-format";
+import {
+  actionsIntro,
+  allocationIntro,
+  checksIntro,
+  interventionsIntro,
+  nonStructuralIntro,
+  NOTES_INTRO,
+  revenueIntro,
+  SIGNOFF_INTRO,
+} from "./advisory-copy";
 import { AllocationBar, StatusMark, Swatch } from "./advisory-parts";
 import styles from "./advisory.module.css";
 
@@ -63,13 +70,29 @@ function pageCss(advice: AdviseResponse, generatedOn: string): string {
 @media print { html, body { background: #ffffff !important; } }`;
 }
 
-function Section({ n, title, children, className }: { n: number; title: string; children: ReactNode; className?: string }) {
+/** A numbered section; `intro` is its opening paragraph, kept on the same page as the heading. */
+function Section({
+  n,
+  title,
+  intro,
+  children,
+  className,
+}: {
+  n: number;
+  title: string;
+  intro: string;
+  children?: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={[styles.section, className].filter(Boolean).join(" ")} aria-labelledby={`s${n}`}>
-      <h2 id={`s${n}`} className={styles.heading}>
-        <span className={styles.headingNumber}>{n}.</span>
-        {title}
-      </h2>
+      <div className={styles.keepTogether}>
+        <h2 id={`s${n}`} className={styles.heading}>
+          <span className={styles.headingNumber}>{n}.</span>
+          {title}
+        </h2>
+        <p className={styles.intro}>{intro}</p>
+      </div>
       {children}
     </section>
   );
@@ -96,8 +119,8 @@ function RevenueBasis({ advice }: { advice: AdviseResponse }) {
   // Recommended only adds information when the API raised the proposal (to the floor).
   const showRecommended = Math.round(advice.recommended_total) !== Math.round(advice.proposed_total);
   return (
-    <Section n={1} title="Revenue basis and LDRRMF total">
-      <table className={`${styles.table} ${styles.figures}`}>
+    <Section n={1} title="Revenue basis and LDRRMF total" intro={revenueIntro(advice)}>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th scope="col">Figure</th>
@@ -125,14 +148,13 @@ function RevenueBasis({ advice }: { advice: AdviseResponse }) {
           ) : null}
         </tbody>
       </table>
-      <p className={styles.note}>{advice.revenue_is_projection ? INCOME_BASE_CAVEAT : revenueBasisText(advice)}</p>
     </Section>
   );
 }
 
 function PlanChecks({ advice }: { advice: AdviseResponse }) {
   return (
-    <Section n={2} title="Plan checks">
+    <Section n={2} title="Plan checks" intro={checksIntro(advice)}>
       <table className={styles.table}>
         <thead>
           <tr>
@@ -155,9 +177,6 @@ function PlanChecks({ advice }: { advice: AdviseResponse }) {
           ))}
         </tbody>
       </table>
-      <p className={styles.callout}>
-        <strong>5% is a floor, not a target:</strong> size the fund to the needs in the LDRRM plan.
-      </p>
     </Section>
   );
 }
@@ -165,7 +184,7 @@ function PlanChecks({ advice }: { advice: AdviseResponse }) {
 function Allocation({ advice }: { advice: AdviseResponse }) {
   const shareTotal = advice.allocation.reduce((sum, line) => sum + line.share_pct, 0);
   return (
-    <Section n={3} title="Recommended allocation">
+    <Section n={3} title="Recommended allocation" intro={allocationIntro(advice)}>
       <AllocationBar lines={advice.allocation} />
       <table className={styles.table}>
         <thead>
@@ -259,19 +278,11 @@ function Beneficiaries({ advice }: { advice: AdviseResponse }) {
 }
 
 function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: string[] }) {
-  const fits = [...new Set(advice.interventions.map((o) => o.fit))];
+  // The intro explains "Fits"; the other labels still get a one-line legend.
+  const fits = [...new Set(advice.interventions.map((o) => o.fit))].filter((fit) => fit !== "fits_ldrrmf");
   const timelinessArea = timelinessScope(advice);
   return (
-    <Section n={4} title={interventionHeading(hazards)} className={styles.pageBreak}>
-      <p className={styles.prose}>
-        These are eligible prevention and mitigation works under the 70% fund (RA 10121, Sec. 21; NDRRMC-DBM-DILG JMC 2013-1), with
-        typical DPWH costs to size them. They are not a recommendation of any one project.
-      </p>
-      {planHazardFacts(advice.risk_basis).length ? (
-        <p className={styles.prose}>
-          <strong>Hazard here:</strong> {planHazardFacts(advice.risk_basis).join("; ")} (NOAH).
-        </p>
-      ) : null}
+    <Section n={4} title={interventionHeading(hazards)} intro={interventionsIntro(advice)} className={styles.pageBreak}>
       {advice.interventions.length ? (
         <table className={styles.table}>
           <thead>
@@ -330,12 +341,10 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
       )}
       {fits.length ? (
         <p className={styles.prose}>
-          <strong>Fit:</strong>{" "}
           {fits.map((fit, i) => (
             <span key={fit}>
               {i ? "; " : null}
-              {/* "Fits" reads as the start of its own legend; the other labels are spelled out. */}
-              {fit === "fits_ldrrmf" ? FIT_LABEL[fit].legend : `${FIT_LABEL[fit].short}: ${FIT_LABEL[fit].legend}`}
+              {FIT_LABEL[fit].short} means {FIT_LABEL[fit].legend}
             </span>
           ))}
           .
@@ -355,9 +364,8 @@ function NonStructural({ advice }: { advice: AdviseResponse }) {
   // Grouped by phase, in the order the API first lists each phase (priority items come first).
   const groups = new Map<string, NonStructuralOption[]>();
   for (const option of advice.non_structural) groups.set(option.thematic_area, [...(groups.get(option.thematic_area) ?? []), option]);
-  const bases = [...new Set(advice.non_structural.map((o) => o.citation.code))];
   return (
-    <Section n={5} title="Non-structural options" className={styles.keepTogether}>
+    <Section n={5} title="Non-structural options" intro={nonStructuralIntro(advice)} className={styles.keepTogether}>
       <div className={styles.columns}>
         {[...groups].map(([area, items]) => (
           <div key={area}>
@@ -374,22 +382,13 @@ function NonStructural({ advice }: { advice: AdviseResponse }) {
           </div>
         ))}
       </div>
-      <p className={styles.note}>
-        No peso amounts; no open cost data.
-        {bases.length ? (
-          <>
-            <br />
-            Basis: {bases.join("; ")}
-          </>
-        ) : null}
-      </p>
     </Section>
   );
 }
 
 function Actions({ advice }: { advice: AdviseResponse }) {
   return (
-    <Section n={6} title="Recommended actions">
+    <Section n={6} title="Recommended actions" intro={actionsIntro(advice)}>
       <ol className={styles.numbered}>
         {advice.actions.map((action) => (
           <li key={action.text}>
@@ -405,7 +404,7 @@ function Actions({ advice }: { advice: AdviseResponse }) {
 function Notes({ advice }: { advice: AdviseResponse }) {
   const sources = adviceSources(advice);
   return (
-    <Section n={7} title="Notes, sources and limitations">
+    <Section n={7} title="Notes, sources and limitations" intro={NOTES_INTRO}>
       <ol className={styles.notes}>
         {noteLines(advice).map((note) => (
           <li key={note}>{note}</li>
@@ -427,7 +426,7 @@ function Notes({ advice }: { advice: AdviseResponse }) {
 
 function SignOff() {
   return (
-    <Section n={8} title="Sign-off" className={styles.keepTogether}>
+    <Section n={8} title="Sign-off" intro={SIGNOFF_INTRO} className={styles.keepTogether}>
       <div className={styles.signoff}>
         {["Prepared by (LDRRMO)", "Reviewed by (Budget Officer)"].map((role) => (
           <div key={role}>
