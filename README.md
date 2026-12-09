@@ -14,7 +14,7 @@
 | **Evaluate** | What is the LGU budgeting for? | Hazard, exposure, vulnerability and risk classes (1–5), and the DPWH flood-control works completed in the LGU. |
 | **Learn** | What should next year's plan be? | Checks a draft budget, recommends the higher of the proposal and the 5% floor, and splits the 70% fund using a published rule table based on hazard and vulnerability. It lists eligible works with typical costs, build times and the number of residents they could protect, and marks the non-structural measures that the LGU's own data make a priority. |
 
-**Map.** The home map covers all 1,634 cities and municipalities. It shows the 5% check, the fund's share of income, use of the 70% fund, unspent funds, vulnerability and flood hazard (NOAH 100-year map in Metro Manila, 25-year map elsewhere), and, for Metro Manila, exposure and risk. DPWH project locations can be shown as an overlay.
+**Map.** The home map covers all 1,634 cities and municipalities. It shows the 5% check, the fund's share of income, use of the 70% fund, unspent funds, vulnerability and flood hazard (NOAH 100-year map), and, for Metro Manila, exposure and risk. DPWH project locations can be shown as an overlay.
 
 **Advisory.** Learn exports a one-page printable advisory for the Local Budget Call or the Local DRRM Council. It holds the checks, the allocation, the risk basis and the options, each with its citation and data source.
 
@@ -23,7 +23,7 @@ flowchart LR
   A[BLGF · DPWH · PSA · NOAH · Meta] --> B[Pipeline] --> C[(Processed tables)] --> D[FastAPI] --> E[Map + Monitor / Evaluate / Learn] --> F[Printable advisory]
 ```
 
-**Coverage.** Budget checks and vulnerability cover every city and municipality, and flood hazard covers every LGU with a NOAH flood map (1,033 of 1,634; 25-year map outside Metro Manila). Exposure, risk, landslide and storm surge cover the 17-LGU Metro Manila pilot. Provinces are not assessed.
+**Coverage.** Budget checks and vulnerability cover every city and municipality, and flood hazard covers every LGU with a NOAH 100-year flood map (1,443 of 1,634). Exposure, risk, landslide and storm surge cover the 17-LGU Metro Manila pilot. Provinces are not assessed.
 
 **Safeguards.** Results are advisory indicators with citations, not legal rulings or audit findings. Exact ₱0 values are marked "for review" because they may be reporting gaps. AGAPe ranks no work above another, because the impact test found no reliable effect to rank them by. Policy thresholds sit in one backend file and are served by `GET /policy`, so a rule change is a single edit.
 
@@ -122,7 +122,7 @@ The structure follows the IPCC AR5 risk framing: risk arises from hazard, exposu
 
 $$H_i = 100\cdot\frac{\text{area}\left(Z_{i,2}\cup Z_{i,3}\right)}{\text{area}(i)}$$
 
-$Z_{i,\ell}$ is the land in LGU $i$ at level $\ell$ of the NOAH flood map. Metro Manila uses the 100-year map. Outside Metro Manila the map uses the 25-year map, the most severe NOAH flood scenario processed nationwide, so those values understate 100-year hazard. LGUs that no NOAH flood map covers are blank, not 0. Medium and high levels are counted together and low is left out (**own construction**), so the measure tracks land NOAH rates above low hazard.
+$Z_{i,\ell}$ is the land in LGU $i$ at level $\ell$ of the NOAH 100-year flood map, the most severe NOAH flood scenario. LGUs that no NOAH flood map covers are blank, not 0. Medium and high levels are counted together and low is left out (**own construction**), so the measure tracks land NOAH rates above low hazard.
 
 **Exposure** (Metro Manila pilot). With $p_k$ the Meta 2020 population of grid point $k$ in LGU $i$:
 

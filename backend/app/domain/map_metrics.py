@@ -91,7 +91,7 @@ METRICS: dict[str, Metric] = {
         ),
         Metric(
             "hazard", "Flood hazard", "% of land area",
-            "Share of land in medium or high flood hazard (NOAH 100-year map in Metro Manila, 25-year map elsewhere). "
+            "Share of land in medium or high flood hazard (NOAH 100-year map). "
             "Blank where no NOAH flood map covers the LGU.",
             "hazard_medhigh_pct", yearly=False, sources=HAZARD_SOURCES, class_column="hazard_class",
         ),
