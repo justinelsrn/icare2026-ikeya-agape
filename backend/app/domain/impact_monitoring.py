@@ -4,6 +4,7 @@ Location and contract facts only. Whether a work helped is for the LGU's planner
 effect, and no contractor or per-contract delay is returned (ethics rule: structural findings only).
 """
 
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -40,15 +41,29 @@ def recent_projects(projects: pd.DataFrame, timeliness: Mapping[str, TimelinessO
     return rows
 
 
+def _mercator_y(latitude: float) -> float:
+    return math.asinh(math.tan(math.radians(latitude)))
+
+
+def _map_point(shapes: Mapping[str, Any], longitude: float, latitude: float, kind: str) -> MapPoint:
+    west, south, east, north = (shapes[edge] for edge in ("west", "south", "east", "north"))
+    top, bottom = _mercator_y(north), _mercator_y(south)
+    return MapPoint(
+        x=round((longitude - west) / (east - west) * shapes["width"], 1),
+        y=round((top - _mercator_y(latitude)) / (top - bottom) * shapes["height"], 1),
+        type=kind,
+    )
+
+
 def impact_map(shapes: Mapping[str, Any] | None, projects: pd.DataFrame) -> ImpactMap | None:
     """The LGU's map with every verified work on it; None when the LGU has no shape."""
     if shapes is None:
         return None
-    unit = shapes["metres_per_unit"]
     return ImpactMap(
         width=shapes["width"],
         height=shapes["height"],
-        metres_per_unit=unit,
+        metres_per_unit=shapes["metres_per_unit"],
+        bounds=tuple(shapes[edge] for edge in ("west", "south", "east", "north")),
         boundary=shapes["boundary"],
         has_flood_map=shapes["has_flood_map"],
         flood=[
@@ -56,7 +71,7 @@ def impact_map(shapes: Mapping[str, Any] | None, projects: pd.DataFrame) -> Impa
             for level, label in FLOOD_LABELS.items()
         ],
         points=[
-            MapPoint(x=round((r.x - shapes["left"]) / unit, 1), y=round((shapes["top"] - r.y) / unit, 1), type=r.intervention_type)
+            _map_point(shapes, r.longitude, r.latitude, r.intervention_type)
             for r in projects[projects["verified"]].itertuples(index=False)
         ],
     )

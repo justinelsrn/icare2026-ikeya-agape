@@ -18,11 +18,12 @@ class MapPoint(BaseModel):
 
 
 class ImpactMap(BaseModel):
-    """Static print map of one LGU in SVG units, north up."""
+    """Static print map of one LGU in SVG units (Web Mercator, north up)."""
 
     width: int
     height: int
     metres_per_unit: float
+    bounds: tuple[float, float, float, float] = Field(description="West, south, east, north edges in degrees")
     boundary: str = Field(description="SVG path data of the LGU boundary")
     has_flood_map: bool = Field(description="False where NOAH has no 100-year flood map, which is not the same as no hazard")
     flood: list[FloodShape]

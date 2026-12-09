@@ -89,6 +89,22 @@ Institute (https://noah.up.edu.ph). The metadata shipped with the data (`hazard/
 licensed under the Open Data Commons Open Database License (ODbL); the derived tables and overlays are shared under
 the same license. Population: Meta High Resolution Population Density Maps 2020 (HDX), CC BY 4.0.
 
+## Impact monitoring (`build_impact_monitoring.py`)
+
+```
+python -m pipeline.build_impact_monitoring                # after build_hazard (flood100) and run; maps Metro Manila
+python -m pipeline.build_impact_monitoring --region all   # maps every LGU
+```
+
+| Output (committed) | Grain | What it holds |
+|---|---|---|
+| `impact_monitoring_projects.parquet` | contract | DPWH flood-control works completed since 2018: LGU, type, program year, cost, completion date, whether the location is verified, and the 100-year flood level at the point (blank = unverified or not in the map region) |
+| `impact_monitoring_maps.parquet` | LGU (Metro Manila) | boundary and 100-year flood zones as SVG paths on a 600-unit grid, plus the numbers to place points on them |
+
+A work belongs to the LGU its record names (BetterGov `municipality`, else the town in the contract title), or to the one
+its point falls in when it names none. Its location is verified when the point is inside that LGU or within 500 m of it;
+the others stay in the list but off the map. Maps are simplified for print (about 25 KB per LGU); use `hazard_by_lgu.csv` for areas.
+
 ## Key decisions
 
 - **Join:** BLGF has no PSGC, so names are normalized (`names.py`) and matched by province, then by alias

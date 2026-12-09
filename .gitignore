@@ -20,6 +20,8 @@ backend/data/processed/*
 !backend/data/processed/hazard_by_lgu_ncr.csv
 !backend/data/processed/exposure_ncr.csv
 !backend/data/processed/hazard_overlay_*.geojson
+# ...and the impact monitoring tables, which need the same maps (pipeline/build_impact_monitoring.py)
+!backend/data/processed/impact_monitoring_*.parquet
 
 # Python virtual environment and caches
 .venv/
