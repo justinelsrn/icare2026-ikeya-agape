@@ -80,6 +80,33 @@ class HazardReading:
 
 
 @dataclass(frozen=True)
+class Vulnerability:
+    """National class, plus the class within Metro Manila for its LGUs (all class 1 nationally, so the national
+    class cannot tell them apart)."""
+
+    national: int | None
+    within_region: int | None  # Metro Manila LGUs only
+
+    @property
+    def scope(self) -> Literal["national", "metro_manila"]:
+        return "national" if self.within_region is None else "metro_manila"
+
+    @property
+    def applied(self) -> int | None:
+        """The class the rules use."""
+        return self.national if self.within_region is None else self.within_region
+
+    @property
+    def text(self) -> str:
+        if self.applied is None:
+            return "vulnerability is not assessed"
+        if self.within_region is None:
+            return f"vulnerability is class {self.national} of 5 nationally"
+        national = "" if self.national is None else f" (class {self.national} nationally)"
+        return f"vulnerability is class {self.within_region} of 5 within Metro Manila{national}"
+
+
+@dataclass(frozen=True)
 class Split:
     shares: dict[str, float]  # thematic area -> % of the 70% fund
     band: Band
@@ -95,8 +122,7 @@ class RiskBasis:
     hazards_used: list[Hazard]
     hazards_source: HazardsSource
     driver: HazardReading | None
-    vulnerability_class: int | None
-    vulnerability_scope: Literal["national", "metro_manila"]
+    vulnerability: Vulnerability
     sensitivity_class: int | None
     adaptive_capacity_class: int | None
     risk_class: int | None
@@ -154,9 +180,9 @@ def _band(hazard_class_value: int) -> Band:
     return "low" if hazard_class_value <= 2 else "medium" if hazard_class_value == 3 else "high"
 
 
-def choose_split(driver: HazardReading | None, vulnerability: int | None, scope: str) -> Split:
+def choose_split(driver: HazardReading | None, vulnerability: Vulnerability) -> Split:
     band = _band(driver.hazard_class) if driver else DEFAULT_BAND
-    high_vuln = vulnerability is not None and vulnerability >= HIGH_VULNERABILITY_MIN
+    high_vuln = vulnerability.applied is not None and vulnerability.applied >= HIGH_VULNERABILITY_MIN
     prevention, preparedness, rehabilitation = SPLIT_TABLE[(band, high_vuln)]
     shares = {PREVENTION: prevention, PREPAREDNESS: preparedness, REHABILITATION: rehabilitation}
 
@@ -168,14 +194,9 @@ def choose_split(driver: HazardReading | None, vulnerability: int | None, scope:
         hazard_text = f"{driver.fact} ({HAZARD_NAMES[driver.hazard]} {measure} class {driver.hazard_class} of 5)"
     else:
         hazard_text = "no hazard map covers the hazards in this plan, so the middle row is used"
-    if vulnerability is None:
-        vuln_text = "vulnerability is not assessed"
-    else:
-        among = " among Metro Manila LGUs" if scope == "metro_manila" else " nationally"
-        vuln_text = f"vulnerability is class {vulnerability} of 5{among}"
     reason = (
         f"Prevention and mitigation gets {prevention:g}% of the 70% fund because {hazard_text}. "
-        f"Preparedness gets {preparedness:g}% because {vuln_text}"
+        f"Preparedness gets {preparedness:g}% because {vulnerability.text}"
         f"{': higher vulnerability keeps more for early warning, evacuation and relief' if high_vuln else ''}. "
         f"Rehabilitation and recovery stays at {rehabilitation:g}%."
     )
@@ -197,10 +218,10 @@ def build_risk_basis(
         default=None,
     )
 
-    # Every Metro Manila LGU is vulnerability class 1 nationally, so the pilot compares within the region.
-    regional = _int(lgu.get("vulnerability_class_within_region"))
-    scope: Literal["national", "metro_manila"] = "metro_manila" if regional is not None else "national"
-    vulnerability = regional if regional is not None else _int(lgu.get("vulnerability_class"))
+    vulnerability = Vulnerability(
+        national=_int(lgu.get("vulnerability_class")),
+        within_region=_int(lgu.get("vulnerability_class_within_region")),
+    )
 
     return RiskBasis(
         readings=readings,
@@ -208,10 +229,9 @@ def build_risk_basis(
         hazards_used=hazards,
         hazards_source=source,
         driver=driver,
-        vulnerability_class=vulnerability,
-        vulnerability_scope=scope,
+        vulnerability=vulnerability,
         sensitivity_class=_int(lgu.get("sensitivity_class")),
         adaptive_capacity_class=_int(lgu.get("adaptive_capacity_class")),
         risk_class=_int(lgu.get("risk_class")),
-        split=choose_split(driver, vulnerability, scope),
+        split=choose_split(driver, vulnerability),
     )

@@ -79,8 +79,9 @@ class RiskBasisOut(BaseModel):
     hazards_used: list[Hazard]
     hazards_source: Literal["user", "data", "default"]
     driver: HazardReadingOut | None = Field(description="The hazard reading that sets the split's row")
-    vulnerability_class: int | None
-    vulnerability_scope: Literal["national", "metro_manila"]
+    vulnerability_class: int | None = Field(description="National class")
+    vulnerability_class_within_region: int | None = Field(description="Class among Metro Manila LGUs; None elsewhere")
+    vulnerability_scope: Literal["national", "metro_manila"] = Field(description="Which of the two classes sets the split")
     sensitivity_class: int | None
     adaptive_capacity_class: int | None = Field(description="1-5, higher = more capacity")
     risk_class: int | None

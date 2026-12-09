@@ -64,6 +64,8 @@ export interface LguHeader extends LguSummary {
   population_2020: number | null;
   is_ncr: boolean;
   classes: ScoreClasses;
+  /** Class among Metro Manila LGUs; null elsewhere. */
+  vulnerability_class_within_region: ScoreClassValue;
 }
 
 export interface FinanceYear {
@@ -136,6 +138,8 @@ export interface EvaluateResponse {
   hazard_class: ScoreClassValue;
   exposure_class: ScoreClassValue;
   vulnerability_class: ScoreClassValue;
+  /** Class among Metro Manila LGUs; null elsewhere. */
+  vulnerability_class_within_region: ScoreClassValue;
   sensitivity_class: ScoreClassValue;
   adaptive_capacity_class: ScoreClassValue;
   hazard: ScoreItem[];
@@ -179,6 +183,8 @@ export interface MapMetricResponse {
   /** Value range of each class "1".."5" (null = open-ended); empty for category metrics. */
   class_ranges: Record<string, { min: number | null; max: number | null }>;
   values: MetricValue[];
+  /** PSGC -> class among Metro Manila LGUs, for metrics that have one (vulnerability); else empty. */
+  regional_classes: Record<string, number>;
 }
 
 /** GET /map/boundaries: simplified municipal boundaries, one `adm3` object keyed by `psgc`. */
@@ -310,7 +316,11 @@ export interface RiskBasis {
   hazards_source: "user" | "data" | "default";
   /** The reading that sets the split's row; null when no map covers the plan's hazards. */
   driver: HazardReading | null;
+  /** National class. */
   vulnerability_class: number | null;
+  /** Class among Metro Manila LGUs; null elsewhere. */
+  vulnerability_class_within_region: number | null;
+  /** Which of the two classes sets the split. */
   vulnerability_scope: "national" | "metro_manila";
   sensitivity_class: number | null;
   /** Higher = more capacity. */

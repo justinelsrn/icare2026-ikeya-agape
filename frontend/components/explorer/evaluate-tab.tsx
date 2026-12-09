@@ -13,7 +13,7 @@ import {
 } from "@/components/ui";
 import { useEvaluate } from "@/lib/api/hooks";
 import type { EvaluateResponse, ScoreItem } from "@/lib/api/types";
-import { formatPHP, formatWithUnit, MISSING } from "@/lib/format";
+import { formatPHP, formatRegionalClass, formatWithUnit, MISSING } from "@/lib/format";
 import { ApiErrorState, SectionSkeleton } from "./api-state";
 import { PanelNotes, PanelSection } from "./panel-section";
 import { toSourceCaption } from "./sources";
@@ -81,7 +81,11 @@ function VulnerabilityView({ data }: { data: EvaluateResponse }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-1.5">
-        <ScoreBadge label="Vulnerability" value={data.vulnerability_class} />
+        <ScoreBadge
+          label="Vulnerability"
+          value={data.vulnerability_class}
+          text={formatRegionalClass(data.vulnerability_class, data.vulnerability_class_within_region)}
+        />
         <ScoreBadge label="Sensitivity" value={data.sensitivity_class} />
         <span className="rounded-full border border-border px-2.5 py-1 text-xs text-text-muted">
           Adaptive capacity <span className="num font-semibold text-text">{data.adaptive_capacity_class ?? MISSING}</span> of 5

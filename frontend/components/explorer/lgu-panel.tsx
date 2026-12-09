@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { DetailSheet, IconButton, LguHeader, ScoreBadge, Skeleton, Tabs } from "@/components/ui";
 import { useLgu } from "@/lib/api/hooks";
 import type { LguHeader as LguHeaderData } from "@/lib/api/types";
-import { formatInteger } from "@/lib/format";
+import { formatInteger, formatRegionalClass } from "@/lib/format";
 import { EMPTY_PLAN_STATE, type PlanState } from "@/lib/plan";
 import { ApiErrorState } from "./api-state";
 import { EvaluateTab } from "./evaluate-tab";
@@ -36,7 +36,11 @@ function scoreBadges(lgu: LguHeaderData) {
     { label: "Risk", value: lgu.classes.risk },
     { label: "Hazard", value: lgu.classes.hazard },
     { label: "Exposure", value: lgu.classes.exposure },
-    { label: "Vulnerability", value: lgu.classes.vulnerability },
+    {
+      label: "Vulnerability",
+      value: lgu.classes.vulnerability,
+      text: formatRegionalClass(lgu.classes.vulnerability, lgu.vulnerability_class_within_region),
+    },
   ];
 }
 
@@ -126,7 +130,7 @@ export function LguSheet({ psgc, year, onClose }: { psgc: string; year: number |
               <div className="px-5 pt-4">
                 <div className="flex flex-wrap gap-1.5">
                   {scoreBadges(lgu).map((s) => (
-                    <ScoreBadge key={s.label} label={s.label} value={s.value} />
+                    <ScoreBadge key={s.label} {...s} />
                   ))}
                 </div>
                 <PeerLine lgu={lgu} />

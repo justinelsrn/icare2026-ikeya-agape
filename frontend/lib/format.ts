@@ -39,3 +39,12 @@ export function formatWithUnit(value: number | null | undefined, unit: string | 
   if (unit.startsWith("%")) return `${value.toFixed(1)}${unit}`;
   return `${value.toFixed(1)} ${unit}`;
 }
+
+/**
+ * Class text for a Metro Manila LGU, e.g. "1 nationally · 3 within Metro Manila": all 17 are class 1 nationally,
+ * so the national class alone hides their differences. Undefined elsewhere (no class within the region).
+ */
+export function formatRegionalClass(national: number | null, withinRegion: number | null | undefined): string | undefined {
+  if (withinRegion == null) return undefined;
+  return `${national ?? MISSING} nationally · ${withinRegion} within Metro Manila`;
+}

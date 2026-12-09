@@ -43,10 +43,13 @@ function resolveYear(metric: MetricInfo | undefined, year: number | null): numbe
   return year != null && metric.years.includes(year) ? year : metric.years[metric.years.length - 1];
 }
 
-function legendNote(metric: MetricInfo): string {
+function legendNote(metric: MetricInfo, hasRegionalClasses: boolean): string {
   const scale = classLabelsFor(metric) ? "" : "Class 5 = most concern.";
   const coverage = metric.coverage === "ncr" ? "Metro Manila pilot: other LGUs are not assessed." : "";
-  return [scale, coverage].filter(Boolean).join(" ");
+  const regional = hasRegionalClasses
+    ? "Colors show the national class. Hover a Metro Manila LGU to also see its class within the region."
+    : "";
+  return [scale, coverage, regional].filter(Boolean).join(" ");
 }
 
 /** Home screen: full-screen LGU map with search, metric switcher, legend and the LGU panel. */
@@ -72,6 +75,8 @@ export function MapExplorer() {
   };
 
   const shown = metricValues.data;
+  // The previous metric's response stays in `shown` while the next one loads.
+  const current = shown?.metric.key === metric?.key ? shown : undefined;
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-bg">
@@ -85,7 +90,8 @@ export function MapExplorer() {
         <LguMap
           boundaries={boundaries.data}
           metric={metric}
-          values={shown?.metric.key === metric?.key ? shown?.values : undefined}
+          values={current?.values}
+          regionalClasses={current?.regional_classes}
           bandLabels={metric ? rangeLabelsFor(metric, shown?.class_ranges) : undefined}
           selectedPsgc={selectedPsgc}
           onSelect={selectLgu}
@@ -136,7 +142,7 @@ export function MapExplorer() {
               title={shown?.year ? `${metric.label}, ${shown.year}` : metric.label}
               counts={shown ? legendCounts(shown.class_counts) : {}}
               classLabels={classLabelsFor(metric) ?? rangeLabelsFor(metric, shown?.class_ranges)}
-              note={legendNote(metric)}
+              note={legendNote(metric, Object.keys(current?.regional_classes ?? {}).length > 0)}
             >
               <SourceCaption sources={metric.sources.map(toSourceCaption)} />
             </MapLegend>

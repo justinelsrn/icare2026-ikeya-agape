@@ -34,11 +34,6 @@ class Priority:
     reason: str | None  # None = not a priority for this LGU, still eligible
 
 
-def _vulnerability_text(basis: RiskBasis) -> str:
-    among = "among Metro Manila LGUs" if basis.vulnerability_scope == "metro_manila" else "nationally"
-    return f"vulnerability is class {basis.vulnerability_class} of 5 {among}"
-
-
 def _weak_capacity(basis: RiskBasis) -> bool:
     return basis.adaptive_capacity_class is not None and basis.adaptive_capacity_class <= WEAK_CAPACITY_MAX
 
@@ -46,7 +41,7 @@ def _weak_capacity(basis: RiskBasis) -> bool:
 def _coping_reason(basis: RiskBasis) -> str | None:
     """High vulnerability (the split's column) or weak adaptive capacity nationally."""
     if basis.split.high_vulnerability:
-        return _vulnerability_text(basis)
+        return basis.vulnerability.text
     if _weak_capacity(basis):
         return f"adaptive capacity is class {basis.adaptive_capacity_class} of 5 nationally"
     return None

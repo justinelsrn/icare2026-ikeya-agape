@@ -22,6 +22,7 @@ import {
 import { MapControls, MapTooltip } from "@/components/ui";
 import type { BoundaryCollection } from "@/lib/api/hooks";
 import type { MetricInfo, MetricValue, ProjectPointProperties, ProjectPoints } from "@/lib/api/types";
+import { formatRegionalClass } from "@/lib/format";
 import { featureBounds, PHILIPPINES_LABEL_AREA } from "@/lib/geo";
 import { compactPHP, PROJECT_OTHER_COLOR, PROJECT_TYPE_COLORS, SCALE_COLORS, type ScaleClass } from "@/lib/design/tokens";
 import { classLabelsFor, fifthLabelFor, formatMetricValue, NCR_BOUNDS, PHILIPPINES_BOUNDS } from "@/lib/metrics";
@@ -101,13 +102,20 @@ function fillColorExpression(values: MetricValue[] | undefined): ExpressionSpeci
 
 /**
  * Tooltip wording: renamed classes (above / at the floor / below) stand alone; other metrics add the value with
- * its unit; low-is-concern metrics name their band ("4–4.75% · high concern") or fifth instead of "Very low … Very high".
+ * its unit, and both classes where Metro Manila LGUs have one of their own; low-is-concern metrics name their band ("4–4.75% · high concern") or fifth instead of "Very low … Very high".
  */
-function tooltipText(metric: MetricInfo, value: MetricValue | undefined, bandLabels?: Partial<Record<ScaleClass, string>>) {
+function tooltipText(
+  metric: MetricInfo,
+  value: MetricValue | undefined,
+  regionalClass: number | undefined,
+  bandLabels?: Partial<Record<ScaleClass, string>>,
+) {
   const classLabels = classLabelsFor(metric);
   const scoreClass = value?.score_class as ScaleClass | undefined;
   if (classLabels) return { classText: scoreClass ? classLabels[scoreClass] : undefined };
-  const classText = metric.fixed_bands && scoreClass ? bandLabels?.[scoreClass] : fifthLabelFor(metric, scoreClass);
+  const classText =
+    formatRegionalClass(scoreClass ?? null, regionalClass) ??
+    (metric.fixed_bands && scoreClass ? bandLabels?.[scoreClass] : fifthLabelFor(metric, scoreClass));
   return { classText, valueText: formatMetricValue(metric, value?.value ?? null) };
 }
 
@@ -189,6 +197,8 @@ export type LguMapProps = {
   boundaries: BoundaryCollection;
   metric: MetricInfo | undefined;
   values: MetricValue[] | undefined;
+  /** PSGC -> class among Metro Manila LGUs, shown in the tooltip beside the national class. */
+  regionalClasses?: Record<string, number>;
   /** Range labels per class for fixed-band metrics (the legend's wording), used in the tooltip. */
   bandLabels?: Partial<Record<ScaleClass, string>>;
   selectedPsgc: string | null;
@@ -206,6 +216,7 @@ export default function LguMap({
   boundaries,
   metric,
   values,
+  regionalClasses,
   bandLabels,
   selectedPsgc,
   onSelect,
@@ -425,7 +436,7 @@ export default function LguMap({
             province={hover.province}
             label={metric.label}
             value={hovered?.score_class ?? null}
-            {...tooltipText(metric, hovered, bandLabels)}
+            {...tooltipText(metric, hovered, regionalClasses?.[hover.psgc], bandLabels)}
           />
         </div>
       ) : null}

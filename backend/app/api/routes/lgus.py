@@ -39,6 +39,7 @@ def _header(lgu: dict) -> LguHeader:
         population_2020=_int(lgu.get("population_2020")),
         is_ncr=bool(lgu.get("is_ncr")),
         classes=ScoreClasses(**{k: _int(lgu.get(f"{k}_class")) for k in ScoreClasses.model_fields}),
+        vulnerability_class_within_region=_int(lgu.get("vulnerability_class_within_region")),
         gap_score=None if gap is None else round(gap, 1),
     )
 
@@ -107,6 +108,7 @@ def evaluate(psgc: str, repo: Repo) -> EvaluateResponse:
         hazard_class=_int(lgu.get("hazard_class")),
         exposure_class=_int(lgu.get("exposure_class")),
         vulnerability_class=_int(lgu.get("vulnerability_class")),
+        vulnerability_class_within_region=_int(lgu.get("vulnerability_class_within_region")),
         sensitivity_class=_int(lgu.get("sensitivity_class")),
         adaptive_capacity_class=_int(lgu.get("adaptive_capacity_class")),
         hazard=ev.score_items(lgu, ev.HAZARD) if risk_assessed else [],

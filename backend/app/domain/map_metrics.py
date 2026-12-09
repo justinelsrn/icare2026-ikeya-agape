@@ -31,6 +31,7 @@ class Metric:
     coverage: Coverage = "all"
     # How the 1-5 class is set, in order of precedence:
     class_column: str | None = None  # precomputed class column on the same table
+    regional_class_column: str | None = None  # extra class within Metro Manila, shown beside the national one
     class_map: Mapping[str, int] = field(default_factory=dict)  # category -> class (value becomes the class)
     low_is_concern: bool = False  # otherwise quintiles of the value; True when a low value is the worry
     # Fixed bands instead of quintiles: (min, max) per class 1..5, None = open-ended. Edges belong to the middle band.
@@ -88,6 +89,7 @@ METRICS: dict[str, Metric] = {
             "vulnerability", "Vulnerability", "index",
             "Sensitivity and lack of adaptive capacity, ranked nationally.",
             "vuln_raw", yearly=False, sources=VULNERABILITY_SOURCES, class_column="vulnerability_class",
+            regional_class_column="vulnerability_class_within_region",
         ),
         Metric(
             "hazard", "Flood hazard", "% of land area",
@@ -157,6 +159,14 @@ def metric_values(metric: Metric, frame: pd.DataFrame) -> list[MetricValue]:
         )
         for psgc, v, c in zip(frame["psgc"], values, classes)
     ]
+
+
+def regional_classes(metric: Metric, frame: pd.DataFrame) -> dict[str, int]:
+    """PSGC -> class within Metro Manila; empty for metrics without one."""
+    if metric.regional_class_column is None:
+        return {}
+    classes = frame.set_index("psgc")[metric.regional_class_column].dropna()
+    return {psgc: int(c) for psgc, c in classes.items()}
 
 
 def listed_metrics() -> list[Metric]:

@@ -30,6 +30,7 @@ class LguHeader(LguSummary):
     population_2020: int | None
     is_ncr: bool
     classes: ScoreClasses
+    vulnerability_class_within_region: ScoreClass = Field(description="Class among Metro Manila LGUs; None elsewhere")
     gap_score: float | None = Field(description="Need minus effort, -100 to 100. Exploratory indicator.")
 
 
@@ -99,6 +100,7 @@ class EvaluateResponse(BaseModel):
     hazard_class: int | None
     exposure_class: int | None
     vulnerability_class: int | None
+    vulnerability_class_within_region: int | None = Field(description="Class among Metro Manila LGUs; None elsewhere")
     sensitivity_class: int | None
     adaptive_capacity_class: int | None
     hazard: list[ScoreItem]

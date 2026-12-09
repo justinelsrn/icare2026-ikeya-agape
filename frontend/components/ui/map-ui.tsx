@@ -149,7 +149,7 @@ export function MapTooltip({
   classText?: string;
 }) {
   return (
-    <div className="glass pointer-events-none max-w-72 rounded-[var(--radius-lg)] px-3.5 py-2.5">
+    <div className="glass pointer-events-none w-max max-w-96 rounded-[var(--radius-lg)] px-3.5 py-2.5">
       <p className="text-sm font-semibold text-text">{name}</p>
       <p className="text-2xs text-text-muted">{province}</p>
       <div className="mt-1.5">
@@ -255,7 +255,7 @@ export function LguHeader({
 }: {
   name: string;
   meta: string;
-  scores: Array<{ label: string; value: number | null }>;
+  scores: Array<{ label: string; value: number | null; text?: string }>;
   onClose?: () => void;
   /** Extra line under the badges, e.g. the gap score. */
   children?: ReactNode;
@@ -271,7 +271,7 @@ export function LguHeader({
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {scores.map((s) => (
-          <ScoreBadge key={s.label} label={s.label} value={s.value} />
+          <ScoreBadge key={s.label} {...s} />
         ))}
       </div>
       {children}

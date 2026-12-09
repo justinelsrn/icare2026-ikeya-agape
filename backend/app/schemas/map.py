@@ -37,3 +37,6 @@ class MapMetricResponse(BaseModel):
         "else the lowest and highest value in the class"
     )
     values: list[MetricValue]
+    regional_classes: dict[str, int] = Field(
+        description="PSGC -> class among Metro Manila LGUs, for metrics that have one (vulnerability); else empty"
+    )

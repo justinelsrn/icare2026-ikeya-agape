@@ -15,6 +15,7 @@ import type {
 } from "@/lib/api/types";
 import { checkDisplay } from "@/lib/checks";
 import { compactPHP } from "@/lib/design/tokens";
+import { formatRegionalClass } from "@/lib/format";
 import { hazardLabel } from "@/lib/plan";
 
 export const ADVISORY_LABEL = "Advisory with legal citations, not a legal ruling (COA, DBM, DILG and the courts rule).";
@@ -147,8 +148,9 @@ export function RiskBasisSummary({ basis }: { basis: RiskBasis }) {
           />
         ))}
         <ScoreBadge
-          label={basis.vulnerability_scope === "metro_manila" ? "Vulnerability (Metro Manila)" : "Vulnerability"}
+          label="Vulnerability"
           value={basis.vulnerability_class}
+          text={formatRegionalClass(basis.vulnerability_class, basis.vulnerability_class_within_region)}
         />
       </div>
       {basis.hazards.length ? (

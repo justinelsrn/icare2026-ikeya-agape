@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Header, Query, Response
 from fastapi.responses import FileResponse
 
 from app.core import policy
-from app.domain.map_metrics import METRICS, class_counts, class_ranges, listed_metrics, metric_values
+from app.domain.map_metrics import METRICS, class_counts, class_ranges, listed_metrics, metric_values, regional_classes
 from app.schemas.map import MapMetricResponse, MetricInfo
 from app.domain.project_points import project_feature_collection
 from app.services.errors import NotFoundError
@@ -46,6 +46,7 @@ def map_metric(
         class_counts=class_counts(values, len(repo.lgus)),
         class_ranges=class_ranges(spec, values),
         values=values,
+        regional_classes=regional_classes(spec, frame),
     )
 
 
