@@ -1,7 +1,7 @@
 """Impact monitoring (advisory section 7): the LGU's completed DPWH flood-control works and where they sit on the flood map.
 
-Location and contract facts only. Whether a work helped is for the LGU's planners to record; nothing here implies an
-effect, and no contractor or per-contract delay is returned (ethics rule: structural findings only).
+Location and contract facts only. Nothing here implies that a work helped, and no contractor or per-contract delay is
+returned (ethics rule: structural findings only).
 """
 
 import math

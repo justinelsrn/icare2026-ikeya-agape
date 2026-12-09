@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 import { useImpactMonitoring } from "@/lib/api/hooks";
 import type { ImpactMonitoring as ImpactMonitoringData } from "@/lib/api/types";
 
-import { NO_MAP_NOTE, ON_TIME_NOTE, STORAGE_NOTE, WORKS_HEADING } from "./impact-copy";
+import { FLOOD_ZONE_NOTE, NO_MAP_NOTE, ON_TIME_NOTE, WORKS_HEADING } from "./impact-copy";
 import { ImpactMap } from "./impact-map";
 import { ImpactTable } from "./impact-table";
 import styles from "./impact.module.css";
@@ -43,7 +43,7 @@ function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: L
       <h3 className={styles.heading}>{WORKS_HEADING}</h3>
       {data.projects.length ? (
         <>
-          <ImpactTable psgc={data.psgc} projects={projects} />
+          <ImpactTable projects={projects} />
           {data.projects.length > projects.length ? (
             <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
               Show all {data.projects.length} works
@@ -51,7 +51,8 @@ function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: L
           ) : null}
           {showAll && unlisted > 0 ? <p>and {unlisted.toLocaleString()} more completed works not listed</p> : null}
           <p className={styles.note}>
-            Works completed since {data.first_year}, most recent first. {ON_TIME_NOTE} {STORAGE_NOTE}
+            Works completed since {data.first_year}, most recent first. {data.map?.has_flood_map ? `${FLOOD_ZONE_NOTE} ` : null}
+            {ON_TIME_NOTE}
           </p>
         </>
       ) : (
@@ -61,7 +62,7 @@ function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: L
   );
 }
 
-/** Completed DPWH flood-control works on the LGU's flood map, with columns for planners to record impact. */
+/** Completed DPWH flood-control works, listed and on the LGU's flood map. */
 export function ImpactMonitoring({ psgc, layout }: { psgc: string; layout: Layout }) {
   const { data, error } = useImpactMonitoring(psgc);
   if (error) return <ApiErrorState error={error} title="Could not load the flood-control works" />;

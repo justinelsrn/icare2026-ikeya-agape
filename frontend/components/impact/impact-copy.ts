@@ -1,10 +1,10 @@
 /* Wording of the impact monitoring section, shared by the printed advisory and the plan panel. */
 
 export const IMPACT_INTRO = [
-  "This section lists completed national flood-control works in the LGU, so the LDRRMO can record what happened after each one.",
+  "This section lists completed national flood-control works in the LGU, set against the modeled 100-year flood where that map is available.",
   "These works are funded by DPWH, not by the LDRRMF.",
   "A national test using DSWD DROMIC data found flood-control spending associated with a 14% drop in affected families, but the estimate is not significant (95% CI −34% to +11%).",
-  "Per-project evidence collected here is what is needed to judge impact locally.",
+  "Nothing here measures the effect of an individual work; that needs its own assessment.",
 ].join(" ");
 
 export const WORKS_HEADING = "National flood-control works in the LGU (DPWH)";
@@ -12,7 +12,18 @@ export const WORKS_HEADING = "National flood-control works in the LGU (DPWH)";
 export const NO_MAP_NOTE =
   "The flood map is available for Metro Manila only for now, so works in this LGU are listed without a map or flood zones.";
 
-export const STORAGE_NOTE = "What you enter stays in this browser only. Print or save the advisory as PDF to keep or share it.";
+/** What each flood level means, from the NOAH metadata (hazard/Flood/metadata_flood.txt). */
+export const FLOOD_LEVEL_MEANING: Record<number, string> = {
+  1: "up to 0.5 m deep (knee-deep or less)",
+  2: "over 0.5 to 1.5 m deep (knee to neck)",
+  3: "over 1.5 m deep (above the neck)",
+};
+
+export const FLOOD_LEVEL_NOTE =
+  "A 100-year flood has a 1% chance of happening in any year. Shallow but fast-flowing water can be rated a level higher.";
+
+export const FLOOD_ZONE_NOTE =
+  "Flood zone is the modeled 100-year flood level at the project's location: low is up to 0.5 m deep, medium over 0.5 to 1.5 m, high over 1.5 m and none is outside the modeled flood.";
 
 export const ON_TIME_NOTE =
   "On time is the typical share of this type of work finished by its target date in the region, or nationally where the region has too few contracts; it is not this project's record.";

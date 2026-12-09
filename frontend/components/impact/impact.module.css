@@ -60,15 +60,26 @@
 
 .mapSide {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1em 2em;
+  gap: 0.6em;
   font-size: 0.89em;
   line-height: 1.35;
 }
 
 .legend {
-  display: flex;
-  gap: 1.5em;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 0.8em 1.5em;
+}
+
+.legendNote {
+  margin-top: 0.3em;
+  color: var(--text-muted);
+}
+
+.markerList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.8em;
 }
 
 .legendTitle {
@@ -97,22 +108,17 @@
   border-radius: var(--radius-md);
 }
 
-.root[data-layout="panel"] .mapSide {
+.root[data-layout="panel"] .legend {
   grid-template-columns: 1fr;
 }
 
 /* ---------- Table ---------- */
 
-.tableScroll {
-  overflow-x: auto;
-}
-
 .table {
   width: 100%;
-  min-width: 640px;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.83em;
+  font-size: 0.89em;
   line-height: 1.25;
 }
 
@@ -131,9 +137,6 @@
 .table thead th {
   font-weight: 700;
   border-top: 1px solid var(--rule);
-}
-
-.table thead tr:last-child th {
   border-bottom: 1px solid var(--rule);
 }
 
@@ -142,27 +145,10 @@
   break-inside: avoid;
 }
 
-.input {
-  width: 100%;
-  min-width: 0;
-  height: 2.2em;
-  padding: 0 0.3em;
-  border: 1px solid var(--hairline);
-  border-radius: 3px;
-  background: var(--surface-1);
-  color: inherit;
-  font: inherit;
-}
-
-.printValue {
-  display: none;
-}
-
-/* Plan panel: too narrow for ten columns, so each project is a card of labelled values. */
+/* Plan panel: too narrow for the columns, so each project is a card of labelled values. */
 
 .root[data-layout="panel"] .table {
   display: block;
-  min-width: 0;
   font-size: 1em;
 }
 
@@ -195,8 +181,7 @@
   font-weight: 600;
 }
 
-.root[data-layout="panel"] .table th,
-.root[data-layout="panel"] .reference {
+.root[data-layout="panel"] .table th {
   grid-column: 1 / -1;
 }
 
@@ -205,23 +190,4 @@
   display: block;
   font-size: var(--text-2xs);
   color: var(--text-faint);
-}
-
-/* ---------- Print: the typed values on a line to write on, no form controls ---------- */
-
-@media print {
-  .tableScroll {
-    overflow: visible;
-  }
-
-  .table {
-    min-width: 0;
-    font-size: 7pt;
-  }
-
-  .printValue {
-    display: block;
-    min-height: 1.4em;
-    border-bottom: 0.5pt solid var(--rule);
-  }
 }

@@ -7,43 +7,17 @@
 import { useId } from "react";
 
 import type { ImpactMap as ImpactMapData } from "@/lib/api/types";
-import { HAZARD_COLORS, SCALE_COLORS } from "@/lib/design/tokens";
+import { HAZARD_COLORS } from "@/lib/design/tokens";
 import { useStreetImage } from "@/lib/use-street-image";
 
-import { MAP_SOURCES, mapCaveat, STREETS_CREDIT } from "./impact-copy";
+import { FLOOD_LEVEL_MEANING, FLOOD_LEVEL_NOTE, MAP_SOURCES, mapCaveat, STREETS_CREDIT } from "./impact-copy";
+import { countMarkers, Marker, markerFor } from "./impact-markers";
 import styles from "./impact.module.css";
 
 const INK = "#1b2632";
 const LAND = "#f6f2eb";
 const FLOOD_OPACITY = 0.6; // streets and their names show through
 const CROWDED_POINTS = 150; // above this, smaller markers keep the streets visible
-const MARKER_COLOR = SCALE_COLORS[4]; // rust: stands out from the flood blues, also in greyscale
-
-/* ---------- Project markers: one shape per type while there are few, otherwise one shape for all ---------- */
-
-const MARKER_SHAPES = [
-  "M-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0z", // circle
-  "M-5.5-5.5h11v11h-11z", // square
-  "M0-7 7 5.5H-7z", // triangle
-  "M0-7.5 7.5 0 0 7.5-7.5 0z", // diamond
-];
-
-type MarkerKey = { label: string; shape: string };
-
-function markerKeys(points: ImpactMapData["points"]): Map<string, MarkerKey> {
-  const types = [...new Set(points.map((p) => p.type))].sort();
-  const byType = types.length <= MARKER_SHAPES.length;
-  return new Map(
-    types.map((type, i) => [
-      type,
-      byType ? { label: type, shape: MARKER_SHAPES[i] } : { label: "Flood-control project", shape: MARKER_SHAPES[0] },
-    ]),
-  );
-}
-
-function Marker({ shape, transform }: { shape: string; transform?: string }) {
-  return <path d={shape} transform={transform} fill={MARKER_COLOR} stroke="#ffffff" strokeWidth="1.5" />;
-}
 
 /* ---------- Scale bar ---------- */
 
@@ -65,41 +39,40 @@ function FloodSwatch({ color }: { color: string }) {
   );
 }
 
-function MarkerSwatch({ shape }: { shape: string }) {
-  return (
-    <svg viewBox="-8 -8 16 16" className={styles.swatch} aria-hidden="true">
-      <Marker shape={shape} />
-    </svg>
-  );
-}
-
-function Legend({ map, keys }: { map: ImpactMapData; keys: Map<string, MarkerKey> }) {
-  const markers = [...new Map([...keys.values()].map((key) => [key.label, key])).values()];
+function Legend({ map }: { map: ImpactMapData }) {
+  const markers = countMarkers(map.points.map((point) => point.type));
   return (
     <div className={styles.legend}>
       <div>
         <p className={styles.legendTitle}>Modeled 100-year flood</p>
         {map.has_flood_map ? (
-          <ul>
-            {map.flood.map((zone) => (
-              <li key={zone.level} className={styles.legendItem}>
-                <FloodSwatch color={HAZARD_COLORS.flood[zone.level - 1]} />
-                {zone.label}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul>
+              {map.flood.map((zone) => (
+                <li key={zone.level} className={styles.legendItem}>
+                  <FloodSwatch color={HAZARD_COLORS.flood[zone.level - 1]} />
+                  <span>
+                    <strong>{zone.label}</strong>: {FLOOD_LEVEL_MEANING[zone.level]}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.legendNote}>{FLOOD_LEVEL_NOTE}</p>
+          </>
         ) : (
           <p>No NOAH 100-year flood map covers this LGU.</p>
         )}
       </div>
       {markers.length ? (
         <div>
-          <p className={styles.legendTitle}>Completed DPWH works</p>
-          <ul>
-            {markers.map((marker) => (
+          <p className={styles.legendTitle}>Completed DPWH works, by type</p>
+          <ul className={styles.markerList}>
+            {markers.map(({ marker, count }) => (
               <li key={marker.label} className={styles.legendItem}>
-                <MarkerSwatch shape={marker.shape} />
-                {marker.label}
+                <svg viewBox="-8 -8 16 16" className={styles.swatch} aria-hidden="true">
+                  <Marker marker={marker} />
+                </svg>
+                {marker.label} ({count.toLocaleString()})
               </li>
             ))}
           </ul>
@@ -122,9 +95,11 @@ export function ImpactMap({
   streetImageSize: number;
 }) {
   const clipId = `lgu${useId().replace(/[^\w-]/g, "")}`; // plain id: it is referenced from url(#…)
-  const keys = markerKeys(map.points);
+  const markers = map.points
+    .map((point) => ({ ...point, marker: markerFor(point.type) }))
+    .sort((a, b) => a.marker.order - b.marker.order); // common types first, so rare ones are drawn on top
   const bar = scaleBar(map);
-  const markerScale = map.points.length > CROWDED_POINTS ? 0.65 : 1;
+  const markerScale = map.points.length > CROWDED_POINTS ? 0.7 : 1;
   const barY = map.height - 10;
   const streets = useStreetImage({ bounds: map.bounds, aspect: map.width / map.height, size: streetImageSize });
   return (
@@ -153,8 +128,8 @@ export function ImpactMap({
           ))}
         </g>
         <path d={map.boundary} fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-        {map.points.map((point, i) => (
-          <Marker key={i} shape={keys.get(point.type)!.shape} transform={`translate(${point.x} ${point.y}) scale(${markerScale})`} />
+        {markers.map(({ x, y, marker }, i) => (
+          <Marker key={i} marker={marker} transform={`translate(${x} ${y}) scale(${markerScale})`} />
         ))}
         <path d={`M10 ${barY - 6}v6h${bar.units}v-6`} fill="none" stroke="#ffffff" strokeWidth="4" />
         <path d={`M10 ${barY - 6}v6h${bar.units}v-6`} fill="none" stroke={INK} strokeWidth="1.5" />
@@ -163,7 +138,7 @@ export function ImpactMap({
         </text>
       </svg>
       <figcaption className={styles.mapSide}>
-        <Legend map={map} keys={keys} />
+        <Legend map={map} />
         <div className={styles.caption}>
           <p>{mapCaveat(unmapped)}</p>
           <p>
