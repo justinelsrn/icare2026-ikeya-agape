@@ -106,6 +106,15 @@ class LguRepository:
         df = self.store.table("lgu_impacts")
         return df[df["psgc"] == psgc].sort_values("year")
 
+    def impact_monitoring_projects(self, psgc: str) -> pd.DataFrame:
+        """Completed DPWH flood-control works in one LGU, newest first."""
+        df = self.store.table("impact_monitoring_projects")
+        return df[df["psgc"] == psgc]
+
+    def impact_monitoring_map(self, psgc: str) -> dict[str, Any] | None:
+        maps = self.store.indexed("impact_monitoring_maps", "psgc")
+        return row_to_dict(maps.loc[psgc]) if psgc in maps.index else None
+
     @property
     def finance_years(self) -> list[int]:
         return sorted(int(y) for y in self.finance["fiscal_year"].unique())

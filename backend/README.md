@@ -30,6 +30,7 @@ Run from this folder with the root `.venv` active: `uvicorn app.main:app --reloa
 | POST | `/advise` | plan checks, recommended allocation (70% split from rule table A7, explained in `risk_basis`; `hazards` optional, default = hazards the NOAH maps show at class 2+), intervention menu with fit labels, actions |
 | GET | `/evidence` | effect per intervention type: stacked DiD, 95% CI, n towns, pre-trend p, verdict, event study |
 | GET | `/lgus/{psgc}/impacts` | this town's yearly affected families, damaged houses and DPWH flood-control completions (descriptive) |
+| GET | `/lgus/{psgc}/impact-monitoring` | the LGU's 15 latest completed DPWH flood-control works with the modeled flood zone at each, and its boundary, flood zones and work locations as a print map (SVG paths) |
 | GET | `/map/metrics` | metric list for the map switcher |
 | GET | `/map/metrics/{metric}?year=` | value and 1–5 class (5 = most concern) per LGU, plus legend counts |
 | GET | `/map/boundaries` | simplified municipal boundaries (TopoJSON) |

@@ -34,12 +34,28 @@ def _poor(people: float | None, lgu: Mapping[str, Any]) -> int | None:
     return None if people is None or incidence is None else _round(people * incidence / 100)
 
 
+def _flood_zone_counts(lgu: Mapping[str, Any]) -> dict[str, float | None] | None:
+    """Residents per 100-year flood class (Metro Manila exposure table); None elsewhere."""
+    counts = {c: _num(lgu, f"ex_f100_pop_{c}") for c in FLOOD_ZONE_CLASSES}
+    return None if counts["c2"] is None and counts["c3"] is None else counts
+
+
+def _medium_high(counts: Mapping[str, float | None]) -> float:
+    return sum(counts[c] or 0 for c in MEDIUM_HIGH)
+
+
+def flood_zone_residents(lgu: Mapping[str, Any]) -> int | None:
+    """Residents in medium or high 100-year flood zones, rounded; None outside Metro Manila."""
+    counts = _flood_zone_counts(lgu)
+    return None if counts is None else _round(_medium_high(counts))
+
+
 def _flood_zone(lgu: Mapping[str, Any]) -> BeneficiaryGroup | None:
     """Residents in medium or high 100-year flood zones (Metro Manila exposure table)."""
-    counts = {c: _num(lgu, f"ex_f100_pop_{c}") for c in FLOOD_ZONE_CLASSES}
-    if counts["c2"] is None and counts["c3"] is None:
+    counts = _flood_zone_counts(lgu)
+    if counts is None:
         return None
-    in_zone = sum(counts[c] or 0 for c in MEDIUM_HIGH)
+    in_zone = _medium_high(counts)
     any_zone = sum(v or 0 for v in counts.values())
     # Older people and under-5s are counted across all flood classes; keep the medium/high share of them.
     medium_high_share = in_zone / any_zone if any_zone else 0.0
