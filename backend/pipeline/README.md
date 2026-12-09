@@ -33,11 +33,12 @@ cd backend
 python -m pipeline.build_hazard --layers flood5 flood25 flood100 --region PH13   # NCR floods, exposure, flood overlay
 python -m pipeline.build_hazard --layers landslide ssa1 ssa2 ssa3 ssa4 --region PH13 --skip-exposure  # NCR only
 python -m pipeline.build_hazard --layers flood5 flood25 --skip-exposure  # nationwide (~1.5 h first run)
+python -m pipeline.build_hazard --layers flood100 --skip-exposure         # nationwide (several hours first run)
 python -m pipeline.run                                                  # then refresh lgus.parquet etc.
 ```
 
-Those commands built the committed files: **flood 5- and 25-year are nationwide; flood 100-year, landslide and
-storm surge are NCR only for now** (blank elsewhere). Add 100-year nationwide with `--layers flood100 --skip-exposure`.
+Those commands built the committed files: **flood 5-, 25- and 100-year are nationwide; landslide and storm surge
+are NCR only for now** (blank elsewhere).
 Running `python -m pipeline.build_hazard` with no options builds every layer nationwide (several hours on first
 run, mostly the 12 GB of landslide maps). Each run updates only the layers and LGUs it built and keeps the rest of
 `hazard_by_lgu.csv`; `--workers N` sets the number of processes.
@@ -68,7 +69,7 @@ Not used: `Landslide/DebrisFlowAlluvialFan` (national debris-flow / alluvial-fan
 cut by municipal boundaries pre-cut into a 4 km grid (cheap intersections against detailed coastlines). The pieces
 are cached as GeoParquet in `hazard/.build_cache/`, keyed by zip path, size and date. (2) Per LGU: the pieces of
 every map that covers it are unioned per level, so duplicate or overlapping province maps (e.g. `Samar.zip` also
-holds Eastern and Northern Samar) are not double-counted; where maps disagree, the higher level wins. Areas are
+holds Eastern and Northern Samar) are not double-counted; where maps disagree, the higher level wins. A set operation GEOS cannot do on bad geometry is retried on 1 cm to 1 m precision grids, then on repaired inputs; as a last resort it runs part by part and drops the failing parts, so a level is never overstated, and the run lists those LGUs (none in the committed build). Areas are
 measured in UTM 51N (EPSG:32651; western Palawan lies outside the zone, area distortion there is < 0.5%, shares
 are ratios and barely move). Exposure: a population grid point counts in the level its LGU's polygons place it.
 Column names match the earlier one-off `haz2.py` / `expo.py` tables.

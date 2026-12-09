@@ -276,20 +276,62 @@ def build_piece_cache(key: str, sources: list[MapSource], workers: int, tiles: P
 # ---------------------------------------------------------------- step 2: resolve levels per LGU
 
 
-def _robust(operation, *geometries):
-    """Run a shapely set operation; on a GEOS robustness error (near-coincident vertices from different maps),
-    retry on a 1 cm precision grid, then 10 cm and 1 m, which change areas by far less than they are rounded to."""
+# Set operations that needed the last-resort fallback in this worker, as "level <n> <operation>" per LGU.
+_FALLBACKS: list[str] = []
+GEOS_ERRORS = (shapely.errors.GEOSException, ValueError)
+
+
+def _robust(operation, *geometries, label: str = ""):
+    """Run a shapely set operation that cannot fail on bad geometry (near-coincident vertices from different maps,
+    degenerate zero-length edges). Each fallback changes areas by far less than they are rounded to:
+    (1) as is; (2) polygon-only inputs on a 1 cm, 10 cm, then 1 m precision grid; (3) inputs snapped to those grids
+    and repaired first; (4) inputs repaired with buffer(0), on a 1 m grid; (5) part by part (see `_last_resort`)."""
     try:
         return operation(*geometries)
-    except shapely.errors.GEOSException:
-        # Precision overlay refuses mixed inputs, so drop any stray lines/points from cutting first.
-        cleaned = [_polygonal(g) for g in geometries]
-        for grid in SNAP_GRIDS_M[:-1]:
+    except GEOS_ERRORS:
+        pass
+    cleaned = [_polygonal(g) for g in geometries]  # precision overlay refuses stray lines/points from cutting
+    for grid in SNAP_GRIDS_M:
+        try:
+            return operation(*cleaned, grid_size=grid)
+        except GEOS_ERRORS:
+            pass
+    for grid in SNAP_GRIDS_M:
+        try:
+            return operation(*[_polygonal(shapely.set_precision(g, grid)) for g in cleaned])
+        except GEOS_ERRORS:
+            pass
+    buffered = [_polygonal(shapely.buffer(g, 0)) for g in cleaned]
+    try:
+        return operation(*buffered, grid_size=SNAP_GRIDS_M[-1])
+    except GEOS_ERRORS:
+        pass
+    _FALLBACKS.append(f"{label} {operation.__name__}".strip())
+    return _last_resort(operation, buffered)
+
+
+def _last_resort(operation, geometries):
+    """Part by part, dropping any part GEOS still cannot process, so a level's area is never overstated:
+    a difference keeps only the parts it could subtract the higher level from (no double counting with the
+    higher level), and a union keeps only the parts it could merge (no overlap counted twice)."""
+    grid = SNAP_GRIDS_M[-1]
+    if operation is shapely.difference:
+        area, higher = geometries
+        kept = []
+        for part in shapely.get_parts(area):
             try:
-                return operation(*cleaned, grid_size=grid)
-            except shapely.errors.GEOSException:
+                kept.append(shapely.difference(part, higher, grid_size=grid))
+            except GEOS_ERRORS:
                 pass
-        return operation(*cleaned, grid_size=SNAP_GRIDS_M[-1])
+        return _polygonal(shapely.geometrycollections(kept)) if kept else shapely.Polygon()
+    merged = shapely.Polygon()
+    for geometry in geometries:
+        for part in shapely.get_parts(geometry):
+            try:
+                merged = shapely.union(merged, part, grid_size=grid)
+            except GEOS_ERRORS:
+                pass
+    return _polygonal(merged)
 
 
 def _polygonal(geometry):
@@ -310,10 +352,11 @@ def resolve_levels(pieces: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
             parts = group.geometry.values[group["level"].to_numpy() == level]
             if len(parts) == 0:
                 continue
-            area = _robust(shapely.union_all, parts)
+            label = f"{adm3} level {level}"
+            area = _robust(shapely.union_all, parts, label=label)
             if higher is not None:
-                area = _robust(shapely.difference, area, higher)
-            higher = area if higher is None else _robust(shapely.union, higher, area)
+                area = _robust(shapely.difference, area, higher, label=label)
+            higher = area if higher is None else _robust(shapely.union, higher, area, label=label)
             if not area.is_empty:
                 rows.append((adm3, level, area))
     return gpd.GeoDataFrame(rows, columns=["adm3_pcode", "level", "geometry"], geometry="geometry", crs=AREA_CRS)
@@ -332,8 +375,11 @@ def _level_areas(paths: list[Path], adm3_codes: list[str], cached: Path) -> pd.D
     if cached.exists():
         return pd.read_parquet(cached)
     warnings.filterwarnings("ignore")
+    _FALLBACKS.clear()
     resolved = resolve_levels(read_pieces(paths, adm3_codes))
     areas = pd.DataFrame({"adm3_pcode": resolved["adm3_pcode"], "level": resolved["level"], "m2": resolved.area})
+    # Kept with the areas (and their cache), so the run summary lists them even when read back from cache.
+    areas["fallback"] = "; ".join(_FALLBACKS) if _FALLBACKS else None
     areas.to_parquet(cached, index=False)
     return areas
 
@@ -355,6 +401,11 @@ def layer_areas(key: str, pieces: dict[MapSource, dict], lgus: gpd.GeoDataFrame,
     with ProcessPoolExecutor(max_workers=workers) as pool:
         frames = list(pool.map(_level_areas, *zip(*tasks))) if tasks else []
     areas = pd.concat(frames) if frames else pd.DataFrame({"adm3_pcode": [], "level": [], "m2": []})
+    notes = sorted({n for note in areas.get("fallback", pd.Series(dtype=object)).dropna() for n in note.split("; ")})
+    if notes:
+        print(f"  {key}: {len(notes)} set operations used the part-by-part fallback (failing parts dropped):")
+        for note in notes:
+            print(f"    {note}")
 
     wide = areas.pivot_table(index="adm3_pcode", columns="level", values="m2", aggfunc="sum")
     wide = wide.reindex(index=lgus["adm3_pcode"], columns=list(LEVELS)).fillna(0)
