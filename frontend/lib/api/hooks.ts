@@ -61,7 +61,7 @@ export function useEvaluate(psgc: string | null) {
   return useSWR(psgc ? ["lgu/evaluate", psgc] : null, () => api.evaluate(psgc!), STATIC);
 }
 
-/** Completed DPWH flood-control works and the LGU's flood map, for the impact monitoring section. */
+/** Completed DPWH flood-control works and the LGU's flood map, for the previous flood-control works section. */
 export function useImpactMonitoring(psgc: string | null) {
   return useSWR(psgc ? ["lgu/impact-monitoring", psgc] : null, () => api.impactMonitoring(psgc!), STATIC);
 }

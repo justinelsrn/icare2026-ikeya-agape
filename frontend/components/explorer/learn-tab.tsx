@@ -21,7 +21,7 @@ import {
   timelinessBasis,
   timelinessText,
 } from "@/components/advice/advice-parts";
-import { IMPACT_INTRO } from "@/components/impact/impact-copy";
+import { IMPACT_INTRO, IMPACT_TITLE } from "@/components/impact/impact-copy";
 import { ImpactMonitoring } from "@/components/impact/impact-monitoring";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
 import { useAdvice, usePolicy, useRevenueProjection } from "@/lib/api/hooks";
@@ -90,6 +90,10 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
         <AllocationSummary advice={advice} />
       </PanelSection>
 
+      <PanelSection title={IMPACT_TITLE} description={IMPACT_INTRO}>
+        <ImpactMonitoring psgc={advice.psgc} layout="panel" />
+      </PanelSection>
+
       <PanelSection
         title="Intervention options"
         description={`Cost per project from DPWH contracts (P25 to P75), compared with the prevention and mitigation share. Amounts in ${advice.cost_price_basis}.`}
@@ -124,10 +128,6 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
 
       <PanelSection title="Next steps">
         <ActionList actions={advice.actions} />
-      </PanelSection>
-
-      <PanelSection title="Impact monitoring" description={IMPACT_INTRO}>
-        <ImpactMonitoring psgc={advice.psgc} layout="panel" />
       </PanelSection>
 
       <PanelNotes notes={[...advice.notes, ...KEY_LIMITATIONS]} />

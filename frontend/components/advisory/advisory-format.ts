@@ -24,7 +24,7 @@ export function joinHazards(hazards: string[]): string {
   return labels.length > 1 ? `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}` : (labels[0] ?? "");
 }
 
-/** Section 4 heading, e.g. "What the 70% fund can go into: structural works for flood". */
+/** Section 5 heading, e.g. "What the 70% fund can go into: structural works for flood". */
 export function interventionHeading(hazards: string[]): string {
   const text = joinHazards(hazards);
   return text ? `What the 70% fund can go into: structural works for ${text}` : "What the 70% fund can go into: structural works";
@@ -105,7 +105,7 @@ export function actionText(action: Action, checks: Check[]): string {
     return `${step} See check ${checkIndex + 1}.`;
   }
   const bestFit = BEST_FIT_ACTION.exec(action.text);
-  if (bestFit) return `Prioritize ${bestFit[1]}; see section 4 for its cost and fit.`;
+  if (bestFit) return `Prioritize ${bestFit[1]}; see section 5 for its cost and fit.`;
   const qrfIndex = checks.findIndex((c) => c.id === "P2");
   if (action.text === QRF_STANDING_ACTION && qrfIndex >= 0) {
     return `Keep the Quick Response Fund at 30% (see check ${qrfIndex + 1}) for relief and recovery.`;

@@ -1,5 +1,5 @@
 /* Opening paragraphs for the numbered sections of the printed advisory. Each one is three to five plain
-   sentences built only from values POST /advise returns (section 7's is in components/impact); amounts use the one-decimal ₱M/₱B prose format.
+   sentences built only from values POST /advise returns (section 4's is in components/impact); amounts use the one-decimal ₱M/₱B prose format.
    The wording stays systemic: it describes the plan and the rules, never the people or offices behind it. */
 
 import type { AdviseResponse, Check } from "@/lib/api/types";
@@ -95,7 +95,7 @@ export function allocationIntro(advice: AdviseResponse): string {
     .join(" ");
 }
 
-/* ---------- 4. Structural works ---------- */
+/* ---------- 5. Structural works ---------- */
 
 export function interventionsIntro(advice: AdviseResponse): string {
   const hazards = joinHazards(advice.risk_basis.hazards_used);
@@ -113,13 +113,14 @@ export function interventionsIntro(advice: AdviseResponse): string {
     n && mitigation
       ? `${fits === n ? "All of them" : `${capitalize(count(fits))} of them`} fit within the prevention and mitigation share of ${pesoShort(mitigation.amount)}, which is what the Fit column shows.`
       : null,
+    "See section 4 for national flood-control works already completed in the LGU.",
     "These are planning references for sizing projects, not a recommendation of any one project or contractor.",
   ]
     .filter(Boolean)
     .join(" ");
 }
 
-/* ---------- 5. Non-structural options ---------- */
+/* ---------- 6. Non-structural options ---------- */
 
 export function nonStructuralIntro(advice: AdviseResponse): string {
   const counts = new Map<string, number>();
@@ -139,7 +140,7 @@ export function nonStructuralIntro(advice: AdviseResponse): string {
     .join(" ");
 }
 
-/* ---------- 6. Actions ---------- */
+/* ---------- 7. Actions ---------- */
 
 export function actionsIntro(advice: AdviseResponse): string {
   const n = advice.actions.length;

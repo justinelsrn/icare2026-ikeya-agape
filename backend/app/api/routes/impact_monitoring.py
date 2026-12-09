@@ -1,4 +1,4 @@
-"""Impact monitoring section: completed DPWH flood-control works in an LGU, on its modeled flood map."""
+"""Previous flood-control works section: completed DPWH flood-control works in an LGU, on its modeled flood map."""
 
 from typing import Annotated
 

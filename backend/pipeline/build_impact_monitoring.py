@@ -1,4 +1,4 @@
-"""Build the tables behind the impact monitoring section (advisory section 7): flood maps and project lists by LGU.
+"""Build the tables behind the previous flood-control works section (advisory section 4): flood maps and project lists by LGU.
 
 Usage (from backend/), after `python -m pipeline.build_hazard --layers flood100` and `python -m pipeline.run`:
     python -m pipeline.build_impact_monitoring                   # maps for Metro Manila, projects for every LGU

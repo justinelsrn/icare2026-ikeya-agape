@@ -1,4 +1,6 @@
-/* Wording of the impact monitoring section, shared by the printed advisory and the plan panel. */
+/* Wording of the previous flood-control works section, shared by the printed advisory and the plan panel. */
+
+export const IMPACT_TITLE = "Previous flood-control works";
 
 export const IMPACT_INTRO = [
   "This section lists completed national flood-control works in the LGU, set against the modeled 100-year flood where that map is available.",

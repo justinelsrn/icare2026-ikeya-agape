@@ -1,4 +1,4 @@
-/* Impact monitoring section. Sizes are in em so it follows the printed advisory (points) and the plan panel (pixels). */
+/* Previous flood-control works section. Sizes are in em so it follows the printed advisory (points) and the plan panel (pixels). */
 
 .root {
   --rule: var(--text-muted);

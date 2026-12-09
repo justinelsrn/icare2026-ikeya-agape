@@ -13,7 +13,7 @@ import {
   TIMELINESS_NOTE,
 } from "@/components/advice/advice-parts";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
-import { IMPACT_INTRO } from "@/components/impact/impact-copy";
+import { IMPACT_INTRO, IMPACT_TITLE } from "@/components/impact/impact-copy";
 import { ImpactMonitoring } from "@/components/impact/impact-monitoring";
 import { Button, buttonClasses, Icon } from "@/components/ui";
 import { useAdvice, useLgu } from "@/lib/api/hooks";
@@ -225,6 +225,14 @@ function Allocation({ advice }: { advice: AdviseResponse }) {
   );
 }
 
+function PreviousWorks({ advice }: { advice: AdviseResponse }) {
+  return (
+    <Section n={4} title={IMPACT_TITLE} intro={IMPACT_INTRO}>
+      <ImpactMonitoring psgc={advice.psgc} layout="document" />
+    </Section>
+  );
+}
+
 /** Which completed contracts the build times come from: the region, the country, or the region with a national fallback. */
 function timelinessScope(advice: AdviseResponse): string | null {
   const shown = advice.interventions.flatMap((o) => (o.timeliness ? [o.timeliness] : []));
@@ -234,7 +242,7 @@ function timelinessScope(advice: AdviseResponse): string | null {
   return region ?? (national ? "the Philippines" : null);
 }
 
-/** Potential beneficiaries table at the end of section 4: who lives where each kind of measure would apply. */
+/** Potential beneficiaries table at the end of section 5: who lives where each kind of measure would apply. */
 function Beneficiaries({ advice }: { advice: AdviseResponse }) {
   const rows = beneficiaryRows(advice.beneficiaries);
   const count = (value: number | null) => (value == null ? "—" : `~${value.toLocaleString()}`);
@@ -285,7 +293,7 @@ function Interventions({ advice, hazards }: { advice: AdviseResponse; hazards: s
   const fits = [...new Set(advice.interventions.map((o) => o.fit))].filter((fit) => fit !== "fits_ldrrmf");
   const timelinessArea = timelinessScope(advice);
   return (
-    <Section n={4} title={interventionHeading(hazards)} intro={interventionsIntro(advice)}>
+    <Section n={5} title={interventionHeading(hazards)} intro={interventionsIntro(advice)}>
       {advice.interventions.length ? (
         <table className={styles.table}>
           <thead>
@@ -368,7 +376,7 @@ function NonStructural({ advice }: { advice: AdviseResponse }) {
   const groups = new Map<string, NonStructuralOption[]>();
   for (const option of advice.non_structural) groups.set(option.thematic_area, [...(groups.get(option.thematic_area) ?? []), option]);
   return (
-    <Section n={5} title="Non-structural options" intro={nonStructuralIntro(advice)} className={styles.keepTogether}>
+    <Section n={6} title="Non-structural options" intro={nonStructuralIntro(advice)} className={styles.keepTogether}>
       <div className={styles.columns}>
         {[...groups].map(([area, items]) => (
           <div key={area}>
@@ -391,7 +399,7 @@ function NonStructural({ advice }: { advice: AdviseResponse }) {
 
 function Actions({ advice }: { advice: AdviseResponse }) {
   return (
-    <Section n={6} title="Recommended actions" intro={actionsIntro(advice)}>
+    <Section n={7} title="Recommended actions" intro={actionsIntro(advice)}>
       <ol className={styles.numbered}>
         {advice.actions.map((action) => (
           <li key={action.text}>
@@ -400,14 +408,6 @@ function Actions({ advice }: { advice: AdviseResponse }) {
           </li>
         ))}
       </ol>
-    </Section>
-  );
-}
-
-function Impact({ advice }: { advice: AdviseResponse }) {
-  return (
-    <Section n={7} title="Impact monitoring" intro={IMPACT_INTRO}>
-      <ImpactMonitoring psgc={advice.psgc} layout="document" />
     </Section>
   );
 }
@@ -463,10 +463,10 @@ function Report({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: Lgu
       <RevenueBasis advice={advice} />
       <PlanChecks advice={advice} />
       <Allocation advice={advice} />
+      <PreviousWorks advice={advice} />
       <Interventions advice={advice} hazards={advice.risk_basis.hazards_used} />
       <NonStructural advice={advice} />
       <Actions advice={advice} />
-      <Impact advice={advice} />
       <Notes advice={advice} />
       <SignOff />
     </article>
