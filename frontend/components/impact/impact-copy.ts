@@ -9,12 +9,17 @@ export const IMPACT_INTRO = [
 
 export const WORKS_HEADING = "National flood-control works in the LGU (DPWH)";
 
+export const NO_MAP_NOTE =
+  "The flood map is available for Metro Manila only for now, so works in this LGU are listed without a map or flood zones.";
+
 export const STORAGE_NOTE = "What you enter stays in this browser only. Print or save the advisory as PDF to keep or share it.";
 
 export const ON_TIME_NOTE =
   "On time is the typical share of this type of work finished by its target date in the region, or nationally where the region has too few contracts; it is not this project's record.";
 
 export const MAP_SOURCES = "Sources: UP NOAH modeled 100-year flood hazard (ODbL 1.0); DPWH contracts via BetterGov.";
+
+export const STREETS_CREDIT = "Streets: OpenFreeMap © OpenMapTiles, data © OpenStreetMap contributors.";
 
 export function mapCaveat(unmapped: number): string {
   const left = unmapped

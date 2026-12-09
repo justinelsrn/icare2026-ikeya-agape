@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   adviceSources,
@@ -19,6 +19,7 @@ import { Button, buttonClasses, Icon } from "@/components/ui";
 import { useAdvice, useLgu } from "@/lib/api/hooks";
 import type { AdviseResponse, LguHeader, NonStructuralOption } from "@/lib/api/types";
 import type { PlanInputs } from "@/lib/plan";
+import { streetImagesReady } from "@/lib/use-street-image";
 
 import {
   actionText,
@@ -472,6 +473,23 @@ function Report({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: Lgu
   );
 }
 
+/** Waits for the map's streets before opening the print dialog. */
+function PrintButton() {
+  const [preparing, setPreparing] = useState(false);
+  const print = async () => {
+    setPreparing(true);
+    await streetImagesReady();
+    setPreparing(false);
+    window.print();
+  };
+  return (
+    <Button variant="primary" size="sm" onClick={print} disabled={preparing}>
+      <Icon name="print" />
+      {preparing ? "Preparing map…" : "Print / Save as PDF"}
+    </Button>
+  );
+}
+
 /** Printable advisory for one LGU and one plan (inputs from the URL). */
 export function AdvisoryReport({ psgc, inputs, generatedOn }: { psgc: string; inputs: PlanInputs; generatedOn: string }) {
   const advice = useAdvice(psgc, inputs);
@@ -483,10 +501,7 @@ export function AdvisoryReport({ psgc, inputs, generatedOn }: { psgc: string; in
           <Icon name="map" />
           Back to map
         </Link>
-        <Button variant="primary" size="sm" onClick={() => window.print()}>
-          <Icon name="print" />
-          Print / Save as PDF
-        </Button>
+        <PrintButton />
       </div>
       <div className={styles.page}>
         {advice.error ? (

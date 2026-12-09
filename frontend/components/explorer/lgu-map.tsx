@@ -12,7 +12,6 @@ import MapGL, {
   type MapRef,
 } from "react-map-gl/maplibre";
 import {
-  setWorkerUrl,
   type ExpressionSpecification,
   type FilterSpecification,
   type LngLatBoundsLike,
@@ -23,15 +22,11 @@ import { MapControls, MapTooltip } from "@/components/ui";
 import type { BoundaryCollection } from "@/lib/api/hooks";
 import type { MetricInfo, MetricValue, ProjectPointProperties, ProjectPoints } from "@/lib/api/types";
 import { formatRegionalClass } from "@/lib/format";
+import { BASEMAP_STYLE } from "@/lib/basemap";
 import { featureBounds, PHILIPPINES_LABEL_AREA } from "@/lib/geo";
 import { compactPHP, PROJECT_OTHER_COLOR, PROJECT_TYPE_COLORS, SCALE_COLORS, type ScaleClass } from "@/lib/design/tokens";
 import { classLabelsFor, fifthLabelFor, formatMetricValue, NCR_BOUNDS, PHILIPPINES_BOUNDS } from "@/lib/metrics";
 
-// MapLibre finds its worker next to its own module file, which the bundler moves; point it at the emitted asset.
-setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
-
-// Free vector basemap, no key needed. Its own attribution (OpenFreeMap, OpenMapTiles, OSM) comes with the style.
-const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 const BOUNDARY_ATTRIBUTION =
   'Boundaries: <a href="https://data.humdata.org/dataset/cod-ab-phl" target="_blank" rel="noreferrer">OCHA / HDX COD-AB</a> (CC BY)';
 

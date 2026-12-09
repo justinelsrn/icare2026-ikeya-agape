@@ -364,11 +364,13 @@ export interface AdviseResponse {
 
 export type FloodZoneName = "none" | "low" | "medium" | "high";
 
-/** Static print map of one LGU, in SVG units with north up. */
+/** Static print map of one LGU, in SVG units (Web Mercator, north up). */
 export interface ImpactMap {
   width: number;
   height: number;
   metres_per_unit: number;
+  /** West, south, east, north edges in degrees. */
+  bounds: [number, number, number, number];
   /** SVG path data. */
   boundary: string;
   /** False where NOAH has no 100-year flood map, which is not the same as no hazard. */

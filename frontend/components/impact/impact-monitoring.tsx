@@ -7,7 +7,7 @@ import { Button } from "@/components/ui";
 import { useImpactMonitoring } from "@/lib/api/hooks";
 import type { ImpactMonitoring as ImpactMonitoringData } from "@/lib/api/types";
 
-import { ON_TIME_NOTE, STORAGE_NOTE, WORKS_HEADING } from "./impact-copy";
+import { NO_MAP_NOTE, ON_TIME_NOTE, STORAGE_NOTE, WORKS_HEADING } from "./impact-copy";
 import { ImpactMap } from "./impact-map";
 import { ImpactTable } from "./impact-table";
 import styles from "./impact.module.css";
@@ -16,6 +16,7 @@ import styles from "./impact.module.css";
 type Layout = "document" | "panel";
 
 const PANEL_ROWS = 3;
+const STREET_IMAGE_SIZE: Record<Layout, number> = { document: 2200, panel: 1200 };
 
 function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
   const [showAll, setShowAll] = useState(layout === "document");
@@ -23,7 +24,16 @@ function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: L
   const unlisted = data.total_projects - data.projects.length;
   return (
     <div className={styles.root} data-layout={layout}>
-      {data.map ? <ImpactMap map={data.map} lguName={data.name.trim()} unmapped={data.unmapped_projects} /> : null}
+      {data.map ? (
+        <ImpactMap
+          map={data.map}
+          lguName={data.name.trim()}
+          unmapped={data.unmapped_projects}
+          streetImageSize={STREET_IMAGE_SIZE[layout]}
+        />
+      ) : (
+        <p className={styles.note}>{NO_MAP_NOTE}</p>
+      )}
       {data.flood_zone_residents != null ? (
         <p className={styles.residents}>
           Residents in medium/high 100-year flood zones: <strong>{data.flood_zone_residents.toLocaleString()}</strong>
