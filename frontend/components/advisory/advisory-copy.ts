@@ -97,6 +97,14 @@ export function allocationIntro(advice: AdviseResponse): string {
 
 /* ---------- 5. Structural works ---------- */
 
+/** Subject and verb for how many of the `n` options fit: "It does not fit", "None of them fit", "One of them fits". */
+function fitSubject(fits: number, n: number): string {
+  if (n === 1) return fits ? "It fits" : "It does not fit";
+  if (fits === 0) return "None of them fit";
+  if (fits === n) return "All of them fit";
+  return `${capitalize(count(fits))} of them ${fits === 1 ? "fits" : "fit"}`;
+}
+
 export function interventionsIntro(advice: AdviseResponse): string {
   const hazards = joinHazards(advice.risk_basis.hazards_used);
   const used = new Set(advice.risk_basis.hazards_used);
@@ -108,10 +116,10 @@ export function interventionsIntro(advice: AdviseResponse): string {
     `Structural works for ${hazards || "the selected hazards"} are an eligible use of the 70% fund under RA 10121 and NDRRMC-DBM-DILG JMC No. 2013-1.`,
     facts.length ? `In ${lguName(advice)}, ${joinList(facts)}, according to NOAH hazard maps.` : null,
     n
-      ? `The table lists ${count(n)} types of work with typical DPWH contract costs, build times and the number completed in peer LGUs over the last five years.`
+      ? `The table lists ${count(n)} ${n === 1 ? "type" : "types"} of work with typical DPWH contract costs, build times and the number completed in peer LGUs over the last five years.`
       : null,
     n && mitigation
-      ? `${fits === n ? "All of them" : `${capitalize(count(fits))} of them`} fit within the prevention and mitigation share of ${pesoShort(mitigation.amount)}, which is what the Fit column shows.`
+      ? `${fitSubject(fits, n)} within the prevention and mitigation share of ${pesoShort(mitigation.amount)}, which is what the Fit column shows.`
       : null,
     "See section 4 for national flood-control works already completed in the LGU.",
     "These are planning references for sizing projects, not a recommendation of any one project or contractor.",
