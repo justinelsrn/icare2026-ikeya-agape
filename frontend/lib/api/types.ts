@@ -5,7 +5,7 @@ import type { Topology } from "topojson-specification";
 
 /* ---------- common.py ---------- */
 
-/** Rule-check outcome. `check` = split needs a look, `flag` = idle funds, `info` = for review. */
+/** Rule-check outcome. `check` = split needs a look, `flag` = low use of the 70% fund, `info` = for review. */
 /** The 5% check uses below / at_floor / above; the other checks use pass / check / flag / info. */
 export type CheckStatus = "pass" | "below" | "at_floor" | "above" | "check" | "flag" | "info" | "no_data";
 

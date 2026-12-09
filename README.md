@@ -10,7 +10,7 @@
 
 | Tab | Question | What it shows |
 |---|---|---|
-| **Monitor** | Did the LGU follow the rules? | Five checks for any year from 2018 to 2025, each with its legal basis: at least 5% of regular income (RA 10121 Sec. 21; ARI per the RA 11964 IRR), a 30% Quick Response Fund (JMC 2013-1), use of the 70% fund, idle funds, and budgeting at the floor for 3 or more years. |
+| **Monitor** | Did the LGU follow the rules? | Four checks for any year from 2018 to 2025, each with its legal basis: at least 5% of regular income (RA 10121 Sec. 21; ARI per the RA 11964 IRR), a 30% Quick Response Fund (JMC 2013-1), use of the 70% fund, and budgeting at the floor for 3 or more years. |
 | **Evaluate** | What is the LGU budgeting for? | Hazard, exposure, vulnerability and risk classes (1–5), and the DPWH flood-control works completed in the LGU. |
 | **Learn** | What should next year's plan be? | Checks a draft budget, recommends the higher of the proposal and the 5% floor, and splits the 70% fund using a published rule table based on hazard and vulnerability. It lists eligible works with typical costs, build times and the number of residents they could protect, and marks the non-structural measures that the LGU's own data make a priority. |
 
@@ -84,7 +84,7 @@ Every parameter in the app comes from a public table, through one of the formula
 - **Spatial joins.** DPWH contracts are placed in an LGU by point-in-polygon on their coordinates; contracts without valid coordinates are dropped. Hazard polygons are cut by LGU boundaries, and population points are assigned to the hazard level of the polygon they fall in.
 - **Scope.** Cities and municipalities only. A province's own LDRRMF is excluded.
 
-### Monitor: compliance checks (M1–M5)
+### Monitor: compliance checks (M1–M3, M5)
 
 Each year, BLGF reports the LDRRMF appropriation $A_{i,t}$, the 70% fund $A^{70}_{i,t}$ and the QRF $A^{QRF}_{i,t}$, their expenditures $X$, and the Annual Regular Income $R_{i,t}$.
 
@@ -104,11 +104,11 @@ The ±0.5 pp tolerance (**own construction**) allows for peso rounding in report
 
 $$u_{i,t}=100\cdot\frac{X^{70}_{i,t}}{A^{70}_{i,t}},\qquad \text{flag if } u_{i,t}<50$$
 
-**M4. Idle funds** flags an LGU when $u<50$ in at least 2 of the last 3 years. It reports the unspent amount:
+The Monitor tab also reports the unspent amount, which RA 10121 Sec. 21 sends to a special trust fund that reverts to the general fund after 5 years:
 
 $$U_{i,t}=\max\left(0,\ A_{i,t}-X_{i,t}\right)$$
 
-The 50% threshold is **own construction**: when most of the fund is still unspent at year end, it is idle. RA 10121 Sec. 21 sends unexpended LDRRMF to a special trust fund that reverts to the general fund after 5 years. An exact ₱0 against a funded 70% fund is shown "for review", not flagged, because it may be a reporting gap.
+An exact ₱0 against a funded 70% fund is shown "for review", not flagged, because it may be a reporting gap. *(M4, a multi-year idle-funds check, is switched off for now.)*
 
 **M5. Budgeting at the floor** flags 3 or more straight years with $|s_{i,t}-5|\le 0.25$. Three years (**own construction**) is one full term of local elective officials (1987 Constitution Art. X Sec. 8), so a flag means the fund was set at the minimum for a whole term instead of being sized to the LDRRM plan.
 
@@ -224,7 +224,7 @@ No peso amounts are given, because there is no open cost data for these items.
   - A prior-year proxy for the estimate would mislead: it misses the realized ARI by a median 11.2% (within 10% only 46.4% of the time) and would raise the pass rate from 43.4% to 76.6%.
   
   The residual gap is timing: the budget is set on an estimate, and 73.8% of LGU-years sit within ±0.5 pp of 5%. The 5% check therefore has three statuses: below the floor (< 4.75% of ARI), at the floor (4.75–5.25%, which also makes budgeting at the legal minimum visible) and above the floor (> 5.25%); in 2025, 237 cities and municipalities are below, 1,125 at and 266 above the floor (6 have no data). Results are labeled indicators, and the Improve tab takes the Local Finance Committee's estimate when an LGU has it.
-- **Exact ₱0 spending is shown "for review".** 451 city/municipality-years (271 LGUs) report exactly ₱0 spent from a funded 70% fund, from 106 in 2018 to 26 in 2025 (Manila reports ₱0 for 2024 and 2025). An exact zero can be a reporting gap, so the use-of-fund and idle-funds checks show "For review" with that note, not "Needs attention", and the numbers stay as BLGF reports them. The benchmarks' idle-funds share still uses the reported values.
+- **Exact ₱0 spending is shown "for review".** 451 city/municipality-years (271 LGUs) report exactly ₱0 spent from a funded 70% fund, from 106 in 2018 to 26 in 2025 (Manila reports ₱0 for 2024 and 2025). An exact zero can be a reporting gap, so the use-of-fund check shows "For review" with that note, not "Needs attention", and the numbers stay as BLGF reports them.
 - **Disaster-fund share map uses fixed bands.** > 6%, 5.25–6%, 4.75–5.25% (the 5% check's "at the floor"), 4–4.75% and < 4%, the same every year. Yearly quintiles were only about 0.1 points wide because most LGUs budget close to 5%.
 - **The risk-vs-spending gap score was dropped from the app:** NCR vulnerability is constant, ordinal classes were multiplied, and peer-relative rankings of named LGUs were judged too unreliable.
 - **Pesos are nominal by design, except intervention costs (2025 prices).** The 5% floor, the 70/30 split and the use of the 70% fund compare amounts from the same year, so inflation cancels out. The revenue projection in Improve also stays nominal, because LGUs budget in current pesos and the 5% floor applies to that nominal estimate. Intervention cost ranges pool DPWH contracts awarded 2018–2025, so each contract is restated to 2025 prices: cost × index(2025) ÷ index(award year), with nominal values kept alongside. The index is PSA's Construction Materials Wholesale Price Index (CMWPI) in NCR, All Items, 2018 = 100, annual averages (2018: 100.0, 2022: 115.3, 2025: 122.1), from `backend/pipeline/reference/price_index.csv`. It measures NCR wholesale prices and is applied to contracts nationwide. Restating raised median costs by 2–9% (e.g. flood mitigation structure ₱49.0M → ₱51.0M, revetment ₱60.3M → ₱65.9M). Construction materials prices rose less than consumer prices over 2018–2025 (+22.1% vs +28.2% for the general CPI), so an earlier CPI-based restatement overstated costs by 2–5%. The per-LGU project chart in Evaluate shows nominal pesos, as contracted.

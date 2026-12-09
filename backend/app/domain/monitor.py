@@ -1,4 +1,7 @@
-"""MONITOR: compliance with RA 10121 and fund use over time (design doc §2.2, checks M1-M5)."""
+"""MONITOR: compliance with RA 10121 and fund use over time (design doc §2.2, checks M1-M5).
+
+M4 (idle funds) is kept but only served when policy.IDLE_FUNDS_CHECK_ENABLED is True.
+"""
 
 from collections.abc import Mapping
 from typing import Any
@@ -112,14 +115,12 @@ def _floor_budgeting_check(year: dict[str, Any]) -> Check:
 
 
 def build_checks(history: pd.DataFrame) -> list[Check]:
-    """Checks for the last year in `history`, plus the multi-year idle-funds check ending in that year."""
+    """Checks for the last year in `history`, plus (when enabled) the multi-year idle-funds check ending in that year."""
     if history.empty:
         return []
     latest = {k: (None if pd.isna(v) else v) for k, v in history.iloc[-1].items()}
-    return [
-        _floor_check(latest),
-        _qrf_check(latest),
-        _utilization_check(latest),
-        _idle_funds_check(history),
-        _floor_budgeting_check(latest),
-    ]
+    checks = [_floor_check(latest), _qrf_check(latest), _utilization_check(latest)]
+    if policy.IDLE_FUNDS_CHECK_ENABLED:
+        checks.append(_idle_funds_check(history))
+    checks.append(_floor_budgeting_check(latest))
+    return checks

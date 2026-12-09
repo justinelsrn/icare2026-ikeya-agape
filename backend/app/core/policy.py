@@ -22,6 +22,9 @@ from pipeline.config import (  # noqa: F401  (re-exported)
 # API-only constants
 TRUST_FUND_REVERSION_YEARS = 5
 CO_FINANCING_MULTIPLE = 5  # an intervention "needs co-financing" if its P25 cost <= 5x the mitigation budget
+# M4 "idle funds" is off for now: its 2-of-3-years / 50% rule is our own, not a legal test (RA 10121 Sec. 21 only
+# moves unexpended LDRRMF to a trust fund). Set to True to bring the check back in the API and the Monitor tab.
+IDLE_FUNDS_CHECK_ENABLED = False
 
 
 @dataclass(frozen=True)

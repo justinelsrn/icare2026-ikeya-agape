@@ -50,7 +50,7 @@ function reportedZeroSpending(year: FinanceYear) {
 }
 
 /**
- * MONITOR: figures and rule checks M1–M5 for the map's fiscal year (the latest year when the metric has none),
+ * MONITOR: figures and rule checks M1–M3 and M5 (M4 idle funds is off for now) for the map's fiscal year (the latest year when the metric has none),
  * and 2018–2025 trends against comparison medians with that year marked.
  */
 export function MonitorTab({ psgc, year }: { psgc: string; year: number | null }) {
