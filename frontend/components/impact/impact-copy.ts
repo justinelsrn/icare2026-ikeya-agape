@@ -3,7 +3,7 @@
 export const IMPACT_TITLE = "Previous flood-control works";
 
 export const IMPACT_INTRO = [
-  "This section lists completed national flood-control works in the LGU, set against the modeled 100-year flood where that map is available.",
+  "This section covers completed national flood-control works in the LGU, set against the modeled 100-year flood where that map is available.",
   "These works are funded by DPWH, not by the LDRRMF.",
   "A national test using DSWD DROMIC data found flood-control spending associated with a 14% drop in affected families, but the estimate is not significant (95% CI −34% to +11%).",
   "Nothing here measures the effect of an individual work; that needs its own assessment.",
@@ -24,8 +24,12 @@ export const FLOOD_LEVEL_MEANING: Record<number, string> = {
 export const FLOOD_LEVEL_NOTE =
   "A 100-year flood has a 1% chance of happening in any year. Shallow but fast-flowing water can be rated a level higher.";
 
-export const FLOOD_ZONE_NOTE =
-  "Flood zone is the modeled 100-year flood level at the project's location: low is up to 0.5 m deep, medium over 0.5 to 1.5 m, high over 1.5 m and none is outside the modeled flood.";
+export const CHART_NOTE =
+  "Each bar counts the works whose location falls in that level of the modeled 100-year flood, with their total contract cost. It shows where works were built, not whether they reduced flooding.";
+
+export const UNKNOWN_ZONE_NOTE = "Unknown means the location is unverified or the flood map does not reach it.";
+
+export const CHART_SOURCES = "Sources: DPWH contracts via BetterGov; UP NOAH modeled 100-year flood hazard (ODbL 1.0).";
 
 export const ON_TIME_NOTE =
   "On time is the typical share of this type of work finished by its target date in the region, or nationally where the region has too few contracts; it is not this project's record.";

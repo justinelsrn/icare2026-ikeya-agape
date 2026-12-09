@@ -396,6 +396,16 @@ export interface ImpactProject {
   flood_zone: FloodZoneName | null;
 }
 
+/** All completed works in one modeled 100-year flood zone. */
+export interface FloodZoneWorks {
+  /** Null when the location is not verified or the flood map does not reach it. */
+  zone: FloodZoneName | null;
+  count: number;
+  /** Total contract cost, pesos. */
+  cost: number;
+  types: Array<{ type: string; count: number }>;
+}
+
 /** GET /lgus/{psgc}/impact-monitoring */
 export interface ImpactMonitoring {
   psgc: string;
@@ -405,6 +415,8 @@ export interface ImpactMonitoring {
   unmapped_projects: number;
   /** The most recently completed works, newest first. */
   projects: ImpactProject[];
+  /** Every work, highest flood zone first; null where the LGU has no flood map. */
+  works_by_flood_zone: FloodZoneWorks[] | null;
   /** Metro Manila only. */
   flood_zone_residents: number | null;
   map: ImpactMap | null;

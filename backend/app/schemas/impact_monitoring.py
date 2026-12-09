@@ -42,6 +42,20 @@ class ImpactProject(BaseModel):
     flood_zone: FloodZoneName | None = Field(description="Modeled 100-year flood zone at the point; None when unknown")
 
 
+class TypeCount(BaseModel):
+    type: str
+    count: int
+
+
+class FloodZoneWorks(BaseModel):
+    """All completed works in one modeled 100-year flood zone."""
+
+    zone: FloodZoneName | None = Field(description="None when the location is not verified or the flood map does not reach it")
+    count: int
+    cost: float = Field(description="Total contract cost, pesos")
+    types: list[TypeCount]
+
+
 class ImpactMonitoringResponse(BaseModel):
     psgc: str
     name: str
@@ -49,5 +63,8 @@ class ImpactMonitoringResponse(BaseModel):
     total_projects: int
     unmapped_projects: int = Field(description="Works left off the map because their location is not verified")
     projects: list[ImpactProject] = Field(description="The most recently completed works, newest first")
+    works_by_flood_zone: list[FloodZoneWorks] | None = Field(
+        description="Every work since `first_year`, highest flood zone first; None where the LGU has no flood map"
+    )
     flood_zone_residents: int | None = Field(description="Residents in medium or high 100-year flood zones; Metro Manila only")
     map: ImpactMap | None

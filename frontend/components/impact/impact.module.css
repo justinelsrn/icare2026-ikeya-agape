@@ -112,6 +112,83 @@
   grid-template-columns: 1fr;
 }
 
+/* ---------- Chart ---------- */
+
+.keepTogether,
+.chart {
+  break-inside: avoid;
+}
+
+.chartTitle {
+  font-size: 0.95em;
+  color: var(--text-muted);
+}
+
+.chartLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.2em;
+  margin: 0.4em 0 0.7em;
+  font-size: 0.89em;
+}
+
+.bars {
+  display: grid;
+  gap: 0.55em;
+}
+
+.barRow {
+  display: grid;
+  grid-template-columns: 10em minmax(0, 1fr) 5.5em;
+  gap: 0 0.8em;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.barLabel {
+  font-weight: 700;
+}
+
+.barLabel .secondary {
+  font-weight: 400;
+}
+
+.barLabelMuted {
+  color: var(--text-faint);
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: 1.9em;
+  overflow: visible;
+  font-size: 0.89em;
+  font-weight: 700;
+}
+
+.baseline {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+/* Plan panel: the label and value sit above a full-width bar. */
+
+.root[data-layout="panel"] .barRow {
+  grid-template-columns: 1fr auto;
+  gap: 0.25em 0.8em;
+  align-items: end;
+}
+
+.root[data-layout="panel"] .bar {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.root[data-layout="panel"] .barRow .secondary {
+  display: inline;
+  margin-left: 0.5em;
+}
+
 /* ---------- Table ---------- */
 
 .table {

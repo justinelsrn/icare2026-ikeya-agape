@@ -17,6 +17,7 @@ router = APIRouter(prefix="/lgus", tags=["impact monitoring"])
 def impact_monitoring(psgc: str, repo: Annotated[LguRepository, Depends(get_repository)]) -> ImpactMonitoringResponse:
     lgu = repo.get(psgc)
     projects = repo.impact_monitoring_projects(psgc)
+    shapes = repo.impact_monitoring_map(psgc)
     typical = timeliness.lookup(repo.intervention_timeliness(), lgu.get("region"))
     return ImpactMonitoringResponse(
         psgc=psgc,
@@ -25,6 +26,7 @@ def impact_monitoring(psgc: str, repo: Annotated[LguRepository, Depends(get_repo
         total_projects=len(projects),
         unmapped_projects=int((~projects["verified"]).sum()),
         projects=im.recent_projects(projects, typical),
+        works_by_flood_zone=im.works_by_flood_zone(shapes, projects),
         flood_zone_residents=flood_zone_residents(lgu),
-        map=im.impact_map(repo.impact_monitoring_map(psgc), projects),
+        map=im.impact_map(shapes, projects),
     )

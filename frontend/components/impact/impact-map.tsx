@@ -11,7 +11,7 @@ import { HAZARD_COLORS } from "@/lib/design/tokens";
 import { useStreetImage } from "@/lib/use-street-image";
 
 import { FLOOD_LEVEL_MEANING, FLOOD_LEVEL_NOTE, MAP_SOURCES, mapCaveat, STREETS_CREDIT } from "./impact-copy";
-import { countMarkers, Marker, markerFor } from "./impact-markers";
+import { countMarkers, Marker, markerFor, MarkerSwatch } from "./impact-markers";
 import styles from "./impact.module.css";
 
 const INK = "#1b2632";
@@ -40,7 +40,7 @@ function FloodSwatch({ color }: { color: string }) {
 }
 
 function Legend({ map }: { map: ImpactMapData }) {
-  const markers = countMarkers(map.points.map((point) => point.type));
+  const markers = countMarkers(map.points.map(({ type }) => ({ type, count: 1 })));
   return (
     <div className={styles.legend}>
       <div>
@@ -69,9 +69,7 @@ function Legend({ map }: { map: ImpactMapData }) {
           <ul className={styles.markerList}>
             {markers.map(({ marker, count }) => (
               <li key={marker.label} className={styles.legendItem}>
-                <svg viewBox="-8 -8 16 16" className={styles.swatch} aria-hidden="true">
-                  <Marker marker={marker} />
-                </svg>
+                <MarkerSwatch marker={marker} className={styles.swatch} />
                 {marker.label} ({count.toLocaleString()})
               </li>
             ))}

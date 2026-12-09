@@ -11,7 +11,7 @@ from typing import Any
 import pandas as pd
 
 from app.schemas.advise import TimelinessOut
-from app.schemas.impact_monitoring import FloodShape, ImpactMap, ImpactProject, MapPoint
+from app.schemas.impact_monitoring import FloodShape, FloodZoneWorks, ImpactMap, ImpactProject, MapPoint, TypeCount
 
 FIRST_YEAR = 2018  # matches the pipeline's cfg.FIRST_YEAR
 PROJECTS_SHOWN = 15
@@ -39,6 +39,25 @@ def recent_projects(projects: pd.DataFrame, timeliness: Mapping[str, TimelinessO
             )
         )
     return rows
+
+
+def works_by_flood_zone(shapes: Mapping[str, Any] | None, projects: pd.DataFrame) -> list[FloodZoneWorks] | None:
+    """All works grouped by modeled flood zone, highest first, then those with no known zone (if any)."""
+    if shapes is None or not shapes["has_flood_map"]:
+        return None
+    groups = [(zone, projects[projects["flood_level"] == level]) for level, zone in sorted(FLOOD_ZONE_NAMES.items(), reverse=True)]
+    unknown = projects[projects["flood_level"].isna()]
+    if len(unknown):
+        groups.append((None, unknown))
+    return [
+        FloodZoneWorks(
+            zone=zone,
+            count=len(works),
+            cost=float(works["cost"].sum()),
+            types=[TypeCount(type=kind, count=int(n)) for kind, n in works["intervention_type"].value_counts().items()],
+        )
+        for zone, works in groups
+    ]
 
 
 def _mercator_y(latitude: float) -> float:

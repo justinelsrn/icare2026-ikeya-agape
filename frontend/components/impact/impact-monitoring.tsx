@@ -7,21 +7,46 @@ import { Button } from "@/components/ui";
 import { useImpactMonitoring } from "@/lib/api/hooks";
 import type { ImpactMonitoring as ImpactMonitoringData } from "@/lib/api/types";
 
-import { FLOOD_ZONE_NOTE, NO_MAP_NOTE, ON_TIME_NOTE, WORKS_HEADING } from "./impact-copy";
+import { ImpactChart } from "./impact-chart";
+import { NO_MAP_NOTE, ON_TIME_NOTE, WORKS_HEADING } from "./impact-copy";
 import { ImpactMap } from "./impact-map";
 import { ImpactTable } from "./impact-table";
 import styles from "./impact.module.css";
 
-/** document = the printed advisory (full table); panel = the narrow plan panel (one card per project). */
+/** document = the printed advisory ; panel = the narrow plan panel. */
 type Layout = "document" | "panel";
 
 const PANEL_ROWS = 3;
 const STREET_IMAGE_SIZE: Record<Layout, number> = { document: 2200, panel: 1200 };
 
-function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
+/** The latest works one by one, where there is no flood map to chart them by. */
+function WorksList({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
   const [showAll, setShowAll] = useState(layout === "document");
   const projects = showAll ? data.projects : data.projects.slice(0, PANEL_ROWS);
   const unlisted = data.total_projects - data.projects.length;
+  return (
+    <>
+      <ImpactTable projects={projects} />
+      {data.projects.length > projects.length ? (
+        <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
+          Show all {data.projects.length} works
+        </Button>
+      ) : null}
+      {showAll && unlisted > 0 ? <p>and {unlisted.toLocaleString()} more completed works not listed</p> : null}
+      <p className={styles.note}>
+        Works completed since {data.first_year}, most recent first. {ON_TIME_NOTE}
+      </p>
+    </>
+  );
+}
+
+function Works({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
+  if (!data.projects.length) return <p>No completed DPWH flood-control works since {data.first_year} are recorded for this LGU.</p>;
+  if (data.works_by_flood_zone) return <ImpactChart zones={data.works_by_flood_zone} firstYear={data.first_year} />;
+  return <WorksList data={data} layout={layout} />;
+}
+
+function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
   return (
     <div className={styles.root} data-layout={layout}>
       {data.map ? (
@@ -40,29 +65,15 @@ function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: L
         </p>
       ) : null}
 
-      <h3 className={styles.heading}>{WORKS_HEADING}</h3>
-      {data.projects.length ? (
-        <>
-          <ImpactTable projects={projects} />
-          {data.projects.length > projects.length ? (
-            <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
-              Show all {data.projects.length} works
-            </Button>
-          ) : null}
-          {showAll && unlisted > 0 ? <p>and {unlisted.toLocaleString()} more completed works not listed</p> : null}
-          <p className={styles.note}>
-            Works completed since {data.first_year}, most recent first. {data.map?.has_flood_map ? `${FLOOD_ZONE_NOTE} ` : null}
-            {ON_TIME_NOTE}
-          </p>
-        </>
-      ) : (
-        <p>No completed DPWH flood-control works since {data.first_year} are recorded for this LGU.</p>
-      )}
+      <div className={data.works_by_flood_zone ? styles.keepTogether : undefined}>
+        <h3 className={styles.heading}>{WORKS_HEADING}</h3>
+        <Works data={data} layout={layout} />
+      </div>
     </div>
   );
 }
 
-/** Completed DPWH flood-control works, listed and on the LGU's flood map. */
+/** Completed DPWH flood-control works on the LGU's flood map and charted by flood level; a list where there is no map. */
 export function ImpactMonitoring({ psgc, layout }: { psgc: string; layout: Layout }) {
   const { data, error } = useImpactMonitoring(psgc);
   if (error) return <ApiErrorState error={error} title="Could not load the flood-control works" />;
