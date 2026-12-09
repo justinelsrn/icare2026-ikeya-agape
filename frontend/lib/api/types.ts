@@ -360,6 +360,54 @@ export interface AdviseResponse {
   notes: string[];
 }
 
+/* ---------- impact_monitoring.py ---------- */
+
+export type FloodZoneName = "none" | "low" | "medium" | "high";
+
+/** Static print map of one LGU, in SVG units with north up. */
+export interface ImpactMap {
+  width: number;
+  height: number;
+  metres_per_unit: number;
+  /** SVG path data. */
+  boundary: string;
+  /** False where NOAH has no 100-year flood map, which is not the same as no hazard. */
+  has_flood_map: boolean;
+  /** Low to high; each level covers the ones above it, so draw them in order. */
+  flood: Array<{ level: number; label: string; path: string }>;
+  points: Array<{ x: number; y: number; type: string }>;
+}
+
+export interface ImpactProject {
+  contract_id: string;
+  type: string;
+  program_year: number | null;
+  cost: number | null;
+  /** YYYY-MM-DD */
+  completed: string;
+  /** Typical on-time share for this type of work in `on_time_area`, not this contract's. */
+  on_time_pct: number | null;
+  on_time_area: string | null;
+  /** False when the coordinates are missing or fall outside the LGU. */
+  location_verified: boolean;
+  /** Modeled 100-year flood zone at the point; null when unknown. */
+  flood_zone: FloodZoneName | null;
+}
+
+/** GET /lgus/{psgc}/impact-monitoring */
+export interface ImpactMonitoring {
+  psgc: string;
+  name: string;
+  first_year: number;
+  total_projects: number;
+  unmapped_projects: number;
+  /** The most recently completed works, newest first. */
+  projects: ImpactProject[];
+  /** Metro Manila only. */
+  flood_zone_residents: number | null;
+  map: ImpactMap | null;
+}
+
 /** GET /policy: legal shares and DSS thresholds (backend app/core/policy.py). */
 export interface Policy {
   ldrrmf_floor_pct: number;

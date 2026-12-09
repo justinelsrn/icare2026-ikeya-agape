@@ -1,5 +1,5 @@
-/* Opening paragraphs for the eight sections of the printed advisory. Each one is three to five plain
-   sentences built only from values POST /advise returns; amounts use the one-decimal ₱M/₱B prose format.
+/* Opening paragraphs for the numbered sections of the printed advisory. Each one is three to five plain
+   sentences built only from values POST /advise returns (section 7's is in components/impact); amounts use the one-decimal ₱M/₱B prose format.
    The wording stays systemic: it describes the plan and the rules, never the people or offices behind it. */
 
 import type { AdviseResponse, Check } from "@/lib/api/types";
@@ -150,7 +150,7 @@ export function actionsIntro(advice: AdviseResponse): string {
   ].join(" ");
 }
 
-/* ---------- 7. Notes ---------- */
+/* ---------- 8. Notes ---------- */
 
 export const NOTES_INTRO = [
   "This section records the limits of the analysis and the public data behind it.",
@@ -159,7 +159,7 @@ export const NOTES_INTRO = [
   "Where a local figure is available, such as the Local Finance Committee's revenue estimate, use it in place of the figure shown here.",
 ].join(" ");
 
-/* ---------- 8. Sign-off ---------- */
+/* ---------- 9. Sign-off ---------- */
 
 export const SIGNOFF_INTRO = [
   "The LDRRMO prepares the LDRRMF plan and the Budget Officer reviews it against the figures in this advisory.",

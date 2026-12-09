@@ -5,6 +5,7 @@ import type {
   BoundariesTopology,
   EvaluateResponse,
   HealthResponse,
+  ImpactMonitoring,
   LguHeader,
   LguSummary,
   MapMetricResponse,
@@ -70,6 +71,8 @@ export const api = {
   monitor: (psgc: string, year?: number | null, init?: RequestInit) =>
     request<MonitorResponse>(`/lgus/${encode(psgc)}/monitor`, { ...init, query: { year } }),
   evaluate: (psgc: string, init?: RequestInit) => request<EvaluateResponse>(`/lgus/${encode(psgc)}/evaluate`, init),
+  impactMonitoring: (psgc: string, init?: RequestInit) =>
+    request<ImpactMonitoring>(`/lgus/${encode(psgc)}/impact-monitoring`, init),
 
   /* Map */
   mapMetrics: (init?: RequestInit) => request<MetricInfo[]>("/map/metrics", init),

@@ -113,7 +113,7 @@ export function actionText(action: Action, checks: Check[]): string {
   return action.text;
 }
 
-/** Section 7 notes: the API's notes, with those stated in full elsewhere in the document cross-referenced. */
+/** Section 8 notes: the API's notes, with those stated in full elsewhere in the document cross-referenced. */
 export function noteLines(advice: Pick<AdviseResponse, "notes">): string[] {
   const notes = advice.notes.map((note) => {
     // Section 1 says how the projection is made and to use the LFC estimate; the note keeps the definition.

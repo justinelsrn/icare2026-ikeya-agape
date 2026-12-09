@@ -61,6 +61,11 @@ export function useEvaluate(psgc: string | null) {
   return useSWR(psgc ? ["lgu/evaluate", psgc] : null, () => api.evaluate(psgc!), STATIC);
 }
 
+/** Completed DPWH flood-control works and the LGU's flood map, for the impact monitoring section. */
+export function useImpactMonitoring(psgc: string | null) {
+  return useSWR(psgc ? ["lgu/impact-monitoring", psgc] : null, () => api.impactMonitoring(psgc!), STATIC);
+}
+
 /** Legal shares and thresholds (5% floor, 30% QRF, ...), fetched once per session. */
 export function usePolicy() {
   return useSWRImmutable("policy", () => api.policy());

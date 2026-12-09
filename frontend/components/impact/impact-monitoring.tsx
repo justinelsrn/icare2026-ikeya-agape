@@ -1,0 +1,59 @@
+"use client";
+
+import { useState } from "react";
+
+import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
+import { Button } from "@/components/ui";
+import { useImpactMonitoring } from "@/lib/api/hooks";
+import type { ImpactMonitoring as ImpactMonitoringData } from "@/lib/api/types";
+
+import { ON_TIME_NOTE, STORAGE_NOTE, WORKS_HEADING } from "./impact-copy";
+import { ImpactMap } from "./impact-map";
+import { ImpactTable } from "./impact-table";
+import styles from "./impact.module.css";
+
+/** document = the printed advisory (full table); panel = the narrow plan panel (one card per project). */
+type Layout = "document" | "panel";
+
+const PANEL_ROWS = 3;
+
+function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
+  const [showAll, setShowAll] = useState(layout === "document");
+  const projects = showAll ? data.projects : data.projects.slice(0, PANEL_ROWS);
+  const unlisted = data.total_projects - data.projects.length;
+  return (
+    <div className={styles.root} data-layout={layout}>
+      {data.map ? <ImpactMap map={data.map} lguName={data.name.trim()} unmapped={data.unmapped_projects} /> : null}
+      {data.flood_zone_residents != null ? (
+        <p className={styles.residents}>
+          Residents in medium/high 100-year flood zones: <strong>{data.flood_zone_residents.toLocaleString()}</strong>
+        </p>
+      ) : null}
+
+      <h3 className={styles.heading}>{WORKS_HEADING}</h3>
+      {data.projects.length ? (
+        <>
+          <ImpactTable psgc={data.psgc} projects={projects} />
+          {data.projects.length > projects.length ? (
+            <Button variant="ghost" size="sm" onClick={() => setShowAll(true)}>
+              Show all {data.projects.length} works
+            </Button>
+          ) : null}
+          {showAll && unlisted > 0 ? <p>and {unlisted.toLocaleString()} more completed works not listed</p> : null}
+          <p className={styles.note}>
+            Works completed since {data.first_year}, most recent first. {ON_TIME_NOTE} {STORAGE_NOTE}
+          </p>
+        </>
+      ) : (
+        <p>No completed DPWH flood-control works since {data.first_year} are recorded for this LGU.</p>
+      )}
+    </div>
+  );
+}
+
+/** Completed DPWH flood-control works on the LGU's flood map, with columns for planners to record impact. */
+export function ImpactMonitoring({ psgc, layout }: { psgc: string; layout: Layout }) {
+  const { data, error } = useImpactMonitoring(psgc);
+  if (error) return <ApiErrorState error={error} title="Could not load the flood-control works" />;
+  return data ? <ImpactContent key={psgc} data={data} layout={layout} /> : <SectionSkeleton lines={3} />;
+}

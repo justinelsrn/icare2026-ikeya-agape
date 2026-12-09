@@ -21,6 +21,8 @@ import {
   timelinessBasis,
   timelinessText,
 } from "@/components/advice/advice-parts";
+import { IMPACT_INTRO } from "@/components/impact/impact-copy";
+import { ImpactMonitoring } from "@/components/impact/impact-monitoring";
 import { Button, InterventionCard, SourceCaption, StatTile } from "@/components/ui";
 import { useAdvice, usePolicy, useRevenueProjection } from "@/lib/api/hooks";
 import type { AdviseResponse } from "@/lib/api/types";
@@ -122,6 +124,10 @@ function PlanResults({ advice }: { advice: AdviseResponse }) {
 
       <PanelSection title="Next steps">
         <ActionList actions={advice.actions} />
+      </PanelSection>
+
+      <PanelSection title="Impact monitoring" description={IMPACT_INTRO}>
+        <ImpactMonitoring psgc={advice.psgc} layout="panel" />
       </PanelSection>
 
       <PanelNotes notes={[...advice.notes, ...KEY_LIMITATIONS]} />

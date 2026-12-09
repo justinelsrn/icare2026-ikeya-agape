@@ -13,6 +13,8 @@ import {
   TIMELINESS_NOTE,
 } from "@/components/advice/advice-parts";
 import { ApiErrorState, SectionSkeleton } from "@/components/explorer/api-state";
+import { IMPACT_INTRO } from "@/components/impact/impact-copy";
+import { ImpactMonitoring } from "@/components/impact/impact-monitoring";
 import { Button, buttonClasses, Icon } from "@/components/ui";
 import { useAdvice, useLgu } from "@/lib/api/hooks";
 import type { AdviseResponse, LguHeader, NonStructuralOption } from "@/lib/api/types";
@@ -401,10 +403,18 @@ function Actions({ advice }: { advice: AdviseResponse }) {
   );
 }
 
+function Impact({ advice }: { advice: AdviseResponse }) {
+  return (
+    <Section n={7} title="Impact monitoring" intro={IMPACT_INTRO}>
+      <ImpactMonitoring psgc={advice.psgc} layout="document" />
+    </Section>
+  );
+}
+
 function Notes({ advice }: { advice: AdviseResponse }) {
   const sources = adviceSources(advice);
   return (
-    <Section n={7} title="Notes, sources and limitations" intro={NOTES_INTRO}>
+    <Section n={8} title="Notes, sources and limitations" intro={NOTES_INTRO}>
       <ol className={styles.notes}>
         {noteLines(advice).map((note) => (
           <li key={note}>{note}</li>
@@ -426,7 +436,7 @@ function Notes({ advice }: { advice: AdviseResponse }) {
 
 function SignOff() {
   return (
-    <Section n={8} title="Sign-off" intro={SIGNOFF_INTRO} className={styles.keepTogether}>
+    <Section n={9} title="Sign-off" intro={SIGNOFF_INTRO} className={styles.keepTogether}>
       <div className={styles.signoff}>
         {["Prepared by (LDRRMO)", "Reviewed by (Budget Officer)"].map((role) => (
           <div key={role}>
@@ -455,6 +465,7 @@ function Report({ advice, lgu, generatedOn }: { advice: AdviseResponse; lgu: Lgu
       <Interventions advice={advice} hazards={advice.risk_basis.hazards_used} />
       <NonStructural advice={advice} />
       <Actions advice={advice} />
+      <Impact advice={advice} />
       <Notes advice={advice} />
       <SignOff />
     </article>
