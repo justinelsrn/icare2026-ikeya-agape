@@ -5,7 +5,7 @@ import { formatPHP, MISSING } from "@/lib/format";
 
 import styles from "./impact.module.css";
 
-const FLOOD_ZONE_LABELS: Record<FloodZoneName, string> = { none: "None", low: "Low", medium: "Medium", high: "High" };
+export const FLOOD_ZONE_LABELS: Record<FloodZoneName, string> = { none: "None", low: "Low", medium: "Medium", high: "High" };
 
 const LABELS = {
   year: "Program year",
@@ -15,7 +15,7 @@ const LABELS = {
 } as const;
 
 // Dates are plain YYYY-MM-DD, so they are read and written as UTC to keep the day.
-const dateFormat = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "UTC" });
+export const dateFormat = new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeZone: "UTC" });
 
 /** A table cell; its label is only shown in the compact (card) layout, where the header row is hidden. */
 function Cell({ label, children }: { label: string; children: ReactNode }) {

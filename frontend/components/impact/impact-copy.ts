@@ -31,6 +31,8 @@ export const UNKNOWN_ZONE_NOTE = "Unknown means the location is unverified or th
 
 export const CHART_SOURCES = "Sources: DPWH contracts via BetterGov; UP NOAH modeled 100-year flood hazard (ODbL 1.0).";
 
+export const LATEST_WORKS_HEADING = "Latest completed works";
+
 export const ON_TIME_NOTE =
   "On time is the typical share of this type of work finished by its target date in the region, or nationally where the region has too few contracts; it is not this project's record.";
 

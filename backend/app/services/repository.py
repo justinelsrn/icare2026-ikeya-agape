@@ -115,6 +115,11 @@ class LguRepository:
         maps = self.store.indexed("impact_monitoring_maps", "psgc")
         return row_to_dict(maps.loc[psgc]) if psgc in maps.index else None
 
+    def flood_map(self, psgc: str) -> dict[str, Any] | None:
+        """Boundary and flood zones as GeoJSON strings; None outside Metro Manila."""
+        maps = self.store.indexed("impact_monitoring_flood_maps", "psgc")
+        return row_to_dict(maps.loc[psgc]) if psgc in maps.index else None
+
     @property
     def finance_years(self) -> list[int]:
         return sorted(int(y) for y in self.finance["fiscal_year"].unique())

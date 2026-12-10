@@ -84,6 +84,41 @@ export function YearSlider({
   );
 }
 
+/** The same slider with two thumbs, for a from-to range. */
+export function YearRangeSlider({
+  value,
+  min,
+  max,
+  onChange,
+  label,
+}: {
+  value: [from: number, to: number];
+  min: number;
+  max: number;
+  onChange: (years: [from: number, to: number]) => void;
+  label: string;
+}) {
+  const [from, to] = value;
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <span className="text-2xs font-semibold uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="num text-sm font-semibold text-text" aria-live="polite">
+          {from === to ? from : `${from}–${to}`}
+        </span>
+      </div>
+      <Slider
+        value={value}
+        min={min}
+        max={max}
+        step={1}
+        onValueChange={([start, end]) => onChange([start, end])}
+        thumbLabels={[`${label}: from`, `${label}: to`]}
+      />
+    </div>
+  );
+}
+
 /* ---------- Info tooltip: short definition next to a metric label ----------
    Put one <TooltipProvider> near the app root; this also works without it (wraps its own). */
 export function InfoTooltip({ label, children }: { label: string; children: ReactNode }) {

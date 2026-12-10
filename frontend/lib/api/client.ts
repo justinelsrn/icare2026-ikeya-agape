@@ -6,6 +6,7 @@ import type {
   EvaluateResponse,
   HealthResponse,
   ImpactMonitoring,
+  LguFloodMap,
   LguHeader,
   LguSummary,
   MapMetricResponse,
@@ -73,6 +74,7 @@ export const api = {
   evaluate: (psgc: string, init?: RequestInit) => request<EvaluateResponse>(`/lgus/${encode(psgc)}/evaluate`, init),
   impactMonitoring: (psgc: string, init?: RequestInit) =>
     request<ImpactMonitoring>(`/lgus/${encode(psgc)}/impact-monitoring`, init),
+  floodMap: (psgc: string, init?: RequestInit) => request<LguFloodMap>(`/lgus/${encode(psgc)}/flood-map`, init),
 
   /* Map */
   mapMetrics: (init?: RequestInit) => request<MetricInfo[]>("/map/metrics", init),

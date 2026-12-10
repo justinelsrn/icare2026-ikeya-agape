@@ -2,12 +2,12 @@
    can be told apart by colour-blind readers and in greyscale. Blues are left to the flood zones. The chart uses
    the same colours. */
 
-type MarkerStyle = { label: string; color: string; shape: string; ink?: string; order: number };
+export type MarkerStyle = { label: string; color: string; shape: string; ink?: string; order: number };
 
 const OTHER_TYPE = "Other flood works";
 
 // From the most common type in Metro Manila to the rarest.
-const MARKERS: MarkerStyle[] = [
+export const MARKERS: MarkerStyle[] = [
   { label: "Flood mitigation structure", color: "#d95f02", shape: "M-5.5 0a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0z" }, // circle
   { label: "Drainage (new)", color: "#7b3fb0", shape: "M0-7 7 5.5H-7z" }, // triangle
   { label: "Drainage rehab/repair", color: "#e6a700", ink: "#1b2632", shape: "M0 7 7-5.5H-7z" }, // inverted triangle

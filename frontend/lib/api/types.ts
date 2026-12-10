@@ -1,6 +1,6 @@
 /** Response shapes mirrored from backend/app/schemas. Keep the two in sync when an endpoint changes. */
 
-import type { FeatureCollection, Point } from "geojson";
+import type { FeatureCollection, MultiPolygon, Point, Polygon } from "geojson";
 import type { Topology } from "topojson-specification";
 
 /* ---------- common.py ---------- */
@@ -420,6 +420,31 @@ export interface ImpactMonitoring {
   /** Metro Manila only. */
   flood_zone_residents: number | null;
   map: ImpactMap | null;
+}
+
+/** A completed work at a verified location. */
+export interface MappedWork {
+  contract_id: string;
+  type: string;
+  program_year: number | null;
+  cost: number | null;
+  /** YYYY-MM-DD */
+  completed: string;
+  flood_zone: FloodZoneName | null;
+  longitude: number;
+  latitude: number;
+}
+
+/** GET /lgus/{psgc}/flood-map: the interactive LGU map; Metro Manila only. */
+export interface LguFloodMap {
+  psgc: string;
+  name: string;
+  first_year: number;
+  unmapped_projects: number;
+  boundary: Polygon | MultiPolygon;
+  /** 1 low, 2 medium, 3 high; levels do not overlap. */
+  flood: { level: number; geometry: MultiPolygon }[];
+  works: MappedWork[];
 }
 
 /** GET /policy: legal shares and DSS thresholds (backend app/core/policy.py). */

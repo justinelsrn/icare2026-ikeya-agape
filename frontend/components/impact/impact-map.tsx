@@ -39,6 +39,22 @@ function FloodSwatch({ color }: { color: string }) {
   );
 }
 
+/** The modeled flood levels with what each one means. */
+export function FloodLevelList({ levels }: { levels: { level: number; label: string }[] }) {
+  return (
+    <ul>
+      {levels.map(({ level, label }) => (
+        <li key={level} className={styles.legendItem}>
+          <FloodSwatch color={HAZARD_COLORS.flood[level - 1]} />
+          <span>
+            <strong>{label}</strong>: {FLOOD_LEVEL_MEANING[level]}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Legend({ map }: { map: ImpactMapData }) {
   const markers = countMarkers(map.points.map(({ type }) => ({ type, count: 1 })));
   return (
@@ -47,16 +63,7 @@ function Legend({ map }: { map: ImpactMapData }) {
         <p className={styles.legendTitle}>Modeled 100-year flood</p>
         {map.has_flood_map ? (
           <>
-            <ul>
-              {map.flood.map((zone) => (
-                <li key={zone.level} className={styles.legendItem}>
-                  <FloodSwatch color={HAZARD_COLORS.flood[zone.level - 1]} />
-                  <span>
-                    <strong>{zone.label}</strong>: {FLOOD_LEVEL_MEANING[zone.level]}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <FloodLevelList levels={map.flood} />
             <p className={styles.legendNote}>{FLOOD_LEVEL_NOTE}</p>
           </>
         ) : (

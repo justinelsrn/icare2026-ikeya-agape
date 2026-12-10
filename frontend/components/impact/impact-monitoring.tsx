@@ -8,7 +8,7 @@ import { useImpactMonitoring } from "@/lib/api/hooks";
 import type { ImpactMonitoring as ImpactMonitoringData } from "@/lib/api/types";
 
 import { ImpactChart } from "./impact-chart";
-import { NO_MAP_NOTE, ON_TIME_NOTE, WORKS_HEADING } from "./impact-copy";
+import { LATEST_WORKS_HEADING, NO_MAP_NOTE, ON_TIME_NOTE, WORKS_HEADING } from "./impact-copy";
 import { ImpactMap } from "./impact-map";
 import { ImpactTable } from "./impact-table";
 import styles from "./impact.module.css";
@@ -19,7 +19,7 @@ type Layout = "document" | "panel";
 const PANEL_ROWS = 3;
 const STREET_IMAGE_SIZE: Record<Layout, number> = { document: 2200, panel: 1200 };
 
-/** The latest works one by one, where there is no flood map to chart them by. */
+/** The latest works one by one. */
 function WorksList({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
   const [showAll, setShowAll] = useState(layout === "document");
   const projects = showAll ? data.projects : data.projects.slice(0, PANEL_ROWS);
@@ -46,7 +46,7 @@ function Works({ data, layout }: { data: ImpactMonitoringData; layout: Layout })
   return <WorksList data={data} layout={layout} />;
 }
 
-function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: Layout }) {
+function ImpactContent({ data, layout, withList }: { data: ImpactMonitoringData; layout: Layout; withList: boolean }) {
   return (
     <div className={styles.root} data-layout={layout}>
       {data.map ? (
@@ -69,13 +69,28 @@ function ImpactContent({ data, layout }: { data: ImpactMonitoringData; layout: L
         <h3 className={styles.heading}>{WORKS_HEADING}</h3>
         <Works data={data} layout={layout} />
       </div>
+      {withList && data.works_by_flood_zone && data.projects.length ? (
+        <>
+          <h3 className={styles.heading}>{LATEST_WORKS_HEADING}</h3>
+          <WorksList data={data} layout={layout} />
+        </>
+      ) : null}
     </div>
   );
 }
 
 /** Completed DPWH flood-control works on the LGU's flood map and charted by flood level; a list where there is no map. */
-export function ImpactMonitoring({ psgc, layout }: { psgc: string; layout: Layout }) {
+export function ImpactMonitoring({
+  psgc,
+  layout,
+  withList = false,
+}: {
+  psgc: string;
+  layout: Layout;
+  /** List the latest works under the chart as well. */
+  withList?: boolean;
+}) {
   const { data, error } = useImpactMonitoring(psgc);
   if (error) return <ApiErrorState error={error} title="Could not load the flood-control works" />;
-  return data ? <ImpactContent key={psgc} data={data} layout={layout} /> : <SectionSkeleton lines={3} />;
+  return data ? <ImpactContent key={psgc} data={data} layout={layout} withList={withList} /> : <SectionSkeleton lines={3} />;
 }

@@ -4,6 +4,7 @@ Location and contract facts only. Nothing here implies that a work helped, and n
 returned (ethics rule: structural findings only).
 """
 
+import json
 import math
 from collections.abc import Mapping
 from typing import Any
@@ -11,13 +12,34 @@ from typing import Any
 import pandas as pd
 
 from app.schemas.advise import TimelinessOut
-from app.schemas.impact_monitoring import FloodShape, FloodZoneWorks, ImpactMap, ImpactProject, MapPoint, TypeCount
+from app.schemas.impact_monitoring import (
+    FloodShape,
+    FloodZoneShape,
+    FloodZoneWorks,
+    ImpactMap,
+    ImpactProject,
+    MapPoint,
+    MappedWork,
+    TypeCount,
+)
 
 FIRST_YEAR = 2018  # matches the pipeline's cfg.FIRST_YEAR
 PROJECTS_SHOWN = 15
 
 FLOOD_LABELS = {1: "Low", 2: "Medium", 3: "High"}
 FLOOD_ZONE_NAMES = {0: "none", 1: "low", 2: "medium", 3: "high"}
+
+
+def _contract_facts(r: Any) -> dict[str, Any]:
+    """The fields every listing of a work shows."""
+    return {
+        "contract_id": r.contract_id,
+        "type": r.intervention_type,
+        "program_year": None if pd.isna(r.program_year) else int(r.program_year),
+        "cost": None if pd.isna(r.cost) else float(r.cost),
+        "completed": r.completed,
+        "flood_zone": None if pd.isna(r.flood_level) else FLOOD_ZONE_NAMES[int(r.flood_level)],
+    }
 
 
 def recent_projects(projects: pd.DataFrame, timeliness: Mapping[str, TimelinessOut]) -> list[ImpactProject]:
@@ -27,15 +49,10 @@ def recent_projects(projects: pd.DataFrame, timeliness: Mapping[str, TimelinessO
         typical = timeliness.get(r.intervention_type)
         rows.append(
             ImpactProject(
-                contract_id=r.contract_id,
-                type=r.intervention_type,
-                program_year=None if pd.isna(r.program_year) else int(r.program_year),
-                cost=None if pd.isna(r.cost) else float(r.cost),
-                completed=r.completed,
+                **_contract_facts(r),
                 on_time_pct=typical.on_time_pct if typical else None,
                 on_time_area=typical.area if typical else None,
                 location_verified=bool(r.verified),
-                flood_zone=None if pd.isna(r.flood_level) else FLOOD_ZONE_NAMES[int(r.flood_level)],
             )
         )
     return rows
@@ -94,3 +111,15 @@ def impact_map(shapes: Mapping[str, Any] | None, projects: pd.DataFrame) -> Impa
             for r in projects[projects["verified"]].itertuples(index=False)
         ],
     )
+
+
+def mapped_works(projects: pd.DataFrame) -> list[MappedWork]:
+    """Every work with a verified location."""
+    return [
+        MappedWork(**_contract_facts(r), longitude=r.longitude, latitude=r.latitude)
+        for r in projects[projects["verified"]].itertuples(index=False)
+    ]
+
+
+def flood_zones(shapes: Mapping[str, Any]) -> list[FloodZoneShape]:
+    return [FloodZoneShape(level=level, geometry=json.loads(shapes[f"flood_{level}"])) for level in FLOOD_LABELS]

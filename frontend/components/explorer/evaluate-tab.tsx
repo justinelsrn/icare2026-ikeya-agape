@@ -1,9 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
+import { ImpactMonitoring } from "@/components/impact/impact-monitoring";
 import {
+  buttonClasses,
   EmptyState,
+  Icon,
   IndicatorTable,
   ScoreBadge,
   SourceCaption,
@@ -11,6 +15,7 @@ import {
   YearBarChart,
   type IndicatorRow,
 } from "@/components/ui";
+import { IMPACT_TITLE } from "@/components/impact/impact-copy";
 import { useEvaluate } from "@/lib/api/hooks";
 import type { EvaluateResponse, ScoreItem } from "@/lib/api/types";
 import { formatPHP, formatRegionalClass, formatWithUnit, MISSING } from "@/lib/format";
@@ -105,6 +110,19 @@ function VulnerabilityView({ data }: { data: EvaluateResponse }) {
   );
 }
 
+/** Metro Manila only: where the works are on the flood map, and the way to the interactive map. */
+function FloodMapSection({ psgc }: { psgc: string }) {
+  return (
+    <PanelSection title={IMPACT_TITLE} description="Completed DPWH works against the modeled 100-year flood.">
+      <Link href={`/lgu/${psgc}/map`} className={`${buttonClasses({ variant: "primary", size: "sm" })} mb-3`}>
+        <Icon name="map" />
+        View map
+      </Link>
+      <ImpactMonitoring psgc={psgc} layout="panel" withList />
+    </PanelSection>
+  );
+}
+
 function ProjectsSection({ data }: { data: EvaluateResponse }) {
   const projects = data.projects_by_year;
   return (
@@ -141,7 +159,12 @@ export function EvaluateTab({ psgc }: { psgc: string }) {
           {view === "hazard" && <HazardView data={data} />}
           {view === "exposure" && <ExposureView data={data} />}
           {view === "vulnerability" && <VulnerabilityView data={data} />}
-          {view === "projects" && <ProjectsSection data={data} />}
+          {view === "projects" && (
+            <>
+              {data.risk_assessed ? <FloodMapSection psgc={psgc} /> : null}
+              <ProjectsSection data={data} />
+            </>
+          )}
           {view !== "projects" && <PanelNotes notes={data.notes} />}
           <SourceCaption sources={data.sources.map(toSourceCaption)} />
         </>

@@ -66,6 +66,11 @@ export function useImpactMonitoring(psgc: string | null) {
   return useSWR(psgc ? ["lgu/impact-monitoring", psgc] : null, () => api.impactMonitoring(psgc!), STATIC);
 }
 
+/** Flood zones and located works for the interactive LGU map (Metro Manila only). */
+export function useFloodMap(psgc: string) {
+  return useSWR(["lgu/flood-map", psgc], () => api.floodMap(psgc), { ...STATIC, shouldRetryOnError: false });
+}
+
 /** Legal shares and thresholds (5% floor, 30% QRF, ...), fetched once per session. */
 export function usePolicy() {
   return useSWRImmutable("policy", () => api.policy());

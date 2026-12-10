@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -68,3 +68,33 @@ class ImpactMonitoringResponse(BaseModel):
     )
     flood_zone_residents: int | None = Field(description="Residents in medium or high 100-year flood zones; Metro Manila only")
     map: ImpactMap | None
+
+
+class FloodZoneShape(BaseModel):
+    level: int = Field(description="1 low, 2 medium, 3 high; levels do not overlap")
+    geometry: dict[str, Any] = Field(description="GeoJSON MultiPolygon, cut to the LGU boundary")
+
+
+class MappedWork(BaseModel):
+    """One completed work at a verified location."""
+
+    contract_id: str
+    type: str
+    program_year: int | None
+    cost: float | None
+    completed: str = Field(description="Completion date, YYYY-MM-DD")
+    flood_zone: FloodZoneName | None = Field(description="Modeled 100-year flood zone at the point; None when unknown")
+    longitude: float
+    latitude: float
+
+
+class LguFloodMapResponse(BaseModel):
+    """What the interactive LGU map shows. No contractor names (ethics rule: structural findings only)."""
+
+    psgc: str
+    name: str
+    first_year: int = Field(description="Works completed from this year onward are included")
+    unmapped_projects: int = Field(description="Works left off the map because their location is not verified")
+    boundary: dict[str, Any] = Field(description="GeoJSON geometry of the LGU")
+    flood: list[FloodZoneShape]
+    works: list[MappedWork]
