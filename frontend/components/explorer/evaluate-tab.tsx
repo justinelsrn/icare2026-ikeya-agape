@@ -141,8 +141,8 @@ function ProjectsSection({ data }: { data: EvaluateResponse }) {
 }
 
 /** EVALUATE: hazard, exposure, vulnerability, and this LGU's completed DPWH flood-control projects. */
-export function EvaluateTab({ psgc }: { psgc: string }) {
-  const [chosenView, setView] = useState<EvaluateView | null>(null);
+export function EvaluateTab({ psgc, openProjects }: { psgc: string; openProjects: boolean }) {
+  const [chosenView, setView] = useState<EvaluateView | null>(openProjects ? "projects" : null);
   const { data, error, isLoading } = useEvaluate(psgc);
   // Until a sub-tab is picked, open where there is data: Hazard for the NCR pilot, Vulnerability elsewhere.
   const view = chosenView ?? (data && !data.risk_assessed ? "vulnerability" : "hazard");

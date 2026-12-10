@@ -90,8 +90,8 @@ export function FloodMapView({ psgc }: { psgc: string }) {
         </div>
       ) : null}
       <header className="glass absolute left-4 top-4 z-10 w-80 max-w-[calc(100vw-5.5rem)] rounded-[var(--radius-lg)] px-3.5 py-2.5">
-        <Link href={`/?lgu=${psgc}`} className="text-xs text-text-muted underline decoration-dotted hover:text-text">
-          Back to main map
+        <Link href={`/?lgu=${psgc}&view=projects`} className="text-xs text-text-muted underline decoration-dotted hover:text-text">
+          Back to Projects
         </Link>
         <h1 className="truncate text-base font-semibold text-text">{data?.name.trim() ?? "LGU flood map"}</h1>
       </header>

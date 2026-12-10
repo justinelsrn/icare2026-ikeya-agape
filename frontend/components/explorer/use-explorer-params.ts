@@ -3,13 +3,15 @@
 import { useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 
-/** Map state that lives in the URL (?lgu=&metric=&year=&projects=) so any view can be shared as a link. */
+/** Map state that lives in the URL (?lgu=&metric=&year=&projects=&view=) so any view can be shared as a link. */
 export type ExplorerParams = {
   lgu: string | null;
   metric: string | null;
   year: number | null;
   /** Flood-control project layer on (?projects=1). */
   projects: boolean;
+  /** Open the LGU panel on Evaluate > Projects (?view=projects), the way back from the LGU map. */
+  projectsTab: boolean;
 };
 
 const PSGC_PATTERN = /^\d{10}$/;
@@ -32,9 +34,10 @@ export function useExplorerParams() {
     metric: searchParams.get("metric"),
     year: parseYear(searchParams.get("year")),
     projects: searchParams.get("projects") === "1",
+    projectsTab: searchParams.get("view") === "projects",
   };
 
-  const update = useCallback((patch: Partial<ExplorerParams>, mode: "push" | "replace") => {
+  const update = useCallback((patch: Record<string, string | number | boolean | null>, mode: "push" | "replace") => {
     const next = new URLSearchParams(window.location.search);
     for (const [key, value] of Object.entries(patch)) {
       if (value == null || value === false) next.delete(key);
@@ -47,7 +50,7 @@ export function useExplorerParams() {
     else window.history.replaceState(null, "", url);
   }, []);
 
-  const selectLgu = useCallback((psgc: string | null) => update({ lgu: psgc }, "push"), [update]);
+  const selectLgu = useCallback((psgc: string | null) => update({ lgu: psgc, view: null }, "push"), [update]);
   const setMetric = useCallback((metric: string, year: number | null) => update({ metric, year }, "replace"), [update]);
   const setYear = useCallback((year: number) => update({ year }, "replace"), [update]);
   const setProjects = useCallback((projects: boolean) => update({ projects }, "replace"), [update]);

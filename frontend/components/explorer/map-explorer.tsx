@@ -152,10 +152,10 @@ export function MapExplorer() {
 
       {selectedPsgc && isDesktop ? (
         <aside className="absolute bottom-4 right-4 top-4 z-20" style={{ width: PANEL_WIDTH }}>
-          <LguPanel psgc={selectedPsgc} year={year} onClose={closePanel} />
+          <LguPanel psgc={selectedPsgc} year={year} openProjects={params.projectsTab} onClose={closePanel} />
         </aside>
       ) : null}
-      {selectedPsgc && !isDesktop ? <LguSheet psgc={selectedPsgc} year={year} onClose={closePanel} /> : null}
+      {selectedPsgc && !isDesktop ? <LguSheet psgc={selectedPsgc} year={year} openProjects={params.projectsTab} onClose={closePanel} /> : null}
     </main>
   );
 }
