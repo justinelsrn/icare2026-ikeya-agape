@@ -384,22 +384,83 @@ def _level_areas(paths: list[Path], adm3_codes: list[str], cached: Path) -> pd.D
     return areas
 
 
-def layer_areas(key: str, pieces: dict[MapSource, dict], lgus: gpd.GeoDataFrame, workers: int) -> pd.DataFrame:
-    """Per-LGU km2 and % of land in each level of one layer, for the LGUs in `lgus`; one task per province."""
+def _stop_pool(pool: ProcessPoolExecutor) -> None:
+    """Shut a pool down now: cancel queued tasks and terminate the workers (a running GEOS call cannot be
+    interrupted otherwise, and Ctrl+C would hang waiting for it). Finished provinces are already cached."""
+    processes = list((pool._processes or {}).values())  # noqa: SLF001 (no public way to kill workers)
+    pool.shutdown(wait=False, cancel_futures=True)
+    for process in processes:
+        process.terminate()
+
+
+def _merge_provinces(tasks: list[tuple], workers: int, timeout_s: float | None) -> tuple[list, list[str]]:
+    """Run `_level_areas` per province with progress output; returns the frames and the provinces skipped for
+    running longer than `timeout_s` (their LGUs stay as they were in the table and can be rerun later)."""
+    frames, skipped = [], []
+    cached = [t for t in tasks if t[2].exists()]
+    for paths, codes, path, name in cached:
+        frames.append(_level_areas(paths, codes, path))
+    todo = [t for t in tasks if not t[2].exists()]
+    print(f"    merging levels: {len(cached)} of {len(tasks)} provinces cached, {len(todo)} to merge")
+    if not todo:
+        return frames, skipped
+    pool = ProcessPoolExecutor(max_workers=workers)
+    try:
+        futures = {pool.submit(_level_areas, paths, codes, path): (name, len(codes)) for paths, codes, path, name in todo}
+        began, started_at, last_status = time.time(), {}, time.time()
+        pending = set(futures)
+        while pending:
+            done, pending = wait(pending, timeout=10, return_when=FIRST_COMPLETED)
+            now = time.time()
+            for future in pending:
+                if future.running():
+                    started_at.setdefault(future, now)
+            for future in done:
+                name, n = futures[future]
+                frames.append(future.result())
+                seconds = round(now - started_at.get(future, began))
+                print(f"    {name}: {n} LGUs, {seconds}s ({len(futures) - len(pending)}/{len(futures)} merged)")
+            if timeout_s:
+                for future in [f for f in pending if now - started_at.get(f, now) > timeout_s]:
+                    pending.discard(future)
+                    skipped.append(futures[future][0])
+                    print(f"    ! {futures[future][0]}: over {timeout_s / 60:.0f} min, skipped (rerun later)")
+            if now - last_status >= 60 and pending:
+                running = [futures[f][0] for f in pending if f in started_at]
+                print(f"    ... {len(futures) - len(pending)}/{len(futures)} merged, {round(now - began)}s; "
+                      f"running: {', '.join(running) or 'starting'}", flush=True)
+                last_status = now
+    except KeyboardInterrupt:
+        print("\nInterrupted: stopping workers (finished provinces stay cached)", flush=True)
+        _stop_pool(pool)
+        raise SystemExit(130)
+    if skipped:
+        _stop_pool(pool)  # the skipped provinces are still running in their workers
+    else:
+        pool.shutdown()
+    return frames, skipped
+
+
+def layer_areas(
+    key: str, pieces: dict[MapSource, dict], lgus: gpd.GeoDataFrame, workers: int, timeout_s: float | None = None
+) -> pd.DataFrame:
+    """Per-LGU km2 and % of land in each level of one layer, for the LGUs in `lgus`; one task per province.
+    LGUs of a province skipped for time are left blank here, so the table keeps their previous values."""
     files_by_lgu: dict[str, list[Path]] = {}
     for result in pieces.values():
         for adm3 in result["lgus"]:
             files_by_lgu.setdefault(adm3, []).append(result["path"])
     tasks = []
-    for _, province in lgus[lgus["adm3_pcode"].isin(files_by_lgu)].groupby("adm2_pcode"):
+    for adm2, province in lgus[lgus["adm3_pcode"].isin(files_by_lgu)].groupby("adm2_pcode"):
         codes = province["adm3_pcode"].tolist()
         paths = sorted({p for c in codes for p in files_by_lgu[c]})
         # Areas only change when a piece file or the set of LGUs does; key the cache on both.
         fingerprint = hashlib.sha1("|".join(map(str, paths + codes)).encode()).hexdigest()[:16]
-        tasks.append((paths, codes, CACHE_DIR / f"areas_{key}_{fingerprint}.parquet"))
+        name = province["adm2_name"].iloc[0] if "adm2_name" in province else adm2
+        tasks.append((paths, codes, CACHE_DIR / f"areas_{key}_{fingerprint}.parquet", name))
     tasks.sort(key=lambda task: -len(task[1]))  # big provinces first, so the slowest is not left for last
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        frames = list(pool.map(_level_areas, *zip(*tasks))) if tasks else []
+    frames, skipped = _merge_provinces(tasks, workers, timeout_s)
+    skipped_codes = {c for t in tasks if t[3] in skipped for c in t[1]}
     areas = pd.concat(frames) if frames else pd.DataFrame({"adm3_pcode": [], "level": [], "m2": []})
     notes = sorted({n for note in areas.get("fallback", pd.Series(dtype=object)).dropna() for n in note.split("; ")})
     if notes:
@@ -415,6 +476,10 @@ def layer_areas(key: str, pieces: dict[MapSource, dict], lgus: gpd.GeoDataFrame,
         out[f"{key}_c{level}_pct"] = wide[level] / land * 100
     for level in LEVELS:
         out[f"{key}_c{level}_sqkm"] = wide[level] / 1e6
+    if skipped:
+        out.loc[out.index.isin(skipped_codes)] = np.nan
+        print(f"  ! {key}: {len(skipped)} provinces skipped for time ({', '.join(skipped)}); "
+              "their LGUs keep their previous values. Rerun with a longer --merge-timeout.")
     return out
 
 
@@ -510,7 +575,8 @@ def update_table(lgus: gpd.GeoDataFrame, built: pd.DataFrame) -> pd.DataFrame:
     for column in built.columns:
         if column not in table:
             table[column] = np.nan
-        table.loc[built.index, column] = built[column]
+        values = built[column].dropna()  # blank = not built this run (e.g. skipped for time): keep previous
+        table.loc[values.index, column] = values
     # Layers in a fixed order; shares first (legacy order, read by pipeline.scores), then the areas behind them.
     layer_columns = [
         f"{key}_c{level}_{measure}" for measure in ("pct", "sqkm") for key in HAZARD_LAYERS for level in LEVELS
@@ -529,6 +595,10 @@ def main() -> None:
     )
     parser.add_argument("--skip-exposure", action="store_true", help="skip the NCR population exposure step")
     parser.add_argument("--workers", type=int, default=max(1, min(8, (os.cpu_count() or 2) - 1)))
+    parser.add_argument(
+        "--merge-timeout", type=float, default=None, metavar="MINUTES",
+        help="skip a province whose level merge runs longer than this (listed at the end; rerun later)",
+    )
     args = parser.parse_args()
     warnings.filterwarnings("ignore")
     if not cfg.HAZARD_DIR.exists():
@@ -559,7 +629,7 @@ def main() -> None:
         if args.region:
             sources = sources_overlapping(sources, scope)
         pieces = build_piece_cache(key, sources, args.workers, tiles)
-        built = built.join(layer_areas(key, pieces, scope, args.workers))
+        built = built.join(layer_areas(key, pieces, scope, args.workers, args.merge_timeout and args.merge_timeout * 60))
         ncr_files = [r["path"] for r in pieces.values() if set(r["lgus"]) & set(ncr_codes)]
         if (key in EXPOSURE_LAYERS or key in OVERLAY_LAYERS) and set(ncr_codes) <= set(scope["adm3_pcode"]):
             ncr_levels[key] = resolve_levels(read_pieces(ncr_files, ncr_codes))
